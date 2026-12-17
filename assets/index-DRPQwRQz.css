@@ -93,3 +93,4 @@ blockquote p{margin:0;font-size:17px;font-style:italic}cite{font-size:13px;color
 #mp input{width:100%;margin:6px 0;font:600 13px Nunito,sans-serif;padding:6px 8px;border-radius:8px;border:0}
 #mp button{margin:4px 6px 0 0}
 #mp small{display:block;opacity:.75;font-weight:600}
+.big.ghostb{background:transparent;border:2px solid rgba(255,255,255,.35);color:#fff}
