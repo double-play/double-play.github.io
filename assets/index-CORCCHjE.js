@@ -45871,6 +45871,7 @@ var World = class {
 			case "revenge": return "l'avait humilié·e en duel";
 			case "breakup": return "l'avait largué·e";
 			case "flirt": return "avait dragué son amour";
+			case "insult": return "l'avait insulté·e devant tout le monde";
 			default: return "lui avait fait un sale coup";
 		}
 	}
@@ -45883,6 +45884,7 @@ var World = class {
 			case "revenge": return "m'a humilié·e en duel";
 			case "breakup": return "m'a largué·e";
 			case "flirt": return "a dragué mon amour";
+			case "insult": return "m'a insulté·e devant tout le monde";
 			default: return "m'a fait un sale coup";
 		}
 	}
@@ -45922,6 +45924,48 @@ var World = class {
 				t = pick([`${A} et ${B} ont scellé une alliance.`, `${A} et ${B} ont juré de se protéger, quoi qu'il arrive.`]);
 				d = 4;
 			}
+		} else if (type === "compliment") {
+			const love = b.tr.rom > .55 && a.partner === -1 && b.partner === -1;
+			this.addRel(bi, ai, love ? 12 : 7);
+			this.addRel(ai, bi, 3);
+			t = love ? pick([`${A} a fait un compliment à ${B}, qui n'a pas su cacher son sourire.`, `${A} a avoué à ${B} lui trouver un charme fou. ${cap(B)} a rougi.`]) : pick([`${A} a complimenté ${B} sur son style.`, `${A} a dit à ${B} que tout le monde l'appréciait ${at}.`]);
+			d = 2;
+			win = love ? ai : void 0;
+		} else if (type === "joke") {
+			if (Math.random() < .45 + S.rel[bi][ai] / 200 + (1 - b.tr.agr) * .25) {
+				this.addRel(bi, ai, 10);
+				this.addRel(ai, bi, 6);
+				t = pick([`${A} a fait rire ${B} aux larmes ${at}.`, `${A} a raconté une blague à ${B}. Fou rire général.`]);
+				d = 2;
+				win = ai;
+			} else {
+				this.addRel(bi, ai, -4);
+				t = pick([`${A} a tenté une blague sur ${B}… Gros malaise.`, `${A} a voulu faire rire ${B}. Bide total.`]);
+				d = 3;
+				win = bi;
+			}
+		} else if (type === "insult") {
+			this.addRel(bi, ai, -22);
+			this.addRel(ai, bi, -5);
+			this.remember(bi, {
+				who: ai,
+				type,
+				v: -1
+			});
+			t = pick([
+				`${A} a insulté ${B} devant tout le monde ${at}.`,
+				`${A} a traité ${B} de tous les noms ${at}.`,
+				`${A} s'est moqué·e de ${B} en public.`
+			]);
+			d = 4;
+		} else if (type === "forgive") {
+			const g = this.grudge(ai, bi);
+			if (!g) return null;
+			g.done = true;
+			this.addRel(ai, bi, 25);
+			this.addRel(bi, ai, 12);
+			t = `${A} a pardonné à ${B}, qui ${this.deed(g)} ${this.ago(g)}.`;
+			d = 5;
 		} else if (type === "steal") {
 			if (Math.random() < .35 + a.tr.ruse * .4 - b.tr.ruse * .2) {
 				const g = Math.min(8, b.gold);
@@ -46122,6 +46166,19 @@ var World = class {
 			nud("ruse", 1);
 			nud("loy", .3);
 		}
+		if (type === "compliment") {
+			nud("gen", 1);
+			nud("rom", .8);
+		}
+		if (type === "joke") nud("agr", 0);
+		if (type === "insult") {
+			nud("agr", 1);
+			nud("gen", 0);
+		}
+		if (type === "forgive") {
+			nud("loy", 1);
+			nud("agr", 0);
+		}
 		this.S.acts++;
 	}
 	/** le joueur passe du temps dans un lieu : son Double y retournera aux mêmes heures */
@@ -46180,6 +46237,10 @@ var World = class {
 		const opts = [
 			["give", t.gen * (r > 0 ? 1.4 : .3) * (a.gold > 4 ? 1 : 0)],
 			["chat", (1 - t.agr) * .8 + .5 + (r > 20 ? .4 : 0)],
+			["compliment", (t.gen * .5 + t.rom * .4) * (r > 0 ? 1 : .3)],
+			["joke", (1 - t.agr) * .45],
+			["insult", ru.nofight ? 0 : t.agr * (1 - t.gen) * (r < 0 ? 1.4 : .2)],
+			["forgive", gr ? t.loy * (1 - t.agr) * .9 : 0],
 			["steal", ru.nosteal ? 0 : (1 - t.gen) * t.ruse * (r < 0 ? 1.2 : .25)],
 			["duel", ru.nofight ? 0 : t.agr * (r < -20 ? 2.2 : .4) * (gr ? 0 : 1)],
 			["revenge", ru.nofight || !gr ? 0 : (t.agr + .15) * (gr.v <= -2 ? 1.1 : .5)],
@@ -46337,9 +46398,9 @@ var World = class {
 	}
 	/** ce dont un habitant se souvient à ton sujet (pour l'afficher) */
 	memoryOf(holder) {
-		const m = [...this.E(holder).mem].reverse().find((x) => x.who === 0 && x.type !== "gossip");
+		const m = [...this.E(holder).mem].reverse().find((x) => x.who === this.meId && x.type !== "gossip");
 		if (!m) return "";
-		const what = m.v > 0 ? m.type === "give" ? `tu lui as offert ${m.g} pièces` : "vous vous êtes mis ensemble" : m.type === "steal" ? m.g ? `tu lui as volé ${m.g} pièces` : "tu as essayé de le voler" : m.type === "betray" ? "tu l'as trahi·e" : m.type === "duel" ? "tu l'as battu·e en duel" : m.type === "breakup" ? "tu l'as quitté·e" : "tu as dragué son amour";
+		const what = m.v > 0 ? m.type === "give" ? `tu lui as offert ${m.g} pièces` : "vous vous êtes mis ensemble" : m.type === "steal" ? m.g ? `tu lui as volé ${m.g} pièces` : "tu as essayé de le voler" : m.type === "betray" ? "tu l'as trahi·e" : m.type === "duel" ? "tu l'as battu·e en duel" : m.type === "breakup" ? "tu l'as quitté·e" : m.type === "insult" ? "tu l'as insulté·e" : "tu as dragué son amour";
 		const d = this.S.day - m.day;
 		return `se souvient que ${what} ${d <= 0 ? "aujourd'hui" : d === 1 ? "hier" : `il y a ${d} jours`}`;
 	}
@@ -49554,8 +49615,11 @@ function show(ev) {
 	if (!chars[ev.ai] || !chars[ev.bi]) return;
 	S.feed.unshift(ev);
 	S.feed = S.feed.slice(0, 6);
-	toast(ev);
 	const A = chars[ev.ai], B = chars[ev.bi], a = A.root.position, b = B.root.position;
+	const dist = Math.hypot(W.me().x - a.x, W.me().z - a.z);
+	journalAdd(ev, dist);
+	if (ev.you || dist < 12) toast(ev);
+	if (ev.bi === W.meId && ev.ai !== W.meId) offerReaction(ev);
 	A.face(b.x, b.z);
 	B.face(a.x, a.z);
 	const head = (c) => c.root.position.clone().setY(c.root.position.y + 1.6);
@@ -49691,20 +49755,244 @@ function show(ev) {
 			A.say("👋");
 			fx.burst("💔", head(B), 5);
 			s(sfx.bad);
+			break;
+		case "compliment":
+			A.play("interact-right");
+			A.say("🌹");
+			B.say(ev.win === ev.ai ? "😊" : "🙂");
+			if (ev.win === ev.ai) fx.burst("💕", head(B), 4, .4);
+			s(sfx.love);
+			break;
+		case "joke":
+			A.play("jump");
+			A.say("🤪");
+			if (ev.win === ev.ai) {
+				B.play("jump");
+				B.say("🤣");
+				fx.burst("😂", mid, 5, .45);
+				s(sfx.chat);
+			} else {
+				B.play("emote-no");
+				B.say("😐");
+				s(sfx.bad);
+			}
+			break;
+		case "insult":
+			A.play("emote-no");
+			A.say("🤬");
+			B.say("😠");
+			fx.burst("💢", head(B), 4);
+			s(sfx.bad);
+			break;
+		case "forgive":
+			A.play("emote-yes");
+			A.say("🕊️");
+			B.say("🥲");
+			fx.burst("🤍", mid, 6, .4);
+			s(sfx.fanfare);
 	}
 	refreshTags();
 	save();
 }
-function toast(ev) {
+function toast(ev, cls = "") {
 	const li = document.createElement("li");
-	if (ev.you) li.className = "you";
+	li.className = cls || (ev.you ? "you" : "");
 	li.textContent = ev.t;
 	const ul = $("toasts");
 	ul.prepend(li);
-	while (ul.children.length > 4) ul.lastElementChild.remove();
-	setTimeout(() => li.classList.add("old"), 7e3);
-	setTimeout(() => li.remove(), 8e3);
+	while (ul.children.length > (small() ? 1 : 3)) ul.lastElementChild.remove();
+	setTimeout(() => li.classList.add("old"), 4500);
+	setTimeout(() => li.remove(), 5200);
 }
+var journal = [];
+var jFilter = "moi";
+var jUnseen = 0;
+function journalAdd(ev, dist) {
+	journal.unshift({
+		ev,
+		dist
+	});
+	if (journal.length > 150) journal.pop();
+	if (pane === "journal") renderJournal();
+	else if (ev.you) {
+		jUnseen++;
+		$("jBadge").textContent = String(jUnseen);
+		$("jBadge").hidden = false;
+	}
+}
+function renderJournal() {
+	const L = journal.filter((j) => jFilter === "ile" || (jFilter === "moi" ? j.ev.you : j.ev.you || j.dist < 25)).slice(0, 60);
+	$("journal").innerHTML = L.length ? L.map((j) => `<li class="${j.ev.you ? "you" : ""}">${esc(j.ev.t)}<small>Jour ${j.ev.day}, ${String(Math.floor(j.ev.hour)).padStart(2, "0")} h${j.ev.place ? " · " + esc(j.ev.place) : ""}</small></li>`).join("") : `<li class="sys">${jFilter === "moi" ? "Rien ne t'est encore arrivé. Va voir les habitants !" : "Rien pour le moment."}</li>`;
+}
+$("jFilter").addEventListener("click", (e) => {
+	const t = e.target.closest(".tab");
+	if (!t) return;
+	jFilter = t.dataset.f;
+	$("jFilter").querySelectorAll(".tab").forEach((x) => x.classList.toggle("on", x === t));
+	renderJournal();
+});
+var rFilter = "tous";
+function renderRels() {
+	const me = W.meId, m = W.me();
+	let L = S.ents.filter((e) => e.id !== me);
+	if (rFilter === "amis") L = L.filter((e) => S.rel[e.id][me] > 25 || W.allied(me, e.id) || m.partner === e.id);
+	if (rFilter === "ennemis") L = L.filter((e) => S.rel[e.id][me] < -10 || W.grudge(me, e.id));
+	if (rFilter === "joueurs") L = L.filter((e) => player(e) || e.guest);
+	L.sort((a, b) => Math.abs(S.rel[b.id][me]) - Math.abs(S.rel[a.id][me]));
+	$("rels").innerHTML = L.slice(0, 40).map((e) => {
+		const v = S.rel[e.id][me], tags = [
+			m.partner === e.id ? "❤️ ton amour" : "",
+			W.allied(me, e.id) ? "🤝 allié" : "",
+			W.grudge(me, e.id) ? "🔥 rancune" : "",
+			player(e) ? "🎮 en ligne" : e.guest ? "🎮 joueur" : "",
+			placeOf(e.x, e.z).a
+		].filter(Boolean).join(" · ");
+		const w = Math.min(50, Math.abs(v) / 2), col = v >= 0 ? "#4fd1a5" : "#ff8a80";
+		return `<li><b>${esc(e.name)}</b><button class="ghost" data-go="${e.id}">Y aller</button><small>${relWord(v)} (${v}) · ${tags}</small><div class="meter"><u style="left:${v >= 0 ? 50 : 50 - w}%;width:${w}%;background:${col}"></u></div></li>`;
+	}).join("") || "<li class=\"sys\">Personne pour le moment.</li>";
+}
+$("rFilter").addEventListener("click", (e) => {
+	const t = e.target.closest(".tab");
+	if (!t) return;
+	rFilter = t.dataset.f;
+	$("rFilter").querySelectorAll(".tab").forEach((x) => x.classList.toggle("on", x === t));
+	renderRels();
+});
+$("rels").addEventListener("click", (e) => {
+	const id = e.target.dataset?.go;
+	if (id === void 0) return;
+	const t = W.E(+id);
+	goTo(t.x + 1, t.z);
+	sfx.click();
+	if (small()) openPane("");
+});
+var reactT = null;
+function offerReaction(ev) {
+	W.E(ev.ai);
+	const hostile = /steal|duel|insult|betray|gossip|revenge|breakup/.test(ev.type), nice = /give|compliment|thank|flirt|joke|forgive/.test(ev.type);
+	if (!hostile && !nice) return;
+	const opts = hostile ? [
+		[
+			W.grudge(W.meId, ev.ai) ? "revenge" : "duel",
+			"⚔️ Riposter",
+			"bad"
+		],
+		[
+			"insult",
+			"🤬 L'insulter",
+			"bad"
+		],
+		[
+			"forgive",
+			"🕊️ Pardonner",
+			"good"
+		]
+	] : [
+		[
+			"chat",
+			"😊 Remercier",
+			"good"
+		],
+		[
+			"compliment",
+			"🌹 Complimenter",
+			"good"
+		],
+		[
+			"flirt",
+			"😘 Draguer",
+			""
+		]
+	];
+	const box = $("react");
+	box.innerHTML = `<p>${esc(ev.t)}</p><div class="acts">${opts.map(([k, l, c]) => `<button data-a="${k}" data-who="${ev.ai}" class="${c}">${l}</button>`).join("")}<button class="ghost" data-a="">Ignorer</button></div><div class="bar"></div>`;
+	box.hidden = false;
+	if (reactT) clearTimeout(reactT);
+	reactT = setTimeout(() => {
+		box.hidden = true;
+	}, 1e4);
+}
+$("react").addEventListener("click", (e) => {
+	const t = e.target;
+	if (t.tagName !== "BUTTON") return;
+	$("react").hidden = true;
+	const k = t.dataset.a, id = +(t.dataset.who || -1);
+	if (!k || id < 0) return;
+	doAct(k, id);
+});
+var EMOTES = [
+	[
+		"👋",
+		"Salut",
+		"emote-yes"
+	],
+	[
+		"😂",
+		"Rire",
+		"jump"
+	],
+	[
+		"❤️",
+		"Love",
+		"emote-yes"
+	],
+	[
+		"😡",
+		"Colère",
+		"emote-no"
+	],
+	[
+		"💃",
+		"Danse",
+		"dance"
+	],
+	[
+		"🪑",
+		"Assis",
+		"sit"
+	],
+	[
+		"🤔",
+		"Hmm",
+		"crouch"
+	],
+	[
+		"🎉",
+		"Fête",
+		"jump"
+	]
+];
+$("emotes").innerHTML = EMOTES.map(([e, l], i) => `<button data-e="${i}" aria-label="${l}">${e}<small>${l}</small></button>`).join("");
+$("emoBtn").onclick = () => {
+	const h = !$("emotes").hidden;
+	$("emotes").hidden = h;
+	document.body.classList.toggle("emoOn", !h);
+	sfx.click();
+};
+function playEmote(id, i) {
+	const c = chars[id], em = EMOTES[i];
+	if (!c || !em) return;
+	c.say(em[0], 2.6);
+	if (em[2] === "dance") {
+		let n = 0;
+		const iv = setInterval(() => {
+			c.play(n % 2 ? "jump" : "emote-yes");
+			if (++n > 5) clearInterval(iv);
+		}, 450);
+	} else c.play(em[2]);
+	if (em[0] === "❤️") fx.burst("❤️", c.root.position.clone().setY(c.root.position.y + 1.6), 6, .4);
+	if (em[0] === "🎉") fx.burst("🎉", c.root.position.clone().setY(c.root.position.y + 1.6), 8, .5);
+}
+$("emotes").addEventListener("click", (e) => {
+	const b = e.target.closest("button");
+	if (!b) return;
+	const i = +b.dataset.e;
+	unlock();
+	playEmote(W.meId, i);
+	if (net && joined) net.send("emote", i);
+	$("emotes").hidden = true;
+	document.body.classList.remove("emoOn");
+});
 function refreshTags() {
 	for (const c of chars) c.refreshTag(c.e.you ? S.playerName : c.e.name, c.e.partner >= 0, !c.e.you && player(c.e));
 }
@@ -49756,23 +50044,28 @@ function renderNear() {
 	if (mem) st.push(mem);
 	$("nInfo").textContent = st.join(" · ");
 	const b = [
-		["chat", "Discuter"],
-		["give", "Offrir 5 or"],
-		["flirt", "Draguer"],
-		["duel", "Défier"],
-		["steal", "Voler"]
+		["chat", "💬 Discuter"],
+		["joke", "🤪 Blague"],
+		["compliment", "🌹 Compliment"],
+		["give", "🎁 Offrir 5 or"],
+		["flirt", "😘 Draguer"]
 	];
-	if (W.rumor(me, id)) b.push(["gossip", "Raconter un ragot"]);
-	if (W.grudge(me, id)) b.push(["revenge", "Se venger"]);
-	if (W.debt(me, id) && m.gold > 0) b.push(["thank", "Rendre la pareille"]);
-	if (W.allied(me, id)) b.push(["betray", "Trahir"]);
-	if (m.partner === id) b.push(["breakup", "Rompre"]);
-	$("nBtns").innerHTML = b.map(([k, l]) => `<button data-a="${k}" class="${/steal|duel|betray|breakup|revenge|gossip/.test(k) ? "bad" : ""}">${l}</button>`).join("");
+	if (W.debt(me, id) && m.gold > 0) b.push(["thank", "🙏 Rendre la pareille"]);
+	if (W.grudge(me, id)) b.push(["forgive", "🕊️ Pardonner"]);
+	if (W.rumor(me, id)) b.push(["gossip", "🤫 Ragot"]);
+	b.push(["insult", "🤬 Insulter"], ["duel", "⚔️ Défier"], ["steal", "🫳 Voler"]);
+	if (W.grudge(me, id)) b.push(["revenge", "🔥 Se venger"]);
+	if (W.allied(me, id)) b.push(["betray", "🗡️ Trahir"]);
+	if (m.partner === id) b.push(["breakup", "💔 Rompre"]);
+	$("nBtns").innerHTML = b.map(([k, l]) => `<button data-a="${k}" class="${/steal|duel|betray|breakup|revenge|gossip|insult/.test(k) ? "bad" : /forgive|thank|compliment/.test(k) ? "good" : ""}">${l}</button>`).join("");
 }
 $("nBtns").addEventListener("click", (e) => {
-	const k = e.target.dataset?.a;
+	const k = e.target.closest("button")?.dataset?.a;
 	const id = nearest();
 	if (!k || id < 0) return;
+	doAct(k, id);
+});
+function doAct(k, id) {
 	unlock();
 	if (guest()) {
 		net.send("act", {
@@ -49788,7 +50081,7 @@ $("nBtns").addEventListener("click", (e) => {
 	show(ev);
 	nearKey = "";
 	renderAll();
-});
+}
 function renderProf() {
 	const t = W.me().tr, L = [
 		["gen", "Générosité"],
@@ -49805,9 +50098,11 @@ function renderProf() {
 }
 function renderHud() {
 	const m = W.me();
-	$("hGold").textContent = "Or " + m.gold;
-	$("hLove").textContent = m.partner >= 0 ? "♥ " + W.E(m.partner).name : "Célibataire";
-	$("hTime").textContent = `Jour ${S.day}, ${String(Math.floor(S.hour)).padStart(2, "0")} h`;
+	$("hGold").textContent = "🪙 " + m.gold;
+	$("hLove").textContent = m.partner >= 0 ? "❤️ " + W.E(m.partner).name : "💔";
+	$("hTime").textContent = `J${S.day} · ${String(Math.floor(S.hour)).padStart(2, "0")} h`;
+	if (pane === "rel") renderRels();
+	if (pane === "moi") renderProf();
 }
 function renderAll() {
 	renderProf();
@@ -49824,11 +50119,36 @@ var pref = (k, v) => {
 		return null;
 	}
 };
-$("panelBtn").onclick = () => {
-	if (small()) $("panel").classList.toggle("open");
-	else pref("panel", !$("panel").classList.toggle("shut"));
-};
-if (pref("panel") === "0") $("panel").classList.add("shut");
+var pane = "";
+function openPane(p) {
+	pane = p;
+	$("sheet").hidden = !p;
+	document.body.classList.toggle("sheetOn", !!p);
+	document.querySelectorAll("#sheet .pane").forEach((x) => x.classList.toggle("on", x.dataset.p === p));
+	document.querySelectorAll("#dock button").forEach((x) => x.classList.toggle("on", x.dataset.p === p));
+	if (p === "chat") {
+		unread = 0;
+		$("unread").hidden = true;
+		chatLog.scrollTop = chatLog.scrollHeight;
+	}
+	if (p === "journal") {
+		jUnseen = 0;
+		$("jBadge").hidden = true;
+		renderJournal();
+	}
+	if (p === "rel") renderRels();
+	if (p === "moi") renderProf();
+	if (!small()) try {
+		localStorage.setItem("double-ui-pane", p);
+	} catch {}
+}
+$("dock").addEventListener("click", (e) => {
+	const b = e.target.closest("button");
+	if (!b) return;
+	unlock();
+	sfx.click();
+	openPane(pane === b.dataset.p ? "" : b.dataset.p);
+});
 var left = document.querySelector("#top .left");
 var mapState = (closed) => {
 	left.classList.toggle("closed", closed);
@@ -49839,10 +50159,10 @@ $("mapBtn").onclick = () => {
 	mapState(c);
 	pref("map", !c);
 };
-if (pref("map") === "0") mapState(true);
+if (pref("map") === "0" || pref("map") === null && small()) mapState(true);
 $("mute").onclick = () => {
 	setMuted(!muted);
-	$("mute").textContent = muted ? "Muet" : "Son";
+	$("mute").textContent = muted ? "🔇 Muet" : "🔊 Son";
 	$("mute").setAttribute("aria-pressed", String(muted));
 };
 var look = (d) => {
@@ -50048,6 +50368,9 @@ function startOnline() {
 	n.on("chat", (c) => {
 		if (joined) onChat(c);
 	});
+	n.on("emote", (d) => {
+		if (joined && d && d.id !== W.meId) playEmote(d.id | 0, d.e | 0);
+	});
 	n.on("state", (d) => {
 		if (joined) try {
 			applyState(JSON.parse(d), false);
@@ -50129,9 +50452,9 @@ function applyState(src, full) {
 }
 var chatCh = "monde";
 var unread = 0;
-var chatBox = $("chat");
 var chatLog = $("chatLog");
 var chatIn = $("chatIn");
+var chatSeg = document.querySelector("#sheet .pane[data-p=chat] .seg");
 function chatLine(c) {
 	const li = document.createElement("li");
 	if ("sys" in c) {
@@ -50152,30 +50475,19 @@ function onChat(c) {
 	chatLine(c);
 	const ch = chars[c.id], m = W.me(), e = S.ents[c.id];
 	if (ch && e && Math.hypot(e.x - m.x, e.z - m.z) < 25) ch.say(c.m.length > 70 ? c.m.slice(0, 68) + "…" : c.m, 5 + c.m.length / 25, true);
-	if (chatBox.classList.contains("closed") && c.id !== W.meId) {
+	if (pane !== "chat" && c.id !== W.meId) {
 		unread++;
 		$("unread").textContent = String(unread);
 		$("unread").hidden = false;
 	}
 	if (c.id !== W.meId) sfx.chat();
 }
-function chatOpen(on) {
-	chatBox.classList.toggle("closed", !on);
-	pref("chat", on);
-	if (on) {
-		unread = 0;
-		$("unread").hidden = true;
-		chatLog.scrollTop = chatLog.scrollHeight;
-	}
-}
-$("chatBtn").onclick = () => chatOpen(chatBox.classList.contains("closed"));
-chatBox.querySelector("header").addEventListener("click", (e) => {
+chatSeg.addEventListener("click", (e) => {
 	const t = e.target.closest(".tab");
 	if (!t) return;
 	chatCh = t.dataset.ch;
-	chatBox.querySelectorAll(".tab").forEach((x) => x.classList.toggle("on", x === t));
-	chatIn.placeholder = chatCh === "monde" ? "Écris à toute l'île… (Entrée)" : "Parle aux joueurs autour de toi…";
-	chatOpen(true);
+	chatSeg.querySelectorAll(".tab").forEach((x) => x.classList.toggle("on", x === t));
+	chatIn.placeholder = chatCh === "monde" ? "Écris à toute l'île…" : "Parle aux joueurs autour de toi…";
 	chatIn.focus();
 });
 $("chatForm").addEventListener("submit", (e) => {
@@ -50196,31 +50508,41 @@ chatIn.addEventListener("keydown", (e) => {
 addEventListener("keydown", (e) => {
 	if (e.key === "Enter" && joined && document.activeElement !== chatIn && over.style.display === "none") {
 		e.preventDefault();
-		chatOpen(true);
+		openPane("chat");
 		chatIn.focus();
 	}
 });
 function showChat() {
-	chatBox.hidden = false;
-	chatOpen(pref("chat") !== null ? pref("chat") === "1" : !small());
+	let last = null;
+	try {
+		last = localStorage.getItem("double-ui-pane");
+	} catch {}
+	if (!small()) openPane(last ?? "chat");
 }
 function toastText(t) {
-	toast({
+	const ev = {
 		t,
 		d: 0,
-		you: true,
+		you: false,
 		ai: 0,
 		bi: 0,
 		type: "chat",
 		day: S.day,
 		hour: S.hour,
 		place: ""
+	};
+	toast(ev, "sys");
+	journal.unshift({
+		ev,
+		dist: 99
 	});
 }
 function renderInvite() {
 	const n = S.ents.filter((e) => e.peer).length;
-	$("invite").textContent = guest() && joined ? `🎮 ${n} en ligne · Inviter` : "Inviter des amis";
-	$("leave").hidden = guest();
+	$("hOnline").hidden = !(guest() && joined);
+	$("hOnline").textContent = "🎮 " + n;
+	$("leaveBox").hidden = guest();
+	$("onlineNote").hidden = !guest();
 }
 var siteLink = () => location.origin + location.pathname;
 $("invite").onclick = async () => {
@@ -50296,11 +50618,11 @@ function loop(now) {
 		labT -= dt;
 		if (labT < 0) {
 			labT = .25;
-			const far = stage.zoom * 1.4 + 8, vis = stage.zoom * 1.6 + 18;
+			const far = small() ? 9 : stage.zoom * 1.4 + 8, vis = stage.zoom * 1.6 + 18;
 			for (const c of chars) {
 				const d = Math.hypot(c.root.position.x - stage.target.x, c.root.position.z - stage.target.z);
 				c.root.visible = c.e.you || d < vis;
-				c.setLabel(c.e.you || d < far);
+				c.setLabel(c.e.you || player(c.e) && d < far * 2 || d < far);
 			}
 		}
 		stage.follow(chars[W.meId].root.position, dt);

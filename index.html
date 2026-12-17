@@ -7,42 +7,56 @@
 <meta name="claude:search" content="DOUBLE. est un jeu de simulation sociale en 3D sur une île tropicale : tu vis ta vie parmi trente-neuf habitants pendant qu'une IA apprend ta personnalité. Quand tu pars, ton Double vit à ta place, puis un récap « Pendant ton absence » raconte ses trahisons, alliances et histoires d'amour. Grande île avec village à colombages, château, port et navires pirates, ferme et moulin, forêt, lac, ruines et montagne enneigée ; personnages animés, cycle jour et nuit, carte cliquable.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
-  <script type="module" crossorigin src="./assets/index-B8UgGHd8.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-C6D_OX9w.css">
+  <script type="module" crossorigin src="./assets/index-CORCCHjE.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-gn-bOt8h.css">
 </head>
 <body>
 <div id="app">
   <div id="view"></div>
   <header id="top">
-    <div class="left"><div class="logo">DOUBLE<span>.</span><button class="mini" id="mapBtn" aria-label="Réduire la carte" title="Afficher ou réduire la carte">▾</button></div><canvas id="map" width="320" height="240" aria-label="Carte de l'île : clique pour t'y rendre"></canvas></div>
-    <div class="chips"><span class="chip" id="hGold">Or 20</span><span class="chip" id="hLove">Célibataire</span><span class="chip" id="hTime">Jour 1, 10 h</span><button class="chip btn inv" id="invite">Jouer à plusieurs</button><button class="chip btn" id="mute" aria-pressed="false">Son</button></div>
+    <div class="left"><div class="logo">DOUBLE<span>.</span><button class="mini" id="mapBtn" aria-label="Afficher ou réduire la carte" title="Carte">▾</button></div><canvas id="map" width="320" height="240" aria-label="Carte de l'île : clique pour t'y rendre"></canvas></div>
+    <div class="chips"><span class="chip" id="hGold" title="Ton or">🪙 20</span><span class="chip" id="hLove" title="Amour">💔</span><span class="chip" id="hTime" title="Heure sur l'île">J1 · 10 h</span><span class="chip" id="hOnline" title="Joueurs en ligne" hidden>🎮 1</span></div>
   </header>
   <ul id="toasts" aria-live="polite"></ul>
   <div id="mp" hidden></div>
-  <button id="panelBtn" class="pill">Mon Double</button>
-  <aside id="panel">
-    <section>
+  <div id="react" hidden></div>
+  <div id="near" hidden><div class="who"><b id="nName"></b><span id="nInfo"></span></div><div class="acts" id="nBtns"></div></div>
+  <div id="emotes" hidden></div>
+  <button id="emoBtn" class="fab" aria-label="Émotes" title="Émotes">😀</button>
+  <section id="sheet" hidden>
+    <div class="pane" data-p="chat">
+      <header class="seg"><button class="tab on" data-ch="monde">🌍 Monde</button><button class="tab" data-ch="proche">📍 Proximité</button></header>
+      <ul id="chatLog" aria-live="polite"></ul>
+      <form id="chatForm" autocomplete="off"><input id="chatIn" maxlength="160" placeholder="Écris à toute l'île…"><button class="send" aria-label="Envoyer">➤</button></form>
+    </div>
+    <div class="pane" data-p="journal">
+      <header class="seg" id="jFilter"><button class="tab on" data-f="moi">Moi</button><button class="tab" data-f="autour">Autour de moi</button><button class="tab" data-f="ile">Toute l'île</button></header>
+      <ul id="journal"></ul>
+    </div>
+    <div class="pane" data-p="rel">
+      <header class="seg" id="rFilter"><button class="tab on" data-f="tous">Tous</button><button class="tab" data-f="amis">Amis</button><button class="tab" data-f="ennemis">Ennemis</button><button class="tab" data-f="joueurs">Joueurs</button></header>
+      <ul id="rels"></ul>
+    </div>
+    <div class="pane" data-p="moi">
       <h2>Ce que ton Double a appris</h2>
       <div id="prof"></div>
       <p class="note" id="conf"></p>
       <p class="note" id="fav"></p>
-    </section>
-    <section>
-      <h2>Partir</h2>
+      <div class="row2"><span>Ton look</span><button class="sq" id="lookPrev" aria-label="Look précédent">‹</button><button class="sq" id="lookNext" aria-label="Look suivant">›</button></div>
+      <div class="row2"><button class="ghost" id="invite">📨 Inviter des amis</button><button class="ghost" id="mute" aria-pressed="false">🔊 Son</button></div>
+      <div id="leaveBox"><h2>Partir</h2>
       <label class="note" for="dur">Ton Double prend le relais pendant :</label>
       <select id="dur"><option value="2">2 heures</option><option value="8" selected>Une nuit (8 h)</option><option value="24">Une journée (24 h)</option><option value="72">Un week-end (3 jours)</option></select>
-      <button class="big" id="leave">Laisser mon Double jouer</button>
-    </section>
-    <section class="row2">
-      <span>Ton look</span><button class="sq" id="lookPrev" aria-label="Look précédent">‹</button><button class="sq" id="lookNext" aria-label="Look suivant">›</button>
-    </section>
-  </aside>
-  <section id="chat" hidden>
-    <header><button class="tab on" data-ch="monde">Monde</button><button class="tab" data-ch="proche">Proximité</button><b id="unread" hidden></b><button class="mini" id="chatBtn" aria-label="Réduire le chat" title="Afficher ou réduire le chat">▾</button></header>
-    <div id="chatBody"><ul id="chatLog" aria-live="polite"></ul>
-    <form id="chatForm" autocomplete="off"><input id="chatIn" maxlength="160" placeholder="Écris à toute l'île… (Entrée)"><button class="send" aria-label="Envoyer">➤</button></form></div>
+      <button class="big" id="leave">Laisser mon Double jouer</button></div>
+      <p class="note" id="onlineNote" hidden>L'île tourne 24 h/24 : ferme simplement le jeu, ton Double vivra ta vie et tu découvriras tout à ton retour.</p>
+    </div>
   </section>
-  <div id="near" hidden><div class="who"><b id="nName"></b><span id="nInfo"></span></div><div class="acts" id="nBtns"></div></div>
+  <nav id="dock">
+    <button data-p="chat"><i>💬</i><span>Chat</span><b class="badge" id="unread" hidden></b></button>
+    <button data-p="journal"><i>📰</i><span>Journal</span><b class="badge" id="jBadge" hidden></b></button>
+    <button data-p="rel"><i>👥</i><span>Relations</span></button>
+    <button data-p="moi"><i>🧬</i><span>Mon Double</span></button>
+  </nav>
   <div id="over" role="dialog" aria-modal="true"></div>
 </div>
 </body>
