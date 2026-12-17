@@ -45769,8 +45769,8 @@ var World = class {
 	meId = 0;
 	me = () => this.S.ents[this.meId];
 	/** un ami rejoint l'île : il retrouve son Double s'il était déjà venu, sinon un nouvel habitant arrive */
-	addPlayer(name, model) {
-		const S = this.S, old = S.ents.find((e) => e.guest && !e.peer && e.name === name);
+	addPlayer(name, model, reuse = true) {
+		const S = this.S, old = reuse ? S.ents.find((e) => e.guest && !e.peer && !e.pid && e.name === name) : void 0;
 		if (old) {
 			old.model = model;
 			return old.id;
@@ -48930,8 +48930,9 @@ var Char = class {
 		this.cur = name;
 		if (ONCE.has(name)) this.lock = a.getClip().duration * .95;
 	}
-	say(icon, secs = 2.2) {
+	say(icon, secs = 2.2, text = false) {
 		this.bubble.textContent = icon;
+		this.bubble.classList.toggle("txt", text);
 		this.bubble.classList.add("on");
 		this.bubbleT = secs;
 	}
@@ -49740,10 +49741,12 @@ function renderNear() {
 	nearKey = key;
 	if (id < 0) {
 		box.hidden = true;
+		document.body.classList.remove("nearOn");
 		return;
 	}
 	const n = W.E(id), m = W.me();
 	box.hidden = false;
+	document.body.classList.add("nearOn");
 	$("nName").textContent = n.name;
 	const st = [`${relWord(S.rel[id][me])} (${S.rel[id][me]})`, `${n.gold} or`];
 	if (W.allied(me, id)) st.push("allié");
@@ -49812,7 +49815,31 @@ function renderAll() {
 	nearKey = "";
 	renderNear();
 }
-$("panelBtn").onclick = () => $("panel").classList.toggle("open");
+var small = () => matchMedia("(max-width:820px)").matches;
+var pref = (k, v) => {
+	try {
+		if (v !== void 0) localStorage.setItem("double-ui-" + k, v ? "1" : "0");
+		return localStorage.getItem("double-ui-" + k);
+	} catch {
+		return null;
+	}
+};
+$("panelBtn").onclick = () => {
+	if (small()) $("panel").classList.toggle("open");
+	else pref("panel", !$("panel").classList.toggle("shut"));
+};
+if (pref("panel") === "0") $("panel").classList.add("shut");
+var left = document.querySelector("#top .left");
+var mapState = (closed) => {
+	left.classList.toggle("closed", closed);
+	document.body.classList.toggle("mapClosed", closed);
+};
+$("mapBtn").onclick = () => {
+	const c = !left.classList.contains("closed");
+	mapState(c);
+	pref("map", !c);
+};
+if (pref("map") === "0") mapState(true);
 $("mute").onclick = () => {
 	setMuted(!muted);
 	$("mute").textContent = muted ? "Muet" : "Son";
@@ -50011,8 +50038,15 @@ function startOnline() {
 		over.style.display = "none";
 		renderAll();
 		renderInvite();
+		chatLog.innerHTML = "";
+		(d.chat || []).forEach((c) => chatLine(c));
+		chatLine({ sys: "Bienvenue ! « Monde » parle à toute l'île, « Proximité » aux joueurs autour de toi." });
+		showChat();
 		if (d.away && d.away.evs?.length) showAway(d.away);
 		else sfx.fanfare();
+	});
+	n.on("chat", (c) => {
+		if (joined) onChat(c);
 	});
 	n.on("state", (d) => {
 		if (joined) try {
@@ -50092,6 +50126,83 @@ function applyState(src, full) {
 	S.hour = src.hour;
 	for (const e of S.ents) e.you = e.id === W.meId;
 	syncChars();
+}
+var chatCh = "monde";
+var unread = 0;
+var chatBox = $("chat");
+var chatLog = $("chatLog");
+var chatIn = $("chatIn");
+function chatLine(c) {
+	const li = document.createElement("li");
+	if ("sys" in c) {
+		li.className = "sys";
+		li.textContent = c.sys;
+	} else {
+		li.className = (c.id === W.meId ? "me " : "") + (c.ch === "proche" ? "pr" : "");
+		const b = document.createElement("b");
+		b.textContent = c.n;
+		li.append(b, " : " + c.m);
+	}
+	const stick = chatLog.scrollTop + chatLog.clientHeight >= chatLog.scrollHeight - 8;
+	chatLog.append(li);
+	while (chatLog.children.length > 80) chatLog.firstElementChild.remove();
+	if (stick) chatLog.scrollTop = chatLog.scrollHeight;
+}
+function onChat(c) {
+	chatLine(c);
+	const ch = chars[c.id], m = W.me(), e = S.ents[c.id];
+	if (ch && e && Math.hypot(e.x - m.x, e.z - m.z) < 25) ch.say(c.m.length > 70 ? c.m.slice(0, 68) + "…" : c.m, 5 + c.m.length / 25, true);
+	if (chatBox.classList.contains("closed") && c.id !== W.meId) {
+		unread++;
+		$("unread").textContent = String(unread);
+		$("unread").hidden = false;
+	}
+	if (c.id !== W.meId) sfx.chat();
+}
+function chatOpen(on) {
+	chatBox.classList.toggle("closed", !on);
+	pref("chat", on);
+	if (on) {
+		unread = 0;
+		$("unread").hidden = true;
+		chatLog.scrollTop = chatLog.scrollHeight;
+	}
+}
+$("chatBtn").onclick = () => chatOpen(chatBox.classList.contains("closed"));
+chatBox.querySelector("header").addEventListener("click", (e) => {
+	const t = e.target.closest(".tab");
+	if (!t) return;
+	chatCh = t.dataset.ch;
+	chatBox.querySelectorAll(".tab").forEach((x) => x.classList.toggle("on", x === t));
+	chatIn.placeholder = chatCh === "monde" ? "Écris à toute l'île… (Entrée)" : "Parle aux joueurs autour de toi…";
+	chatOpen(true);
+	chatIn.focus();
+});
+$("chatForm").addEventListener("submit", (e) => {
+	e.preventDefault();
+	const m = chatIn.value.trim();
+	if (!m || !net || !joined) return;
+	net.send("chat", {
+		m,
+		ch: chatCh
+	});
+	chatIn.value = "";
+	chatIn.blur();
+});
+chatIn.addEventListener("keydown", (e) => {
+	if (e.key === "Escape") chatIn.blur();
+	e.stopPropagation();
+});
+addEventListener("keydown", (e) => {
+	if (e.key === "Enter" && joined && document.activeElement !== chatIn && over.style.display === "none") {
+		e.preventDefault();
+		chatOpen(true);
+		chatIn.focus();
+	}
+});
+function showChat() {
+	chatBox.hidden = false;
+	chatOpen(pref("chat") !== null ? pref("chat") === "1" : !small());
 }
 function toastText(t) {
 	toast({

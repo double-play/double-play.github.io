@@ -7,14 +7,14 @@
 <meta name="claude:search" content="DOUBLE. est un jeu de simulation sociale en 3D sur une île tropicale : tu vis ta vie parmi trente-neuf habitants pendant qu'une IA apprend ta personnalité. Quand tu pars, ton Double vit à ta place, puis un récap « Pendant ton absence » raconte ses trahisons, alliances et histoires d'amour. Grande île avec village à colombages, château, port et navires pirates, ferme et moulin, forêt, lac, ruines et montagne enneigée ; personnages animés, cycle jour et nuit, carte cliquable.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
-  <script type="module" crossorigin src="./assets/index-DKJCAnt7.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-DRPQwRQz.css">
+  <script type="module" crossorigin src="./assets/index-B8UgGHd8.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-C6D_OX9w.css">
 </head>
 <body>
 <div id="app">
   <div id="view"></div>
   <header id="top">
-    <div class="left"><div class="logo">DOUBLE<span>.</span></div><canvas id="map" width="320" height="240" aria-label="Carte de l'île : clique pour t'y rendre"></canvas></div>
+    <div class="left"><div class="logo">DOUBLE<span>.</span><button class="mini" id="mapBtn" aria-label="Réduire la carte" title="Afficher ou réduire la carte">▾</button></div><canvas id="map" width="320" height="240" aria-label="Carte de l'île : clique pour t'y rendre"></canvas></div>
     <div class="chips"><span class="chip" id="hGold">Or 20</span><span class="chip" id="hLove">Célibataire</span><span class="chip" id="hTime">Jour 1, 10 h</span><button class="chip btn inv" id="invite">Jouer à plusieurs</button><button class="chip btn" id="mute" aria-pressed="false">Son</button></div>
   </header>
   <ul id="toasts" aria-live="polite"></ul>
@@ -37,6 +37,11 @@
       <span>Ton look</span><button class="sq" id="lookPrev" aria-label="Look précédent">‹</button><button class="sq" id="lookNext" aria-label="Look suivant">›</button>
     </section>
   </aside>
+  <section id="chat" hidden>
+    <header><button class="tab on" data-ch="monde">Monde</button><button class="tab" data-ch="proche">Proximité</button><b id="unread" hidden></b><button class="mini" id="chatBtn" aria-label="Réduire le chat" title="Afficher ou réduire le chat">▾</button></header>
+    <div id="chatBody"><ul id="chatLog" aria-live="polite"></ul>
+    <form id="chatForm" autocomplete="off"><input id="chatIn" maxlength="160" placeholder="Écris à toute l'île… (Entrée)"><button class="send" aria-label="Envoyer">➤</button></form></div>
+  </section>
   <div id="near" hidden><div class="who"><b id="nName"></b><span id="nInfo"></span></div><div class="acts" id="nBtns"></div></div>
   <div id="over" role="dialog" aria-modal="true"></div>
 </div>
