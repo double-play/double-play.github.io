@@ -304,3 +304,8 @@ body.photo .labels,body.photo #raceChip{visibility:hidden}
 #gName{width:100%;box-sizing:border-box;border:0;border-radius:12px;padding:9px 12px;font:600 15px Nunito,sans-serif;margin-bottom:8px}
 #pBody input[type=checkbox]{width:20px;height:20px}
 #smsLog li>small:first-child{opacity:.85;font-weight:800}
+/* aventure : bateau, îlots */
+.fab3{bottom:136px}.fab3.on{background:#2f7bd8}
+.tag.isle{background:rgba(20,60,80,.8);font-size:12px}
+@media (max-width:760px){.fab3{bottom:calc(182px + env(safe-area-inset-bottom))}body.nearOn .fab3{bottom:calc(266px + env(safe-area-inset-bottom))}}
+.pin{width:100%;box-sizing:border-box;border:0;border-radius:12px;padding:9px 12px;font:600 15px Nunito,sans-serif;margin:4px 0}
