@@ -50486,6 +50486,18 @@ var Collision = class {
 		}
 		return [x, z];
 	}
+	/** le point libre le plus proche (avec une petite marge, pour ne pas viser pile contre le mur) */
+	free(x, z) {
+		const [a, b] = this.push(x, z);
+		if (Math.abs(a - x) + Math.abs(b - z) < .01) return [x, z];
+		const d = Math.hypot(a - x, b - z) || 1;
+		let q = this.push(a + (a - x) / d * .25, b + (b - z) / d * .25);
+		for (let k = 1; k <= 24 && this.blocked(q[0], q[1]); k++) {
+			const an = k * 2.4, r = .5 + k * .25;
+			q = this.push(x + Math.cos(an) * r, z + Math.sin(an) * r);
+		}
+		return q;
+	}
 	blocked(x, z) {
 		const [a, b] = this.push(x, z);
 		return Math.abs(a - x) + Math.abs(b - z) > .01;
@@ -50500,12 +50512,14 @@ function moveStep(e, sp, dt, col, walkable) {
 		return true;
 	}
 	if (e.btx !== e.tx || e.btz !== e.tz) {
+		[e.tx, e.tz] = col.free(e.tx, e.tz);
 		e.btx = e.tx;
 		e.btz = e.tz;
-		e.best = d;
+		e.best = Math.hypot(e.tx - e.x, e.tz - e.z);
 		e.stuck = 0;
 		e.det = 0;
 		e.detT = 0;
+		return moveStep(e, sp, dt, col, walkable);
 	}
 	dx /= d;
 	dz /= d;
@@ -50566,6 +50580,37 @@ function moveStep(e, sp, dt, col, walkable) {
 		return false;
 	}
 	return true;
+}
+/** les habitants ne s'empilent pas : deux personnages trop proches s'écartent doucement */
+function separate(list, movable, dt, col, walkable) {
+	const MIN = .75;
+	for (let i = 0; i < list.length; i++) {
+		const a = list[i];
+		if (!movable(i)) continue;
+		for (let j = 0; j < list.length; j++) {
+			if (i === j) continue;
+			const b = list[j];
+			let dx = a.x - b.x, dz = a.z - b.z;
+			if (Math.abs(dx) > MIN || Math.abs(dz) > MIN) continue;
+			let d = Math.hypot(dx, dz);
+			if (d >= MIN) continue;
+			if (d < .001) {
+				const an = i * 2.399 % 6.283;
+				dx = Math.cos(an);
+				dz = Math.sin(an);
+				d = 1;
+			}
+			const k = Math.min(MIN - d, dt * 1.6), [nx, nz] = col.push(a.x + dx / d * k, a.z + dz / d * k);
+			if (!walkable(nx, nz)) continue;
+			const still = Math.hypot(a.tx - a.x, a.tz - a.z) < .3;
+			a.x = nx;
+			a.z = nz;
+			if (still) {
+				a.tx = nx;
+				a.tz = nz;
+			}
+		}
+	}
 }
 // src/render/props.ts
 var manager = new LoadingManager();
@@ -54595,6 +54640,7 @@ function wander(i) {
 		tx = p.x + R(-p.r, p.r);
 		tz = p.z + R(-p.r, p.r);
 	}
+	[tx, tz] = col.free(tx, tz);
 	e.route = routeTo(e.x, e.z, tx, tz);
 	e.rid = !!e.bike && Math.hypot(tx - e.x, tz - e.z) > 35;
 	const [x, z] = e.route.shift();
@@ -54603,6 +54649,7 @@ function wander(i) {
 }
 /** le joueur : clic loin sur la carte = on suit les routes */
 function goTo(x, z) {
+	[x, z] = col.free(x, z);
 	const m = W.me();
 	m.route = routeTo(m.x, m.z, x, z);
 	const [tx, tz] = m.route.shift();
@@ -54649,6 +54696,7 @@ function step(dt) {
 		}
 		if (!moveStep(e, sp, dt, col, walkable)) e.route = [];
 	}
+	if (!G) separate(S.ents, (i) => !S.ents[i].you && !isHeld(i), dt, col, walkable);
 	netTick(dt);
 	smsTick(dt);
 	if (G) {
@@ -54682,8 +54730,7 @@ function step(dt) {
 	if (pend) {
 		const a = W.E(pend.ai), b = W.E(pend.bi);
 		a.route = [];
-		a.tx = b.x + (a.x < b.x ? -1.05 : 1.05);
-		a.tz = b.z;
+		[a.tx, a.tz] = col.free(b.x + (a.x < b.x ? -1.05 : 1.05), b.z);
 		pend.w += dt;
 		if (Math.hypot(a.x - a.tx, a.z - a.tz) < .15) {
 			const ev = W.act(pend.ty, pend.ai, pend.bi, false);
