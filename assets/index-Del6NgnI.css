@@ -419,3 +419,7 @@ body.ts1 #hint{font-size:15px}body.ts2 #hint{font-size:16px}body.ts1 #tuto,body.
 #skyFx.etoile{opacity:1}
 #skyFx.etoile i{display:block;position:absolute;width:90px;height:2px;background:linear-gradient(90deg,#fff,transparent);border-radius:2px;transform:rotate(-28deg);opacity:0;animation:star 2.8s linear infinite}
 @keyframes star{0%{opacity:0;translate:0 0}6%{opacity:1}28%{opacity:0;translate:-230px 122px}100%{opacity:0;translate:-230px 122px}}
+/* lot 7 : fêtes */
+#nyChip{position:fixed;left:50%;top:118px;transform:translateX(-50%);background:rgba(12,32,46,.9);color:#fff;border-radius:14px;padding:6px 12px;font-weight:800;font-size:14px;z-index:5;pointer-events:none;white-space:nowrap}
+#nyChip[hidden]{display:none}
+#nyChip.big{top:30%;font-size:96px;background:none;text-shadow:0 4px 24px #000,0 0 40px #ffd94a;padding:0}
