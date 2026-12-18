@@ -23569,6 +23569,156 @@ var MeshPhysicalMaterial = class extends MeshStandardMaterial {
 	}
 };
 /**
+* A material that maps the normal vectors to RGB colors.
+*
+* @augments Material
+* @demo scenes/material-browser.html#MeshNormalMaterial
+*/
+var MeshNormalMaterial = class extends Material {
+	/**
+	* Constructs a new mesh normal material.
+	*
+	* @param {Object} [parameters] - An object with one or more properties
+	* defining the material's appearance. Any property of the material
+	* (including any property from inherited materials) can be passed
+	* in here. Color values can be passed any type of value accepted
+	* by {@link Color#set}.
+	*/
+	constructor(parameters) {
+		super();
+		/**
+		* This flag can be used for type testing.
+		*
+		* @type {boolean}
+		* @readonly
+		* @default true
+		*/
+		this.isMeshNormalMaterial = true;
+		this.type = "MeshNormalMaterial";
+		/**
+		* The texture to create a bump map. The black and white values map to the
+		* perceived depth in relation to the lights. Bump doesn't actually affect
+		* the geometry of the object, only the lighting. If a normal map is defined
+		* this will be ignored.
+		*
+		* `bumpMap` represents non-color data. Any texture assigned must have
+		* `texture.colorSpace = NoColorSpace` (default).
+		*
+		* @type {?Texture}
+		* @default null
+		*/
+		this.bumpMap = null;
+		/**
+		* How much the bump map affects the material. Typical range is `[0,1]`.
+		*
+		* @type {number}
+		* @default 1
+		*/
+		this.bumpScale = 1;
+		/**
+		* The texture to create a normal map. The RGB values affect the surface
+		* normal for each pixel fragment and change the way the color is lit. Normal
+		* maps do not change the actual shape of the surface, only the lighting. In
+		* case the material has a normal map authored using the left handed
+		* convention, the `y` component of `normalScale` should be negated to compensate
+		* for the different handedness.
+		*
+		* `normalMap` represents non-color data. Any texture assigned must have
+		* `texture.colorSpace = NoColorSpace` (default).
+		*
+		* @type {?Texture}
+		* @default null
+		*/
+		this.normalMap = null;
+		/**
+		* The type of normal map.
+		*
+		* @type {(TangentSpaceNormalMap|ObjectSpaceNormalMap)}
+		* @default TangentSpaceNormalMap
+		*/
+		this.normalMapType = 0;
+		/**
+		* How much the normal map affects the material. Typical value range is `[0,1]`.
+		*
+		* @type {Vector2}
+		* @default (1,1)
+		*/
+		this.normalScale = new Vector2(1, 1);
+		/**
+		* The displacement map affects the position of the mesh's vertices. Unlike
+		* other maps which only affect the light and shade of the material the
+		* displaced vertices can cast shadows, block other objects, and otherwise
+		* act as real geometry. The displacement texture is an image where the value
+		* of each pixel (white being the highest) is mapped against, and
+		* repositions, the vertices of the mesh. For best results, pair a
+		* displacement map with a matching normal map, since the renderer can
+		* not recompute surface normals from the displaced vertices.
+		*
+		* @type {?Texture}
+		* @default null
+		*/
+		this.displacementMap = null;
+		/**
+		* How much the displacement map affects the mesh (where black is no
+		* displacement, and white is maximum displacement). Without a displacement
+		* map set, this value is not applied.
+		*
+		* @type {number}
+		* @default 1
+		*/
+		this.displacementScale = 1;
+		/**
+		* The offset of the displacement map's values on the mesh's vertices.
+		* The bias is added to the scaled sample of the displacement map.
+		* Without a displacement map set, this value is not applied.
+		*
+		* @type {number}
+		* @default 0
+		*/
+		this.displacementBias = 0;
+		/**
+		* Renders the geometry as a wireframe.
+		*
+		* @type {boolean}
+		* @default false
+		*/
+		this.wireframe = false;
+		/**
+		* Controls the thickness of the wireframe.
+		*
+		* WebGL and WebGPU ignore this property and always render
+		* 1 pixel wide lines.
+		*
+		* @type {number}
+		* @default 1
+		*/
+		this.wireframeLinewidth = 1;
+		/**
+		* Whether the material is rendered with flat shading or not.
+		*
+		* @type {boolean}
+		* @default false
+		*/
+		this.flatShading = false;
+		this.setValues(parameters);
+	}
+	copy(source) {
+		super.copy(source);
+		this.bumpMap = source.bumpMap;
+		this.bumpScale = source.bumpScale;
+		this.normalMap = source.normalMap;
+		this.normalMapType = source.normalMapType;
+		this.normalScale.copy(source.normalScale);
+		this.displacementMap = source.displacementMap;
+		this.displacementScale = source.displacementScale;
+		this.displacementBias = source.displacementBias;
+		this.wireframe = source.wireframe;
+		this.wireframeLinewidth = source.wireframeLinewidth;
+		this.flatShading = source.flatShading;
+		return this;
+	}
+};
+/**
 * A material for non-shiny surfaces, without specular highlights.
 *
 * The material uses a non-physically based [Lambertian](https://en.wikipedia.org/wiki/Lambertian_reflectance)
@@ -42728,6 +42878,2321 @@ var OutputPass = class extends Pass {
 		this._fsQuad.dispose();
 	}
 };
+// node_modules/three/examples/jsm/shaders/GTAOShader.js
+/**
+* @module GTAOShader
+* @three_import import { GTAOShader } from 'three/addons/shaders/GTAOShader.js';
+*/
+/**
+* GTAO shader. Use by {@link GTAOPass}.
+*
+* References:
+* - [Practical Realtime Strategies for Accurate Indirect Occlusion](https://iryoku.com/downloads/Practical-Realtime-Strategies-for-Accurate-Indirect-Occlusion.pdf).
+* - [Horizon-Based Indirect Lighting (HBIL)](https://github.com/Patapom/GodComplex/blob/master/Tests/TestHBIL/2018%20Mayaux%20-%20Horizon-Based%20Indirect%20Lighting%20(HBIL).pdf)
+*
+* @constant
+* @type {ShaderMaterial~Shader}
+*/
+var GTAOShader = {
+	name: "GTAOShader",
+	defines: {
+		PERSPECTIVE_CAMERA: 1,
+		SAMPLES: 16,
+		NORMAL_VECTOR_TYPE: 1,
+		SCREEN_SPACE_RADIUS: 0,
+		SCREEN_SPACE_RADIUS_SCALE: 100,
+		SCENE_CLIP_BOX: 0
+	},
+	uniforms: {
+		tNormal: { value: null },
+		tDepth: { value: null },
+		tNoise: { value: null },
+		resolution: { value: new Vector2() },
+		cameraNear: { value: null },
+		cameraFar: { value: null },
+		cameraProjectionMatrix: { value: new Matrix4() },
+		cameraProjectionMatrixInverse: { value: new Matrix4() },
+		cameraWorldMatrix: { value: new Matrix4() },
+		radius: { value: .25 },
+		distanceExponent: { value: 1 },
+		thickness: { value: 1 },
+		distanceFallOff: { value: 1 },
+		scale: { value: 1 },
+		sceneBoxMin: { value: new Vector3(-1, -1, -1) },
+		sceneBoxMax: { value: new Vector3(1, 1, 1) }
+	},
+	vertexShader: `
+
+		varying vec2 vUv;
+
+		void main() {
+			vUv = uv;
+			gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+		}`,
+	fragmentShader: `
+		varying vec2 vUv;
+		uniform highp sampler2D tNormal;
+		uniform highp sampler2D tDepth;
+		uniform sampler2D tNoise;
+		uniform vec2 resolution;
+		uniform float cameraNear;
+		uniform float cameraFar;
+		uniform mat4 cameraProjectionMatrix;
+		uniform mat4 cameraProjectionMatrixInverse;
+		uniform mat4 cameraWorldMatrix;
+		uniform float radius;
+		uniform float distanceExponent;
+		uniform float thickness;
+		uniform float distanceFallOff;
+		uniform float scale;
+		#if SCENE_CLIP_BOX == 1
+			uniform vec3 sceneBoxMin;
+			uniform vec3 sceneBoxMax;
+		#endif
+
+		#include <common>
+		#include <packing>
+
+		#ifndef FRAGMENT_OUTPUT
+		#define FRAGMENT_OUTPUT vec4(vec3(ao), 1.)
+		#endif
+
+		vec3 getViewPosition( const in vec2 screenPosition, const in float depth ) {
+			#ifdef USE_REVERSED_DEPTH_BUFFER
+				vec4 clipSpacePosition = vec4( vec2( screenPosition ) * 2.0 - 1.0, depth, 1.0 );
+			#else
+				vec4 clipSpacePosition = vec4( vec3( screenPosition, depth ) * 2.0 - 1.0, 1.0 );
+			#endif
+			vec4 viewSpacePosition = cameraProjectionMatrixInverse * clipSpacePosition;
+			return viewSpacePosition.xyz / viewSpacePosition.w;
+		}
+
+		float getDepth(const vec2 uv) {
+			return textureLod(tDepth, uv.xy, 0.0).r;
+		}
+
+		float fetchDepth(const ivec2 uv) {
+			return texelFetch(tDepth, uv.xy, 0).r;
+		}
+
+		float getViewZ(const in float depth) {
+			#if PERSPECTIVE_CAMERA == 1
+				return perspectiveDepthToViewZ(depth, cameraNear, cameraFar);
+			#else
+				return orthographicDepthToViewZ(depth, cameraNear, cameraFar);
+			#endif
+		}
+
+		vec3 computeNormalFromDepth(const vec2 uv) {
+			vec2 size = vec2(textureSize(tDepth, 0));
+			ivec2 p = ivec2(uv * size);
+			float c0 = fetchDepth(p);
+			float l2 = fetchDepth(p - ivec2(2, 0));
+			float l1 = fetchDepth(p - ivec2(1, 0));
+			float r1 = fetchDepth(p + ivec2(1, 0));
+			float r2 = fetchDepth(p + ivec2(2, 0));
+			float b2 = fetchDepth(p - ivec2(0, 2));
+			float b1 = fetchDepth(p - ivec2(0, 1));
+			float t1 = fetchDepth(p + ivec2(0, 1));
+			float t2 = fetchDepth(p + ivec2(0, 2));
+			float dl = abs((2.0 * l1 - l2) - c0);
+			float dr = abs((2.0 * r1 - r2) - c0);
+			float db = abs((2.0 * b1 - b2) - c0);
+			float dt = abs((2.0 * t1 - t2) - c0);
+			vec3 ce = getViewPosition(uv, c0).xyz;
+			vec3 dpdx = (dl < dr) ? ce - getViewPosition((uv - vec2(1.0 / size.x, 0.0)), l1).xyz : -ce + getViewPosition((uv + vec2(1.0 / size.x, 0.0)), r1).xyz;
+			vec3 dpdy = (db < dt) ? ce - getViewPosition((uv - vec2(0.0, 1.0 / size.y)), b1).xyz : -ce + getViewPosition((uv + vec2(0.0, 1.0 / size.y)), t1).xyz;
+			return normalize(cross(dpdx, dpdy));
+		}
+
+		vec3 getViewNormal(const vec2 uv) {
+			#if NORMAL_VECTOR_TYPE == 2
+				return normalize(textureLod(tNormal, uv, 0.).rgb);
+			#elif NORMAL_VECTOR_TYPE == 1
+				return unpackRGBToNormal(textureLod(tNormal, uv, 0.).rgb);
+			#else
+				return computeNormalFromDepth(uv);
+			#endif
+		}
+
+		vec3 getSceneUvAndDepth(vec3 sampleViewPos) {
+			vec4 sampleClipPos = cameraProjectionMatrix * vec4(sampleViewPos, 1.);
+			vec2 sampleUv = sampleClipPos.xy / sampleClipPos.w * 0.5 + 0.5;
+			float sampleSceneDepth = getDepth(sampleUv);
+			return vec3(sampleUv, sampleSceneDepth);
+		}
+
+		void main() {
+			float depth = getDepth(vUv.xy);
+
+			#ifdef USE_REVERSED_DEPTH_BUFFER
+				if (depth <= 0.0) {
+					discard;
+					return;
+				}
+			#else
+				if (depth >= 1.0) {
+					discard;
+					return;
+				}
+			#endif
+			
+			vec3 viewPos = getViewPosition(vUv, depth);
+			vec3 viewNormal = getViewNormal(vUv);
+
+			float radiusToUse = radius;
+			float distanceFalloffToUse = thickness;
+			#if SCREEN_SPACE_RADIUS == 1
+				float radiusScale = getViewPosition(vec2(0.5 + float(SCREEN_SPACE_RADIUS_SCALE) / resolution.x, 0.0), depth).x;
+				radiusToUse *= radiusScale;
+				distanceFalloffToUse *= radiusScale;
+			#endif
+
+			#if SCENE_CLIP_BOX == 1
+				vec3 worldPos = (cameraWorldMatrix * vec4(viewPos, 1.0)).xyz;
+				float boxDistance = length(max(vec3(0.0), max(sceneBoxMin - worldPos, worldPos - sceneBoxMax)));
+				if (boxDistance > radiusToUse) {
+					discard;
+					return;
+				}
+			#endif
+
+			vec2 noiseResolution = vec2(textureSize(tNoise, 0));
+			vec2 noiseUv = vUv * resolution / noiseResolution;
+			vec4 noiseTexel = textureLod(tNoise, noiseUv, 0.0);
+			vec3 randomVec = noiseTexel.xyz * 2.0 - 1.0;
+			vec3 tangent = normalize(vec3(randomVec.xy, 0.));
+			vec3 bitangent = vec3(-tangent.y, tangent.x, 0.);
+			mat3 kernelMatrix = mat3(tangent, bitangent, vec3(0., 0., 1.));
+
+			const int DIRECTIONS = SAMPLES < 30 ? 3 : 5;
+			const int STEPS = (SAMPLES + DIRECTIONS - 1) / DIRECTIONS;
+			float ao = 0.0;
+			for (int i = 0; i < DIRECTIONS; ++i) {
+
+				float angle = float(i) / float(DIRECTIONS) * PI;
+				vec4 sampleDir = vec4(cos(angle), sin(angle), 0., 0.5 + 0.5 * noiseTexel.w);
+				sampleDir.xyz = normalize(kernelMatrix * sampleDir.xyz);
+
+				#if PERSPECTIVE_CAMERA == 1
+					vec3 viewDir = normalize(-viewPos.xyz);
+				#else
+					vec3 viewDir = vec3(0., 0., 1.);
+				#endif
+				vec3 sliceBitangent = normalize(cross(sampleDir.xyz, viewDir));
+				vec3 sliceTangent = cross(sliceBitangent, viewDir);
+				vec3 normalInSlice = normalize(viewNormal - sliceBitangent * dot(viewNormal, sliceBitangent));
+
+				vec3 tangentToNormalInSlice = cross(normalInSlice, sliceBitangent);
+				vec2 cosHorizons = vec2(dot(viewDir, tangentToNormalInSlice), dot(viewDir, -tangentToNormalInSlice));
+
+				for (int j = 0; j < STEPS; ++j) {
+					vec3 sampleViewOffset = sampleDir.xyz * radiusToUse * sampleDir.w * pow(float(j + 1) / float(STEPS), distanceExponent);
+
+					vec3 sampleSceneUvDepth = getSceneUvAndDepth(viewPos + sampleViewOffset);
+					vec3 sampleSceneViewPos = getViewPosition(sampleSceneUvDepth.xy, sampleSceneUvDepth.z);
+					vec3 viewDelta = sampleSceneViewPos - viewPos;
+					if (abs(viewDelta.z) < thickness) {
+						float sampleCosHorizon = dot(viewDir, normalize(viewDelta));
+						cosHorizons.x += max(0., (sampleCosHorizon - cosHorizons.x) * mix(1., 2. / float(j + 2), distanceFallOff));
+					}
+
+					sampleSceneUvDepth = getSceneUvAndDepth(viewPos - sampleViewOffset);
+					sampleSceneViewPos = getViewPosition(sampleSceneUvDepth.xy, sampleSceneUvDepth.z);
+					viewDelta = sampleSceneViewPos - viewPos;
+					if (abs(viewDelta.z) < thickness) {
+						float sampleCosHorizon = dot(viewDir, normalize(viewDelta));
+						cosHorizons.y += max(0., (sampleCosHorizon - cosHorizons.y) * mix(1., 2. / float(j + 2), distanceFallOff));
+					}
+				}
+
+				vec2 sinHorizons = sqrt(1. - cosHorizons * cosHorizons);
+				float nx = dot(normalInSlice, sliceTangent);
+				float ny = dot(normalInSlice, viewDir);
+				float nxb = 1. / 2. * (acos(cosHorizons.y) - acos(cosHorizons.x) + sinHorizons.x * cosHorizons.x - sinHorizons.y * cosHorizons.y);
+				float nyb = 1. / 2. * (2. - cosHorizons.x * cosHorizons.x - cosHorizons.y * cosHorizons.y);
+				float occlusion = nx * nxb + ny * nyb;
+				ao += occlusion;
+			}
+
+			ao = clamp(ao / float(DIRECTIONS), 0., 1.);
+		#if SCENE_CLIP_BOX == 1
+			ao = mix(ao, 1., smoothstep(0., radiusToUse, boxDistance));
+		#endif
+			ao = pow(ao, scale);
+
+			gl_FragColor = FRAGMENT_OUTPUT;
+		}`
+};
+/**
+* GTAO depth shader. Use by {@link GTAOPass}.
+*
+* @constant
+* @type {Object}
+*/
+var GTAODepthShader = {
+	name: "GTAODepthShader",
+	defines: { PERSPECTIVE_CAMERA: 1 },
+	uniforms: {
+		tDepth: { value: null },
+		cameraNear: { value: null },
+		cameraFar: { value: null }
+	},
+	vertexShader: `
+		varying vec2 vUv;
+
+		void main() {
+			vUv = uv;
+			gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+		}`,
+	fragmentShader: `
+		uniform sampler2D tDepth;
+		uniform float cameraNear;
+		uniform float cameraFar;
+		varying vec2 vUv;
+
+		#include <packing>
+
+		float getLinearDepth( const in vec2 screenPosition ) {
+			#if PERSPECTIVE_CAMERA == 1
+				float fragCoordZ = texture2D( tDepth, screenPosition ).x;
+				float viewZ = perspectiveDepthToViewZ( fragCoordZ, cameraNear, cameraFar );
+				return viewZToOrthographicDepth( viewZ, cameraNear, cameraFar );
+			#else
+				return texture2D( tDepth, screenPosition ).x;
+			#endif
+		}
+
+		void main() {
+			float depth = getLinearDepth( vUv );
+			gl_FragColor = vec4( vec3( 1.0 - depth ), 1.0 );
+
+		}`
+};
+/**
+* GTAO blend shader. Use by {@link GTAOPass}.
+*
+* @constant
+* @type {Object}
+*/
+var GTAOBlendShader = {
+	name: "GTAOBlendShader",
+	uniforms: {
+		tDiffuse: { value: null },
+		intensity: { value: 1 }
+	},
+	vertexShader: `
+		varying vec2 vUv;
+
+		void main() {
+			vUv = uv;
+			gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+		}`,
+	fragmentShader: `
+		uniform float intensity;
+		uniform sampler2D tDiffuse;
+		varying vec2 vUv;
+
+		void main() {
+			vec4 texel = texture2D( tDiffuse, vUv );
+			gl_FragColor = vec4(mix(vec3(1.), texel.rgb, intensity), texel.a);
+		}`
+};
+function generateMagicSquareNoise(size = 5) {
+	const noiseSize = Math.floor(size) % 2 === 0 ? Math.floor(size) + 1 : Math.floor(size);
+	const magicSquare = generateMagicSquare(noiseSize);
+	const noiseSquareSize = magicSquare.length;
+	const data = new Uint8Array(noiseSquareSize * 4);
+	for (let inx = 0; inx < noiseSquareSize; ++inx) {
+		const iAng = magicSquare[inx];
+		const angle = 2 * Math.PI * iAng / noiseSquareSize;
+		const randomVec = new Vector3(Math.cos(angle), Math.sin(angle), 0).normalize();
+		data[inx * 4] = (randomVec.x * .5 + .5) * 255;
+		data[inx * 4 + 1] = (randomVec.y * .5 + .5) * 255;
+		data[inx * 4 + 2] = 127;
+		data[inx * 4 + 3] = 255;
+	}
+	const noiseTexture = new DataTexture(data, noiseSize, noiseSize);
+	noiseTexture.wrapS = RepeatWrapping;
+	noiseTexture.wrapT = RepeatWrapping;
+	noiseTexture.needsUpdate = true;
+	return noiseTexture;
+}
+function generateMagicSquare(size) {
+	const noiseSize = Math.floor(size) % 2 === 0 ? Math.floor(size) + 1 : Math.floor(size);
+	const noiseSquareSize = noiseSize * noiseSize;
+	const magicSquare = Array(noiseSquareSize).fill(0);
+	let i = Math.floor(noiseSize / 2);
+	let j = noiseSize - 1;
+	for (let num = 1; num <= noiseSquareSize;) {
+		if (i === -1 && j === noiseSize) {
+			j = noiseSize - 2;
+			i = 0;
+		} else {
+			if (j === noiseSize) j = 0;
+			if (i < 0) i = noiseSize - 1;
+		}
+		if (magicSquare[i * noiseSize + j] !== 0) {
+			j -= 2;
+			i++;
+			continue;
+		} else magicSquare[i * noiseSize + j] = num++;
+		j++;
+		i--;
+	}
+	return magicSquare;
+}
+// node_modules/three/examples/jsm/shaders/PoissonDenoiseShader.js
+/**
+* @module PoissonDenoiseShader
+* @three_import import { PoissonDenoiseShader } from 'three/addons/shaders/PoissonDenoiseShader.js';
+*/
+/**
+* Poisson Denoise Shader.
+*
+* References:
+* - [Self-Supervised Poisson-Gaussian Denoising](https://openaccess.thecvf.com/content/WACV2021/papers/Khademi_Self-Supervised_Poisson-Gaussian_Denoising_WACV_2021_paper.pdf).
+* - [Poisson2Sparse: Self-Supervised Poisson Denoising From a Single Image](https://arxiv.org/pdf/2206.01856.pdf)
+*
+* @constant
+* @type {ShaderMaterial~Shader}
+*/
+var PoissonDenoiseShader = {
+	name: "PoissonDenoiseShader",
+	defines: {
+		"SAMPLES": 16,
+		"SAMPLE_VECTORS": generatePdSamplePointInitializer(16, 2, 1),
+		"NORMAL_VECTOR_TYPE": 1
+	},
+	uniforms: {
+		"tDiffuse": { value: null },
+		"tNormal": { value: null },
+		"tDepth": { value: null },
+		"tNoise": { value: null },
+		"resolution": { value: new Vector2() },
+		"cameraProjectionMatrixInverse": { value: new Matrix4() },
+		"lumaPhi": { value: 5 },
+		"depthPhi": { value: 5 },
+		"normalPhi": { value: 5 },
+		"radius": { value: 4 },
+		"index": { value: 0 }
+	},
+	vertexShader: `
+
+		varying vec2 vUv;
+
+		void main() {
+			vUv = uv;
+			gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+		}`,
+	fragmentShader: `
+
+		varying vec2 vUv;
+
+		uniform sampler2D tDiffuse;
+		uniform sampler2D tNormal;
+		uniform sampler2D tDepth;
+		uniform sampler2D tNoise;
+		uniform vec2 resolution;
+		uniform mat4 cameraProjectionMatrixInverse;
+		uniform float lumaPhi;
+		uniform float depthPhi;
+		uniform float normalPhi;
+		uniform float radius;
+		uniform int index;
+
+		#include <common>
+		#include <packing>
+
+		#ifndef SAMPLE_LUMINANCE
+		#define SAMPLE_LUMINANCE dot(vec3(0.2125, 0.7154, 0.0721), a)
+		#endif
+
+		#ifndef FRAGMENT_OUTPUT
+		#define FRAGMENT_OUTPUT vec4(denoised, 1.)
+		#endif
+
+		float getLuminance(const in vec3 a) {
+			return SAMPLE_LUMINANCE;
+		}
+
+		const vec3 poissonDisk[SAMPLES] = SAMPLE_VECTORS;
+
+		vec3 getViewPosition( const in vec2 screenPosition, const in float depth ) {
+			#ifdef USE_REVERSED_DEPTH_BUFFER
+				vec4 clipSpacePosition = vec4( vec2( screenPosition ) * 2.0 - 1.0, depth, 1.0 );
+			#else
+				vec4 clipSpacePosition = vec4( vec3( screenPosition, depth ) * 2.0 - 1.0, 1.0 );
+			#endif
+			vec4 viewSpacePosition = cameraProjectionMatrixInverse * clipSpacePosition;
+			return viewSpacePosition.xyz / viewSpacePosition.w;
+		}
+
+		float getDepth(const vec2 uv) {
+			return textureLod(tDepth, uv.xy, 0.0).r;
+		}
+
+		float fetchDepth(const ivec2 uv) {
+			return texelFetch(tDepth, uv.xy, 0).r;
+		}
+
+		vec3 computeNormalFromDepth(const vec2 uv) {
+			vec2 size = vec2(textureSize(tDepth, 0));
+			ivec2 p = ivec2(uv * size);
+			float c0 = fetchDepth(p);
+			float l2 = fetchDepth(p - ivec2(2, 0));
+			float l1 = fetchDepth(p - ivec2(1, 0));
+			float r1 = fetchDepth(p + ivec2(1, 0));
+			float r2 = fetchDepth(p + ivec2(2, 0));
+			float b2 = fetchDepth(p - ivec2(0, 2));
+			float b1 = fetchDepth(p - ivec2(0, 1));
+			float t1 = fetchDepth(p + ivec2(0, 1));
+			float t2 = fetchDepth(p + ivec2(0, 2));
+			float dl = abs((2.0 * l1 - l2) - c0);
+			float dr = abs((2.0 * r1 - r2) - c0);
+			float db = abs((2.0 * b1 - b2) - c0);
+			float dt = abs((2.0 * t1 - t2) - c0);
+			vec3 ce = getViewPosition(uv, c0).xyz;
+			vec3 dpdx = (dl < dr) ?  ce - getViewPosition((uv - vec2(1.0 / size.x, 0.0)), l1).xyz
+									: -ce + getViewPosition((uv + vec2(1.0 / size.x, 0.0)), r1).xyz;
+			vec3 dpdy = (db < dt) ?  ce - getViewPosition((uv - vec2(0.0, 1.0 / size.y)), b1).xyz
+									: -ce + getViewPosition((uv + vec2(0.0, 1.0 / size.y)), t1).xyz;
+			return normalize(cross(dpdx, dpdy));
+		}
+
+		vec3 getViewNormal(const vec2 uv) {
+		#if NORMAL_VECTOR_TYPE == 2
+			return normalize(textureLod(tNormal, uv, 0.).rgb);
+		#elif NORMAL_VECTOR_TYPE == 1
+			return unpackRGBToNormal(textureLod(tNormal, uv, 0.).rgb);
+		#else
+			return computeNormalFromDepth(uv);
+		#endif
+		}
+
+		void denoiseSample(in vec3 center, in vec3 viewNormal, in vec3 viewPos, in vec2 sampleUv, inout vec3 denoised, inout float totalWeight) {
+			vec4 sampleTexel = textureLod(tDiffuse, sampleUv, 0.0);
+			float sampleDepth = getDepth(sampleUv);
+			vec3 sampleNormal = getViewNormal(sampleUv);
+			vec3 neighborColor = sampleTexel.rgb;
+			vec3 viewPosSample = getViewPosition(sampleUv, sampleDepth);
+
+			float normalDiff = dot(viewNormal, sampleNormal);
+			float normalSimilarity = pow(max(normalDiff, 0.), normalPhi);
+			float lumaDiff = abs(getLuminance(neighborColor) - getLuminance(center));
+			float lumaSimilarity = max(1.0 - lumaDiff / lumaPhi, 0.0);
+			float depthDiff = abs(dot(viewPos - viewPosSample, viewNormal));
+			float depthSimilarity = max(1. - depthDiff / depthPhi, 0.);
+			float w = lumaSimilarity * depthSimilarity * normalSimilarity;
+
+			denoised += w * neighborColor;
+			totalWeight += w;
+		}
+
+		void main() {
+			float depth = getDepth(vUv.xy);
+			vec3 viewNormal = getViewNormal(vUv);
+			if (depth == 1. || dot(viewNormal, viewNormal) == 0.) {
+				discard;
+				return;
+			}
+			vec4 texel = textureLod(tDiffuse, vUv, 0.0);
+			vec3 center = texel.rgb;
+			vec3 viewPos = getViewPosition(vUv, depth);
+
+			vec2 noiseResolution = vec2(textureSize(tNoise, 0));
+			vec2 noiseUv = vUv * resolution / noiseResolution;
+			vec4 noiseTexel = textureLod(tNoise, noiseUv, 0.0);
+      		vec2 noiseVec = vec2(sin(noiseTexel[index % 4] * 2. * PI), cos(noiseTexel[index % 4] * 2. * PI));
+    		mat2 rotationMatrix = mat2(noiseVec.x, -noiseVec.y, noiseVec.x, noiseVec.y);
+
+			float totalWeight = 1.0;
+			vec3 denoised = texel.rgb;
+			for (int i = 0; i < SAMPLES; i++) {
+				vec3 sampleDir = poissonDisk[i];
+				vec2 offset = rotationMatrix * (sampleDir.xy * (1. + sampleDir.z * (radius - 1.)) / resolution);
+				vec2 sampleUv = vUv + offset;
+				denoiseSample(center, viewNormal, viewPos, sampleUv, denoised, totalWeight);
+			}
+
+			if (totalWeight > 0.) {
+				denoised /= totalWeight;
+			}
+			gl_FragColor = FRAGMENT_OUTPUT;
+		}`
+};
+function generatePdSamplePointInitializer(samples, rings, radiusExponent) {
+	const poissonDisk = generateDenoiseSamples(samples, rings, radiusExponent);
+	let glslCode = "vec3[SAMPLES](";
+	for (let i = 0; i < samples; i++) {
+		const sample = poissonDisk[i];
+		glslCode += `vec3(${sample.x}, ${sample.y}, ${sample.z})${i < samples - 1 ? "," : ")"}`;
+	}
+	return glslCode;
+}
+function generateDenoiseSamples(numSamples, numRings, radiusExponent) {
+	const samples = [];
+	for (let i = 0; i < numSamples; i++) {
+		const angle = 2 * Math.PI * numRings * i / numSamples;
+		const radius = Math.pow(i / (numSamples - 1), radiusExponent);
+		samples.push(new Vector3(Math.cos(angle), Math.sin(angle), radius));
+	}
+	return samples;
+}
+// node_modules/three/examples/jsm/math/SimplexNoise.js
+/**
+* A utility class providing noise functions.
+*
+* The code is based on [Simplex noise demystified](https://web.archive.org/web/20210210162332/http://staffwww.itn.liu.se/~stegu/simplexnoise/simplexnoise.pdf)
+* by Stefan Gustavson, 2005.
+*
+* @three_import import { SimplexNoise } from 'three/addons/math/SimplexNoise.js';
+*/
+var SimplexNoise = class {
+	/**
+	* Constructs a new simplex noise object.
+	*
+	* @param {Object} [r=Math] - A math utility class that holds a `random()` method. This makes it
+	* possible to pass in custom random number generator.
+	*/
+	constructor(r = Math) {
+		this.grad3 = [
+			[
+				1,
+				1,
+				0
+			],
+			[
+				-1,
+				1,
+				0
+			],
+			[
+				1,
+				-1,
+				0
+			],
+			[
+				-1,
+				-1,
+				0
+			],
+			[
+				1,
+				0,
+				1
+			],
+			[
+				-1,
+				0,
+				1
+			],
+			[
+				1,
+				0,
+				-1
+			],
+			[
+				-1,
+				0,
+				-1
+			],
+			[
+				0,
+				1,
+				1
+			],
+			[
+				0,
+				-1,
+				1
+			],
+			[
+				0,
+				1,
+				-1
+			],
+			[
+				0,
+				-1,
+				-1
+			]
+		];
+		this.grad4 = [
+			[
+				0,
+				1,
+				1,
+				1
+			],
+			[
+				0,
+				1,
+				1,
+				-1
+			],
+			[
+				0,
+				1,
+				-1,
+				1
+			],
+			[
+				0,
+				1,
+				-1,
+				-1
+			],
+			[
+				0,
+				-1,
+				1,
+				1
+			],
+			[
+				0,
+				-1,
+				1,
+				-1
+			],
+			[
+				0,
+				-1,
+				-1,
+				1
+			],
+			[
+				0,
+				-1,
+				-1,
+				-1
+			],
+			[
+				1,
+				0,
+				1,
+				1
+			],
+			[
+				1,
+				0,
+				1,
+				-1
+			],
+			[
+				1,
+				0,
+				-1,
+				1
+			],
+			[
+				1,
+				0,
+				-1,
+				-1
+			],
+			[
+				-1,
+				0,
+				1,
+				1
+			],
+			[
+				-1,
+				0,
+				1,
+				-1
+			],
+			[
+				-1,
+				0,
+				-1,
+				1
+			],
+			[
+				-1,
+				0,
+				-1,
+				-1
+			],
+			[
+				1,
+				1,
+				0,
+				1
+			],
+			[
+				1,
+				1,
+				0,
+				-1
+			],
+			[
+				1,
+				-1,
+				0,
+				1
+			],
+			[
+				1,
+				-1,
+				0,
+				-1
+			],
+			[
+				-1,
+				1,
+				0,
+				1
+			],
+			[
+				-1,
+				1,
+				0,
+				-1
+			],
+			[
+				-1,
+				-1,
+				0,
+				1
+			],
+			[
+				-1,
+				-1,
+				0,
+				-1
+			],
+			[
+				1,
+				1,
+				1,
+				0
+			],
+			[
+				1,
+				1,
+				-1,
+				0
+			],
+			[
+				1,
+				-1,
+				1,
+				0
+			],
+			[
+				1,
+				-1,
+				-1,
+				0
+			],
+			[
+				-1,
+				1,
+				1,
+				0
+			],
+			[
+				-1,
+				1,
+				-1,
+				0
+			],
+			[
+				-1,
+				-1,
+				1,
+				0
+			],
+			[
+				-1,
+				-1,
+				-1,
+				0
+			]
+		];
+		this.p = [];
+		for (let i = 0; i < 256; i++) this.p[i] = Math.floor(r.random() * 256);
+		this.perm = [];
+		for (let i = 0; i < 512; i++) this.perm[i] = this.p[i & 255];
+		this.simplex = [
+			[
+				0,
+				1,
+				2,
+				3
+			],
+			[
+				0,
+				1,
+				3,
+				2
+			],
+			[
+				0,
+				0,
+				0,
+				0
+			],
+			[
+				0,
+				2,
+				3,
+				1
+			],
+			[
+				0,
+				0,
+				0,
+				0
+			],
+			[
+				0,
+				0,
+				0,
+				0
+			],
+			[
+				0,
+				0,
+				0,
+				0
+			],
+			[
+				1,
+				2,
+				3,
+				0
+			],
+			[
+				0,
+				2,
+				1,
+				3
+			],
+			[
+				0,
+				0,
+				0,
+				0
+			],
+			[
+				0,
+				3,
+				1,
+				2
+			],
+			[
+				0,
+				3,
+				2,
+				1
+			],
+			[
+				0,
+				0,
+				0,
+				0
+			],
+			[
+				0,
+				0,
+				0,
+				0
+			],
+			[
+				0,
+				0,
+				0,
+				0
+			],
+			[
+				1,
+				3,
+				2,
+				0
+			],
+			[
+				0,
+				0,
+				0,
+				0
+			],
+			[
+				0,
+				0,
+				0,
+				0
+			],
+			[
+				0,
+				0,
+				0,
+				0
+			],
+			[
+				0,
+				0,
+				0,
+				0
+			],
+			[
+				0,
+				0,
+				0,
+				0
+			],
+			[
+				0,
+				0,
+				0,
+				0
+			],
+			[
+				0,
+				0,
+				0,
+				0
+			],
+			[
+				0,
+				0,
+				0,
+				0
+			],
+			[
+				1,
+				2,
+				0,
+				3
+			],
+			[
+				0,
+				0,
+				0,
+				0
+			],
+			[
+				1,
+				3,
+				0,
+				2
+			],
+			[
+				0,
+				0,
+				0,
+				0
+			],
+			[
+				0,
+				0,
+				0,
+				0
+			],
+			[
+				0,
+				0,
+				0,
+				0
+			],
+			[
+				2,
+				3,
+				0,
+				1
+			],
+			[
+				2,
+				3,
+				1,
+				0
+			],
+			[
+				1,
+				0,
+				2,
+				3
+			],
+			[
+				1,
+				0,
+				3,
+				2
+			],
+			[
+				0,
+				0,
+				0,
+				0
+			],
+			[
+				0,
+				0,
+				0,
+				0
+			],
+			[
+				0,
+				0,
+				0,
+				0
+			],
+			[
+				2,
+				0,
+				3,
+				1
+			],
+			[
+				0,
+				0,
+				0,
+				0
+			],
+			[
+				2,
+				1,
+				3,
+				0
+			],
+			[
+				0,
+				0,
+				0,
+				0
+			],
+			[
+				0,
+				0,
+				0,
+				0
+			],
+			[
+				0,
+				0,
+				0,
+				0
+			],
+			[
+				0,
+				0,
+				0,
+				0
+			],
+			[
+				0,
+				0,
+				0,
+				0
+			],
+			[
+				0,
+				0,
+				0,
+				0
+			],
+			[
+				0,
+				0,
+				0,
+				0
+			],
+			[
+				0,
+				0,
+				0,
+				0
+			],
+			[
+				2,
+				0,
+				1,
+				3
+			],
+			[
+				0,
+				0,
+				0,
+				0
+			],
+			[
+				0,
+				0,
+				0,
+				0
+			],
+			[
+				0,
+				0,
+				0,
+				0
+			],
+			[
+				3,
+				0,
+				1,
+				2
+			],
+			[
+				3,
+				0,
+				2,
+				1
+			],
+			[
+				0,
+				0,
+				0,
+				0
+			],
+			[
+				3,
+				1,
+				2,
+				0
+			],
+			[
+				2,
+				1,
+				0,
+				3
+			],
+			[
+				0,
+				0,
+				0,
+				0
+			],
+			[
+				0,
+				0,
+				0,
+				0
+			],
+			[
+				0,
+				0,
+				0,
+				0
+			],
+			[
+				3,
+				1,
+				0,
+				2
+			],
+			[
+				0,
+				0,
+				0,
+				0
+			],
+			[
+				3,
+				2,
+				0,
+				1
+			],
+			[
+				3,
+				2,
+				1,
+				0
+			]
+		];
+	}
+	/**
+	* A 2D simplex noise method.
+	*
+	* @param {number} xin - The x coordinate.
+	* @param {number} yin - The y coordinate.
+	* @return {number} The noise value.
+	*/
+	noise(xin, yin) {
+		let n0;
+		let n1;
+		let n2;
+		const F2 = .5 * (Math.sqrt(3) - 1);
+		const s = (xin + yin) * F2;
+		const i = Math.floor(xin + s);
+		const j = Math.floor(yin + s);
+		const G2 = (3 - Math.sqrt(3)) / 6;
+		const t = (i + j) * G2;
+		const X0 = i - t;
+		const Y0 = j - t;
+		const x0 = xin - X0;
+		const y0 = yin - Y0;
+		let i1;
+		let j1;
+		if (x0 > y0) {
+			i1 = 1;
+			j1 = 0;
+		} else {
+			i1 = 0;
+			j1 = 1;
+		}
+		const x1 = x0 - i1 + G2;
+		const y1 = y0 - j1 + G2;
+		const x2 = x0 - 1 + 2 * G2;
+		const y2 = y0 - 1 + 2 * G2;
+		const ii = i & 255;
+		const jj = j & 255;
+		const gi0 = this.perm[ii + this.perm[jj]] % 12;
+		const gi1 = this.perm[ii + i1 + this.perm[jj + j1]] % 12;
+		const gi2 = this.perm[ii + 1 + this.perm[jj + 1]] % 12;
+		let t0 = .5 - x0 * x0 - y0 * y0;
+		if (t0 < 0) n0 = 0;
+		else {
+			t0 *= t0;
+			n0 = t0 * t0 * this._dot(this.grad3[gi0], x0, y0);
+		}
+		let t1 = .5 - x1 * x1 - y1 * y1;
+		if (t1 < 0) n1 = 0;
+		else {
+			t1 *= t1;
+			n1 = t1 * t1 * this._dot(this.grad3[gi1], x1, y1);
+		}
+		let t2 = .5 - x2 * x2 - y2 * y2;
+		if (t2 < 0) n2 = 0;
+		else {
+			t2 *= t2;
+			n2 = t2 * t2 * this._dot(this.grad3[gi2], x2, y2);
+		}
+		return 70 * (n0 + n1 + n2);
+	}
+	/**
+	* A 3D simplex noise method.
+	*
+	* @param {number} xin - The x coordinate.
+	* @param {number} yin - The y coordinate.
+	* @param {number} zin - The z coordinate.
+	* @return {number} The noise value.
+	*/
+	noise3d(xin, yin, zin) {
+		let n0;
+		let n1;
+		let n2;
+		let n3;
+		const s = (xin + yin + zin) * (1 / 3);
+		const i = Math.floor(xin + s);
+		const j = Math.floor(yin + s);
+		const k = Math.floor(zin + s);
+		const G3 = 1 / 6;
+		const t = (i + j + k) * G3;
+		const X0 = i - t;
+		const Y0 = j - t;
+		const Z0 = k - t;
+		const x0 = xin - X0;
+		const y0 = yin - Y0;
+		const z0 = zin - Z0;
+		let i1;
+		let j1;
+		let k1;
+		let i2;
+		let j2;
+		let k2;
+		if (x0 >= y0) {
+			if (y0 >= z0) {
+				i1 = 1;
+				j1 = 0;
+				k1 = 0;
+				i2 = 1;
+				j2 = 1;
+				k2 = 0;
+			} else if (x0 >= z0) {
+				i1 = 1;
+				j1 = 0;
+				k1 = 0;
+				i2 = 1;
+				j2 = 0;
+				k2 = 1;
+			} else {
+				i1 = 0;
+				j1 = 0;
+				k1 = 1;
+				i2 = 1;
+				j2 = 0;
+				k2 = 1;
+			}
+		} else if (y0 < z0) {
+			i1 = 0;
+			j1 = 0;
+			k1 = 1;
+			i2 = 0;
+			j2 = 1;
+			k2 = 1;
+		} else if (x0 < z0) {
+			i1 = 0;
+			j1 = 1;
+			k1 = 0;
+			i2 = 0;
+			j2 = 1;
+			k2 = 1;
+		} else {
+			i1 = 0;
+			j1 = 1;
+			k1 = 0;
+			i2 = 1;
+			j2 = 1;
+			k2 = 0;
+		}
+		const x1 = x0 - i1 + G3;
+		const y1 = y0 - j1 + G3;
+		const z1 = z0 - k1 + G3;
+		const x2 = x0 - i2 + 2 * G3;
+		const y2 = y0 - j2 + 2 * G3;
+		const z2 = z0 - k2 + 2 * G3;
+		const x3 = x0 - 1 + 3 * G3;
+		const y3 = y0 - 1 + 3 * G3;
+		const z3 = z0 - 1 + 3 * G3;
+		const ii = i & 255;
+		const jj = j & 255;
+		const kk = k & 255;
+		const gi0 = this.perm[ii + this.perm[jj + this.perm[kk]]] % 12;
+		const gi1 = this.perm[ii + i1 + this.perm[jj + j1 + this.perm[kk + k1]]] % 12;
+		const gi2 = this.perm[ii + i2 + this.perm[jj + j2 + this.perm[kk + k2]]] % 12;
+		const gi3 = this.perm[ii + 1 + this.perm[jj + 1 + this.perm[kk + 1]]] % 12;
+		let t0 = .6 - x0 * x0 - y0 * y0 - z0 * z0;
+		if (t0 < 0) n0 = 0;
+		else {
+			t0 *= t0;
+			n0 = t0 * t0 * this._dot3(this.grad3[gi0], x0, y0, z0);
+		}
+		let t1 = .6 - x1 * x1 - y1 * y1 - z1 * z1;
+		if (t1 < 0) n1 = 0;
+		else {
+			t1 *= t1;
+			n1 = t1 * t1 * this._dot3(this.grad3[gi1], x1, y1, z1);
+		}
+		let t2 = .6 - x2 * x2 - y2 * y2 - z2 * z2;
+		if (t2 < 0) n2 = 0;
+		else {
+			t2 *= t2;
+			n2 = t2 * t2 * this._dot3(this.grad3[gi2], x2, y2, z2);
+		}
+		let t3 = .6 - x3 * x3 - y3 * y3 - z3 * z3;
+		if (t3 < 0) n3 = 0;
+		else {
+			t3 *= t3;
+			n3 = t3 * t3 * this._dot3(this.grad3[gi3], x3, y3, z3);
+		}
+		return 32 * (n0 + n1 + n2 + n3);
+	}
+	/**
+	* A 4D simplex noise method.
+	*
+	* @param {number} x - The x coordinate.
+	* @param {number} y - The y coordinate.
+	* @param {number} z - The z coordinate.
+	* @param {number} w - The w coordinate.
+	* @return {number} The noise value.
+	*/
+	noise4d(x, y, z, w) {
+		const grad4 = this.grad4;
+		const simplex = this.simplex;
+		const perm = this.perm;
+		const F4 = (Math.sqrt(5) - 1) / 4;
+		const G4 = (5 - Math.sqrt(5)) / 20;
+		let n0;
+		let n1;
+		let n2;
+		let n3;
+		let n4;
+		const s = (x + y + z + w) * F4;
+		const i = Math.floor(x + s);
+		const j = Math.floor(y + s);
+		const k = Math.floor(z + s);
+		const l = Math.floor(w + s);
+		const t = (i + j + k + l) * G4;
+		const X0 = i - t;
+		const Y0 = j - t;
+		const Z0 = k - t;
+		const W0 = l - t;
+		const x0 = x - X0;
+		const y0 = y - Y0;
+		const z0 = z - Z0;
+		const w0 = w - W0;
+		const c1 = x0 > y0 ? 32 : 0;
+		const c2 = x0 > z0 ? 16 : 0;
+		const c3 = y0 > z0 ? 8 : 0;
+		const c4 = x0 > w0 ? 4 : 0;
+		const c5 = y0 > w0 ? 2 : 0;
+		const c6 = z0 > w0 ? 1 : 0;
+		const c = c1 + c2 + c3 + c4 + c5 + c6;
+		const i1 = simplex[c][0] >= 3 ? 1 : 0;
+		const j1 = simplex[c][1] >= 3 ? 1 : 0;
+		const k1 = simplex[c][2] >= 3 ? 1 : 0;
+		const l1 = simplex[c][3] >= 3 ? 1 : 0;
+		const i2 = simplex[c][0] >= 2 ? 1 : 0;
+		const j2 = simplex[c][1] >= 2 ? 1 : 0;
+		const k2 = simplex[c][2] >= 2 ? 1 : 0;
+		const l2 = simplex[c][3] >= 2 ? 1 : 0;
+		const i3 = simplex[c][0] >= 1 ? 1 : 0;
+		const j3 = simplex[c][1] >= 1 ? 1 : 0;
+		const k3 = simplex[c][2] >= 1 ? 1 : 0;
+		const l3 = simplex[c][3] >= 1 ? 1 : 0;
+		const x1 = x0 - i1 + G4;
+		const y1 = y0 - j1 + G4;
+		const z1 = z0 - k1 + G4;
+		const w1 = w0 - l1 + G4;
+		const x2 = x0 - i2 + 2 * G4;
+		const y2 = y0 - j2 + 2 * G4;
+		const z2 = z0 - k2 + 2 * G4;
+		const w2 = w0 - l2 + 2 * G4;
+		const x3 = x0 - i3 + 3 * G4;
+		const y3 = y0 - j3 + 3 * G4;
+		const z3 = z0 - k3 + 3 * G4;
+		const w3 = w0 - l3 + 3 * G4;
+		const x4 = x0 - 1 + 4 * G4;
+		const y4 = y0 - 1 + 4 * G4;
+		const z4 = z0 - 1 + 4 * G4;
+		const w4 = w0 - 1 + 4 * G4;
+		const ii = i & 255;
+		const jj = j & 255;
+		const kk = k & 255;
+		const ll = l & 255;
+		const gi0 = perm[ii + perm[jj + perm[kk + perm[ll]]]] % 32;
+		const gi1 = perm[ii + i1 + perm[jj + j1 + perm[kk + k1 + perm[ll + l1]]]] % 32;
+		const gi2 = perm[ii + i2 + perm[jj + j2 + perm[kk + k2 + perm[ll + l2]]]] % 32;
+		const gi3 = perm[ii + i3 + perm[jj + j3 + perm[kk + k3 + perm[ll + l3]]]] % 32;
+		const gi4 = perm[ii + 1 + perm[jj + 1 + perm[kk + 1 + perm[ll + 1]]]] % 32;
+		let t0 = .6 - x0 * x0 - y0 * y0 - z0 * z0 - w0 * w0;
+		if (t0 < 0) n0 = 0;
+		else {
+			t0 *= t0;
+			n0 = t0 * t0 * this._dot4(grad4[gi0], x0, y0, z0, w0);
+		}
+		let t1 = .6 - x1 * x1 - y1 * y1 - z1 * z1 - w1 * w1;
+		if (t1 < 0) n1 = 0;
+		else {
+			t1 *= t1;
+			n1 = t1 * t1 * this._dot4(grad4[gi1], x1, y1, z1, w1);
+		}
+		let t2 = .6 - x2 * x2 - y2 * y2 - z2 * z2 - w2 * w2;
+		if (t2 < 0) n2 = 0;
+		else {
+			t2 *= t2;
+			n2 = t2 * t2 * this._dot4(grad4[gi2], x2, y2, z2, w2);
+		}
+		let t3 = .6 - x3 * x3 - y3 * y3 - z3 * z3 - w3 * w3;
+		if (t3 < 0) n3 = 0;
+		else {
+			t3 *= t3;
+			n3 = t3 * t3 * this._dot4(grad4[gi3], x3, y3, z3, w3);
+		}
+		let t4 = .6 - x4 * x4 - y4 * y4 - z4 * z4 - w4 * w4;
+		if (t4 < 0) n4 = 0;
+		else {
+			t4 *= t4;
+			n4 = t4 * t4 * this._dot4(grad4[gi4], x4, y4, z4, w4);
+		}
+		return 27 * (n0 + n1 + n2 + n3 + n4);
+	}
+	_dot(g, x, y) {
+		return g[0] * x + g[1] * y;
+	}
+	_dot3(g, x, y, z) {
+		return g[0] * x + g[1] * y + g[2] * z;
+	}
+	_dot4(g, x, y, z, w) {
+		return g[0] * x + g[1] * y + g[2] * z + g[3] * w;
+	}
+};
+// node_modules/three/examples/jsm/postprocessing/GTAOPass.js
+/**
+* A pass for an GTAO effect.
+*
+* `GTAOPass` provides better quality than {@link SSAOPass} but is also more expensive.
+*
+* ```js
+* const gtaoPass = new GTAOPass( scene, camera, width, height );
+* gtaoPass.output = GTAOPass.OUTPUT.Denoise;
+* composer.addPass( gtaoPass );
+* ```
+*
+* @augments Pass
+* @three_import import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
+*/
+var GTAOPass = class GTAOPass extends Pass {
+	/**
+	* Constructs a new GTAO pass.
+	*
+	* @param {Scene} scene - The scene to compute the AO for.
+	* @param {Camera} camera - The camera.
+	* @param {number} [width=512] - The width of the effect.
+	* @param {number} [height=512] - The height of the effect.
+	* @param {Object} [parameters] - The pass parameters.
+	* @param {Object} [aoParameters] - The AO parameters.
+	* @param {Object} [pdParameters] - The denoise parameters.
+	*/
+	constructor(scene, camera, width = 512, height = 512, parameters, aoParameters, pdParameters) {
+		super();
+		/**
+		* The width of the effect.
+		*
+		* @type {number}
+		* @default 512
+		*/
+		this.width = width;
+		/**
+		* The height of the effect.
+		*
+		* @type {number}
+		* @default 512
+		*/
+		this.height = height;
+		/**
+		* Overwritten to perform a clear operation by default.
+		*
+		* @type {boolean}
+		* @default true
+		*/
+		this.clear = true;
+		/**
+		* The camera.
+		*
+		* @type {Camera}
+		*/
+		this.camera = camera;
+		/**
+		* The scene to render the AO for.
+		*
+		* @type {Scene}
+		*/
+		this.scene = scene;
+		/**
+		* The output configuration.
+		*
+		* @type {number}
+		* @default 0
+		*/
+		this.output = 0;
+		this._renderGBuffer = true;
+		this._visibilityCache = [];
+		/**
+		* The AO blend intensity.
+		*
+		* @type {number}
+		* @default 1
+		*/
+		this.blendIntensity = 1;
+		/**
+		* The number of Poisson Denoise rings.
+		*
+		* @type {number}
+		* @default 2
+		*/
+		this.pdRings = 2;
+		/**
+		* The Poisson Denoise radius exponent.
+		*
+		* @type {number}
+		* @default 2
+		*/
+		this.pdRadiusExponent = 2;
+		/**
+		* The Poisson Denoise sample count.
+		*
+		* @type {number}
+		* @default 16
+		*/
+		this.pdSamples = 16;
+		this.gtaoNoiseTexture = generateMagicSquareNoise();
+		this.pdNoiseTexture = this._generateNoise();
+		this.gtaoRenderTarget = new WebGLRenderTarget(this.width, this.height, {
+			type: HalfFloatType,
+			depthBuffer: false
+		});
+		this.pdRenderTarget = this.gtaoRenderTarget.clone();
+		this.gtaoMaterial = new ShaderMaterial({
+			defines: Object.assign({}, GTAOShader.defines),
+			uniforms: UniformsUtils.clone(GTAOShader.uniforms),
+			vertexShader: GTAOShader.vertexShader,
+			fragmentShader: GTAOShader.fragmentShader,
+			blending: 0,
+			depthTest: false,
+			depthWrite: false
+		});
+		this.gtaoMaterial.defines.PERSPECTIVE_CAMERA = this.camera.isPerspectiveCamera ? 1 : 0;
+		this.gtaoMaterial.uniforms.tNoise.value = this.gtaoNoiseTexture;
+		this.gtaoMaterial.uniforms.resolution.value.set(this.width, this.height);
+		this.gtaoMaterial.uniforms.cameraNear.value = this.camera.near;
+		this.gtaoMaterial.uniforms.cameraFar.value = this.camera.far;
+		this.normalMaterial = new MeshNormalMaterial();
+		this.normalMaterial.blending = 0;
+		this.pdMaterial = new ShaderMaterial({
+			defines: Object.assign({}, PoissonDenoiseShader.defines),
+			uniforms: UniformsUtils.clone(PoissonDenoiseShader.uniforms),
+			vertexShader: PoissonDenoiseShader.vertexShader,
+			fragmentShader: PoissonDenoiseShader.fragmentShader,
+			depthTest: false,
+			depthWrite: false
+		});
+		this.pdMaterial.uniforms.tDiffuse.value = this.gtaoRenderTarget.texture;
+		this.pdMaterial.uniforms.tNoise.value = this.pdNoiseTexture;
+		this.pdMaterial.uniforms.resolution.value.set(this.width, this.height);
+		this.pdMaterial.uniforms.lumaPhi.value = 10;
+		this.pdMaterial.uniforms.depthPhi.value = 2;
+		this.pdMaterial.uniforms.normalPhi.value = 3;
+		this.pdMaterial.uniforms.radius.value = 8;
+		this.depthRenderMaterial = new ShaderMaterial({
+			defines: Object.assign({}, GTAODepthShader.defines),
+			uniforms: UniformsUtils.clone(GTAODepthShader.uniforms),
+			vertexShader: GTAODepthShader.vertexShader,
+			fragmentShader: GTAODepthShader.fragmentShader,
+			blending: 0
+		});
+		this.depthRenderMaterial.uniforms.cameraNear.value = this.camera.near;
+		this.depthRenderMaterial.uniforms.cameraFar.value = this.camera.far;
+		this.copyMaterial = new ShaderMaterial({
+			uniforms: UniformsUtils.clone(CopyShader.uniforms),
+			vertexShader: CopyShader.vertexShader,
+			fragmentShader: CopyShader.fragmentShader,
+			transparent: true,
+			depthTest: false,
+			depthWrite: false,
+			blendSrc: 208,
+			blendDst: 200,
+			blendEquation: 100,
+			blendSrcAlpha: 206,
+			blendDstAlpha: 200,
+			blendEquationAlpha: 100
+		});
+		this.blendMaterial = new ShaderMaterial({
+			uniforms: UniformsUtils.clone(GTAOBlendShader.uniforms),
+			vertexShader: GTAOBlendShader.vertexShader,
+			fragmentShader: GTAOBlendShader.fragmentShader,
+			transparent: true,
+			depthTest: false,
+			depthWrite: false,
+			blending: 5,
+			blendSrc: 208,
+			blendDst: 200,
+			blendEquation: 100,
+			blendSrcAlpha: 206,
+			blendDstAlpha: 200,
+			blendEquationAlpha: 100
+		});
+		this._fsQuad = new FullScreenQuad(null);
+		this._originalClearColor = new Color();
+		this.setGBuffer(parameters ? parameters.depthTexture : void 0, parameters ? parameters.normalTexture : void 0);
+		if (aoParameters !== void 0) this.updateGtaoMaterial(aoParameters);
+		if (pdParameters !== void 0) this.updatePdMaterial(pdParameters);
+	}
+	/**
+	* Sets the size of the pass.
+	*
+	* @param {number} width - The width to set.
+	* @param {number} height - The height to set.
+	*/
+	setSize(width, height) {
+		this.width = width;
+		this.height = height;
+		this.gtaoRenderTarget.setSize(width, height);
+		if (this.normalRenderTarget) this.normalRenderTarget.setSize(width, height);
+		this.pdRenderTarget.setSize(width, height);
+		this.gtaoMaterial.uniforms.resolution.value.set(width, height);
+		this.gtaoMaterial.uniforms.cameraProjectionMatrix.value.copy(this.camera.projectionMatrix);
+		this.gtaoMaterial.uniforms.cameraProjectionMatrixInverse.value.copy(this.camera.projectionMatrixInverse);
+		this.pdMaterial.uniforms.resolution.value.set(width, height);
+		this.pdMaterial.uniforms.cameraProjectionMatrixInverse.value.copy(this.camera.projectionMatrixInverse);
+	}
+	/**
+	* Frees the GPU-related resources allocated by this instance. Call this
+	* method whenever the pass is no longer used in your app.
+	*/
+	dispose() {
+		this.gtaoNoiseTexture.dispose();
+		this.pdNoiseTexture.dispose();
+		if (this.normalRenderTarget) this.normalRenderTarget.dispose();
+		this.gtaoRenderTarget.dispose();
+		this.pdRenderTarget.dispose();
+		this.normalMaterial.dispose();
+		this.pdMaterial.dispose();
+		this.copyMaterial.dispose();
+		this.depthRenderMaterial.dispose();
+		this._fsQuad.dispose();
+	}
+	/**
+	* A texture holding the computed AO.
+	*
+	* @type {Texture}
+	* @readonly
+	*/
+	get gtaoMap() {
+		return this.pdRenderTarget.texture;
+	}
+	/**
+	* Configures the GBuffer of this pass. If no arguments are passed,
+	* the pass creates an internal render target for holding depth
+	* and normal data. External depth and normal data must use separate
+	* textures and remain owned by the caller.
+	* If no normal texture is supplied, normals are reconstructed from depth
+	* for AO and denoising, and the normal output displays black.
+	*
+	* @param {DepthTexture} [depthTexture] - The depth texture.
+	* @param {Texture} [normalTexture] - The normal texture.
+	*/
+	setGBuffer(depthTexture, normalTexture) {
+		if (depthTexture !== void 0) {
+			this.depthTexture = depthTexture;
+			this.normalTexture = normalTexture;
+			this._renderGBuffer = false;
+		} else {
+			if (this.normalRenderTarget === void 0) {
+				const depthTexture = new DepthTexture();
+				depthTexture.format = DepthStencilFormat;
+				depthTexture.type = UnsignedInt248Type;
+				this.normalRenderTarget = new WebGLRenderTarget(this.width, this.height, {
+					minFilter: NearestFilter,
+					magFilter: NearestFilter,
+					type: HalfFloatType,
+					depthTexture
+				});
+			}
+			this.depthTexture = this.normalRenderTarget.depthTexture;
+			this.normalTexture = this.normalRenderTarget.texture;
+			this._renderGBuffer = true;
+		}
+		const normalVectorType = this.normalTexture ? 1 : 0;
+		this.gtaoMaterial.defines.NORMAL_VECTOR_TYPE = normalVectorType;
+		this.gtaoMaterial.needsUpdate = true;
+		this.gtaoMaterial.uniforms.tNormal.value = this.normalTexture;
+		this.gtaoMaterial.uniforms.tDepth.value = this.depthTexture;
+		this.pdMaterial.defines.NORMAL_VECTOR_TYPE = normalVectorType;
+		this.pdMaterial.needsUpdate = true;
+		this.pdMaterial.uniforms.tNormal.value = this.normalTexture;
+		this.pdMaterial.uniforms.tDepth.value = this.depthTexture;
+		this.depthRenderMaterial.uniforms.tDepth.value = this.depthTexture;
+	}
+	/**
+	* Configures the clip box of the GTAO shader with the given AABB.
+	*
+	* @param {?Box3} box - The AABB enclosing the scene that should receive AO. When passing
+	* `null`, to clip box is used.
+	*/
+	setSceneClipBox(box) {
+		if (box) {
+			this.gtaoMaterial.needsUpdate = this.gtaoMaterial.defines.SCENE_CLIP_BOX !== 1;
+			this.gtaoMaterial.defines.SCENE_CLIP_BOX = 1;
+			this.gtaoMaterial.uniforms.sceneBoxMin.value.copy(box.min);
+			this.gtaoMaterial.uniforms.sceneBoxMax.value.copy(box.max);
+		} else {
+			this.gtaoMaterial.needsUpdate = this.gtaoMaterial.defines.SCENE_CLIP_BOX === 0;
+			this.gtaoMaterial.defines.SCENE_CLIP_BOX = 0;
+		}
+	}
+	/**
+	* Updates the GTAO material from the given parameter object.
+	*
+	* @param {Object} parameters - The GTAO material parameters.
+	*/
+	updateGtaoMaterial(parameters) {
+		if (parameters.radius !== void 0) this.gtaoMaterial.uniforms.radius.value = parameters.radius;
+		if (parameters.distanceExponent !== void 0) this.gtaoMaterial.uniforms.distanceExponent.value = parameters.distanceExponent;
+		if (parameters.thickness !== void 0) this.gtaoMaterial.uniforms.thickness.value = parameters.thickness;
+		if (parameters.distanceFallOff !== void 0) {
+			this.gtaoMaterial.uniforms.distanceFallOff.value = parameters.distanceFallOff;
+			this.gtaoMaterial.needsUpdate = true;
+		}
+		if (parameters.scale !== void 0) this.gtaoMaterial.uniforms.scale.value = parameters.scale;
+		if (parameters.samples !== void 0 && parameters.samples !== this.gtaoMaterial.defines.SAMPLES) {
+			this.gtaoMaterial.defines.SAMPLES = parameters.samples;
+			this.gtaoMaterial.needsUpdate = true;
+		}
+		if (parameters.screenSpaceRadius !== void 0 && (parameters.screenSpaceRadius ? 1 : 0) !== this.gtaoMaterial.defines.SCREEN_SPACE_RADIUS) {
+			this.gtaoMaterial.defines.SCREEN_SPACE_RADIUS = parameters.screenSpaceRadius ? 1 : 0;
+			this.gtaoMaterial.needsUpdate = true;
+		}
+	}
+	/**
+	* Updates the Denoise material from the given parameter object.
+	*
+	* @param {Object} parameters - The denoise parameters.
+	*/
+	updatePdMaterial(parameters) {
+		let updateShader = false;
+		if (parameters.lumaPhi !== void 0) this.pdMaterial.uniforms.lumaPhi.value = parameters.lumaPhi;
+		if (parameters.depthPhi !== void 0) this.pdMaterial.uniforms.depthPhi.value = parameters.depthPhi;
+		if (parameters.normalPhi !== void 0) this.pdMaterial.uniforms.normalPhi.value = parameters.normalPhi;
+		if (parameters.radius !== void 0 && parameters.radius !== this.radius) this.pdMaterial.uniforms.radius.value = parameters.radius;
+		if (parameters.radiusExponent !== void 0 && parameters.radiusExponent !== this.pdRadiusExponent) {
+			this.pdRadiusExponent = parameters.radiusExponent;
+			updateShader = true;
+		}
+		if (parameters.rings !== void 0 && parameters.rings !== this.pdRings) {
+			this.pdRings = parameters.rings;
+			updateShader = true;
+		}
+		if (parameters.samples !== void 0 && parameters.samples !== this.pdSamples) {
+			this.pdSamples = parameters.samples;
+			updateShader = true;
+		}
+		if (updateShader) {
+			this.pdMaterial.defines.SAMPLES = this.pdSamples;
+			this.pdMaterial.defines.SAMPLE_VECTORS = generatePdSamplePointInitializer(this.pdSamples, this.pdRings, this.pdRadiusExponent);
+			this.pdMaterial.needsUpdate = true;
+		}
+	}
+	/**
+	* Performs the GTAO pass.
+	*
+	* @param {WebGLRenderer} renderer - The renderer.
+	* @param {WebGLRenderTarget} writeBuffer - The write buffer. This buffer is intended as the rendering
+	* destination for the pass.
+	* @param {WebGLRenderTarget} readBuffer - The read buffer. The pass can access the result from the
+	* previous pass from this buffer.
+	* @param {number} deltaTime - The delta time in seconds.
+	* @param {boolean} maskActive - Whether masking is active or not.
+	*/
+	render(renderer, writeBuffer, readBuffer) {
+		if (this._renderGBuffer) {
+			this._overrideVisibility();
+			this._renderOverride(renderer, this.normalMaterial, this.normalRenderTarget, 7829503, 1);
+			this._restoreVisibility();
+		}
+		this.gtaoMaterial.uniforms.cameraNear.value = this.camera.near;
+		this.gtaoMaterial.uniforms.cameraFar.value = this.camera.far;
+		this.gtaoMaterial.uniforms.cameraProjectionMatrix.value.copy(this.camera.projectionMatrix);
+		this.gtaoMaterial.uniforms.cameraProjectionMatrixInverse.value.copy(this.camera.projectionMatrixInverse);
+		this.gtaoMaterial.uniforms.cameraWorldMatrix.value.copy(this.camera.matrixWorld);
+		this._renderPass(renderer, this.gtaoMaterial, this.gtaoRenderTarget, 0xffffff, 1);
+		this.pdMaterial.uniforms.cameraProjectionMatrixInverse.value.copy(this.camera.projectionMatrixInverse);
+		this._renderPass(renderer, this.pdMaterial, this.pdRenderTarget, 0xffffff, 1);
+		switch (this.output) {
+			case GTAOPass.OUTPUT.Off: break;
+			case GTAOPass.OUTPUT.Diffuse:
+				this.copyMaterial.uniforms.tDiffuse.value = readBuffer.texture;
+				this.copyMaterial.blending = 0;
+				this._renderPass(renderer, this.copyMaterial, this.renderToScreen ? null : writeBuffer);
+				break;
+			case GTAOPass.OUTPUT.AO:
+				this.copyMaterial.uniforms.tDiffuse.value = this.gtaoRenderTarget.texture;
+				this.copyMaterial.blending = 0;
+				this._renderPass(renderer, this.copyMaterial, this.renderToScreen ? null : writeBuffer);
+				break;
+			case GTAOPass.OUTPUT.Denoise:
+				this.copyMaterial.uniforms.tDiffuse.value = this.pdRenderTarget.texture;
+				this.copyMaterial.blending = 0;
+				this._renderPass(renderer, this.copyMaterial, this.renderToScreen ? null : writeBuffer);
+				break;
+			case GTAOPass.OUTPUT.Depth:
+				this.depthRenderMaterial.uniforms.cameraNear.value = this.camera.near;
+				this.depthRenderMaterial.uniforms.cameraFar.value = this.camera.far;
+				this._renderPass(renderer, this.depthRenderMaterial, this.renderToScreen ? null : writeBuffer);
+				break;
+			case GTAOPass.OUTPUT.Normal:
+				this.copyMaterial.uniforms.tDiffuse.value = this.normalTexture || null;
+				this.copyMaterial.blending = 0;
+				this._renderPass(renderer, this.copyMaterial, this.renderToScreen ? null : writeBuffer);
+				break;
+			case GTAOPass.OUTPUT.Default:
+				this.copyMaterial.uniforms.tDiffuse.value = readBuffer.texture;
+				this.copyMaterial.blending = 0;
+				this._renderPass(renderer, this.copyMaterial, this.renderToScreen ? null : writeBuffer);
+				this.blendMaterial.uniforms.intensity.value = this.blendIntensity;
+				this.blendMaterial.uniforms.tDiffuse.value = this.pdRenderTarget.texture;
+				this._renderPass(renderer, this.blendMaterial, this.renderToScreen ? null : writeBuffer);
+				break;
+			default: console.warn("THREE.GTAOPass: Unknown output type.");
+		}
+	}
+	_renderPass(renderer, passMaterial, renderTarget, clearColor, clearAlpha) {
+		renderer.getClearColor(this._originalClearColor);
+		const originalClearAlpha = renderer.getClearAlpha();
+		const originalAutoClear = renderer.autoClear;
+		renderer.setRenderTarget(renderTarget);
+		renderer.autoClear = false;
+		if (clearColor !== void 0 && clearColor !== null) {
+			renderer.setClearColor(clearColor);
+			renderer.setClearAlpha(clearAlpha || 0);
+			renderer.clear();
+		}
+		this._fsQuad.material = passMaterial;
+		this._fsQuad.render(renderer);
+		renderer.autoClear = originalAutoClear;
+		renderer.setClearColor(this._originalClearColor);
+		renderer.setClearAlpha(originalClearAlpha);
+	}
+	_renderOverride(renderer, overrideMaterial, renderTarget, clearColor, clearAlpha) {
+		renderer.getClearColor(this._originalClearColor);
+		const originalClearAlpha = renderer.getClearAlpha();
+		const originalAutoClear = renderer.autoClear;
+		renderer.setRenderTarget(renderTarget);
+		renderer.autoClear = false;
+		clearColor = overrideMaterial.clearColor || clearColor;
+		clearAlpha = overrideMaterial.clearAlpha || clearAlpha;
+		if (clearColor !== void 0 && clearColor !== null) {
+			renderer.setClearColor(clearColor);
+			renderer.setClearAlpha(clearAlpha || 0);
+			renderer.clear();
+		}
+		this.scene.overrideMaterial = overrideMaterial;
+		renderer.render(this.scene, this.camera);
+		this.scene.overrideMaterial = null;
+		renderer.autoClear = originalAutoClear;
+		renderer.setClearColor(this._originalClearColor);
+		renderer.setClearAlpha(originalClearAlpha);
+	}
+	_overrideVisibility() {
+		const scene = this.scene;
+		const cache = this._visibilityCache;
+		scene.traverse(function(object) {
+			if ((object.isPoints || object.isLine || object.isLine2) && object.visible) {
+				object.visible = false;
+				cache.push(object);
+			}
+		});
+	}
+	_restoreVisibility() {
+		const cache = this._visibilityCache;
+		for (let i = 0; i < cache.length; i++) cache[i].visible = true;
+		cache.length = 0;
+	}
+	_generateNoise(size = 64) {
+		const simplex = new SimplexNoise();
+		const arraySize = size * size * 4;
+		const data = new Uint8Array(arraySize);
+		for (let i = 0; i < size; i++) for (let j = 0; j < size; j++) {
+			const x = i;
+			const y = j;
+			data[(i * size + j) * 4] = (simplex.noise(x, y) * .5 + .5) * 255;
+			data[(i * size + j) * 4 + 1] = (simplex.noise(x + size, y) * .5 + .5) * 255;
+			data[(i * size + j) * 4 + 2] = (simplex.noise(x, y + size) * .5 + .5) * 255;
+			data[(i * size + j) * 4 + 3] = (simplex.noise(x + size, y + size) * .5 + .5) * 255;
+		}
+		const noiseTexture = new DataTexture(data, size, size, RGBAFormat, UnsignedByteType);
+		noiseTexture.wrapS = RepeatWrapping;
+		noiseTexture.wrapT = RepeatWrapping;
+		noiseTexture.needsUpdate = true;
+		return noiseTexture;
+	}
+};
+GTAOPass.OUTPUT = {
+	"Off": -1,
+	"Default": 0,
+	"Diffuse": 1,
+	"Depth": 2,
+	"Normal": 3,
+	"AO": 4,
+	"Denoise": 5
+};
+// node_modules/three/examples/jsm/shaders/FXAAShader.js
+/**
+* @module FXAAShader
+* @three_import import { FXAAShader } from 'three/addons/shaders/FXAAShader.js';
+*/
+/**
+* FXAA algorithm from NVIDIA, C# implementation by Jasper Flick, GLSL port by Dave Hoskins.
+*
+* References:
+* - {@link http://developer.download.nvidia.com/assets/gamedev/files/sdk/11/FXAA_WhitePaper.pdf}.
+* - {@link https://catlikecoding.com/unity/tutorials/advanced-rendering/fxaa/}.
+*
+* @constant
+* @type {ShaderMaterial~Shader}
+*/
+var FXAAShader = {
+	name: "FXAAShader",
+	uniforms: {
+		"tDiffuse": { value: null },
+		"resolution": { value: new Vector2(1 / 1024, 1 / 512) }
+	},
+	vertexShader: `
+
+		varying vec2 vUv;
+
+		void main() {
+
+			vUv = uv;
+			gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 );
+
+		}`,
+	fragmentShader: `
+
+		uniform sampler2D tDiffuse;
+		uniform vec2 resolution;
+		varying vec2 vUv;
+
+		#define EDGE_STEP_COUNT 6
+		#define EDGE_GUESS 8.0
+		#define EDGE_STEPS 1.0, 1.5, 2.0, 2.0, 2.0, 4.0
+		const float edgeSteps[EDGE_STEP_COUNT] = float[EDGE_STEP_COUNT]( EDGE_STEPS );
+
+		float _ContrastThreshold = 0.0312;
+		float _RelativeThreshold = 0.063;
+		float _SubpixelBlending = 1.0;
+
+		vec4 Sample( sampler2D  tex2D, vec2 uv ) {
+
+			return texture( tex2D, uv );
+
+		}
+
+		float SampleLuminance( sampler2D tex2D, vec2 uv ) {
+
+			return dot( Sample( tex2D, uv ).rgb, vec3( 0.3, 0.59, 0.11 ) );
+
+		}
+
+		float SampleLuminance( sampler2D tex2D, vec2 texSize, vec2 uv, float uOffset, float vOffset ) {
+
+			uv += texSize * vec2(uOffset, vOffset);
+			return SampleLuminance(tex2D, uv);
+
+		}
+
+		struct LuminanceData {
+
+			float m, n, e, s, w;
+			float ne, nw, se, sw;
+			float highest, lowest, contrast;
+
+		};
+
+		LuminanceData SampleLuminanceNeighborhood( sampler2D tex2D, vec2 texSize, vec2 uv ) {
+
+			LuminanceData l;
+			l.m = SampleLuminance( tex2D, uv );
+			l.n = SampleLuminance( tex2D, texSize, uv,  0.0,  1.0 );
+			l.e = SampleLuminance( tex2D, texSize, uv,  1.0,  0.0 );
+			l.s = SampleLuminance( tex2D, texSize, uv,  0.0, -1.0 );
+			l.w = SampleLuminance( tex2D, texSize, uv, -1.0,  0.0 );
+
+			l.ne = SampleLuminance( tex2D, texSize, uv,  1.0,  1.0 );
+			l.nw = SampleLuminance( tex2D, texSize, uv, -1.0,  1.0 );
+			l.se = SampleLuminance( tex2D, texSize, uv,  1.0, -1.0 );
+			l.sw = SampleLuminance( tex2D, texSize, uv, -1.0, -1.0 );
+
+			l.highest = max( max( max( max( l.n, l.e ), l.s ), l.w ), l.m );
+			l.lowest = min( min( min( min( l.n, l.e ), l.s ), l.w ), l.m );
+			l.contrast = l.highest - l.lowest;
+			return l;
+
+		}
+
+		bool ShouldSkipPixel( LuminanceData l ) {
+
+			float threshold = max( _ContrastThreshold, _RelativeThreshold * l.highest );
+			return l.contrast < threshold;
+
+		}
+
+		float DeterminePixelBlendFactor( LuminanceData l ) {
+
+			float f = 2.0 * ( l.n + l.e + l.s + l.w );
+			f += l.ne + l.nw + l.se + l.sw;
+			f *= 1.0 / 12.0;
+			f = abs( f - l.m );
+			f = clamp( f / l.contrast, 0.0, 1.0 );
+
+			float blendFactor = smoothstep( 0.0, 1.0, f );
+			return blendFactor * blendFactor * _SubpixelBlending;
+
+		}
+
+		struct EdgeData {
+
+			bool isHorizontal;
+			float pixelStep;
+			float oppositeLuminance, gradient;
+
+		};
+
+		EdgeData DetermineEdge( vec2 texSize, LuminanceData l ) {
+
+			EdgeData e;
+			float horizontal =
+				abs( l.n + l.s - 2.0 * l.m ) * 2.0 +
+				abs( l.ne + l.se - 2.0 * l.e ) +
+				abs( l.nw + l.sw - 2.0 * l.w );
+			float vertical =
+				abs( l.e + l.w - 2.0 * l.m ) * 2.0 +
+				abs( l.ne + l.nw - 2.0 * l.n ) +
+				abs( l.se + l.sw - 2.0 * l.s );
+			e.isHorizontal = horizontal >= vertical;
+
+			float pLuminance = e.isHorizontal ? l.n : l.e;
+			float nLuminance = e.isHorizontal ? l.s : l.w;
+			float pGradient = abs( pLuminance - l.m );
+			float nGradient = abs( nLuminance - l.m );
+
+			e.pixelStep = e.isHorizontal ? texSize.y : texSize.x;
+
+			if (pGradient < nGradient) {
+
+				e.pixelStep = -e.pixelStep;
+				e.oppositeLuminance = nLuminance;
+				e.gradient = nGradient;
+
+			} else {
+
+				e.oppositeLuminance = pLuminance;
+				e.gradient = pGradient;
+
+			}
+
+			return e;
+
+		}
+
+		float DetermineEdgeBlendFactor( sampler2D  tex2D, vec2 texSize, LuminanceData l, EdgeData e, vec2 uv ) {
+
+			vec2 uvEdge = uv;
+			vec2 edgeStep;
+			if (e.isHorizontal) {
+
+				uvEdge.y += e.pixelStep * 0.5;
+				edgeStep = vec2( texSize.x, 0.0 );
+
+			} else {
+
+				uvEdge.x += e.pixelStep * 0.5;
+				edgeStep = vec2( 0.0, texSize.y );
+
+			}
+
+			float edgeLuminance = ( l.m + e.oppositeLuminance ) * 0.5;
+			float gradientThreshold = e.gradient * 0.25;
+
+			vec2 puv = uvEdge + edgeStep * edgeSteps[0];
+			float pLuminanceDelta = SampleLuminance( tex2D, puv ) - edgeLuminance;
+			bool pAtEnd = abs( pLuminanceDelta ) >= gradientThreshold;
+
+			for ( int i = 1; i < EDGE_STEP_COUNT && !pAtEnd; i++ ) {
+
+				puv += edgeStep * edgeSteps[i];
+				pLuminanceDelta = SampleLuminance( tex2D, puv ) - edgeLuminance;
+				pAtEnd = abs( pLuminanceDelta ) >= gradientThreshold;
+
+			}
+
+			if ( !pAtEnd ) {
+
+				puv += edgeStep * EDGE_GUESS;
+
+			}
+
+			vec2 nuv = uvEdge - edgeStep * edgeSteps[0];
+			float nLuminanceDelta = SampleLuminance( tex2D, nuv ) - edgeLuminance;
+			bool nAtEnd = abs( nLuminanceDelta ) >= gradientThreshold;
+
+			for ( int i = 1; i < EDGE_STEP_COUNT && !nAtEnd; i++ ) {
+
+				nuv -= edgeStep * edgeSteps[i];
+				nLuminanceDelta = SampleLuminance( tex2D, nuv ) - edgeLuminance;
+				nAtEnd = abs( nLuminanceDelta ) >= gradientThreshold;
+
+			}
+
+			if ( !nAtEnd ) {
+
+				nuv -= edgeStep * EDGE_GUESS;
+
+			}
+
+			float pDistance, nDistance;
+			if ( e.isHorizontal ) {
+
+				pDistance = puv.x - uv.x;
+				nDistance = uv.x - nuv.x;
+
+			} else {
+
+				pDistance = puv.y - uv.y;
+				nDistance = uv.y - nuv.y;
+
+			}
+
+			float shortestDistance;
+			bool deltaSign;
+			if ( pDistance <= nDistance ) {
+
+				shortestDistance = pDistance;
+				deltaSign = pLuminanceDelta >= 0.0;
+
+			} else {
+
+				shortestDistance = nDistance;
+				deltaSign = nLuminanceDelta >= 0.0;
+
+			}
+
+			if ( deltaSign == ( l.m - edgeLuminance >= 0.0 ) ) {
+
+				return 0.0;
+
+			}
+
+			return 0.5 - shortestDistance / ( pDistance + nDistance );
+
+		}
+
+		vec4 ApplyFXAA( sampler2D  tex2D, vec2 texSize, vec2 uv ) {
+
+			LuminanceData luminance = SampleLuminanceNeighborhood( tex2D, texSize, uv );
+			if ( ShouldSkipPixel( luminance ) ) {
+
+				return Sample( tex2D, uv );
+
+			}
+
+			float pixelBlend = DeterminePixelBlendFactor( luminance );
+			EdgeData edge = DetermineEdge( texSize, luminance );
+			float edgeBlend = DetermineEdgeBlendFactor( tex2D, texSize, luminance, edge, uv );
+			float finalBlend = max( pixelBlend, edgeBlend );
+
+			if (edge.isHorizontal) {
+
+				uv.y += edge.pixelStep * finalBlend;
+
+			} else {
+
+				uv.x += edge.pixelStep * finalBlend;
+
+			}
+
+			return Sample( tex2D, uv );
+
+		}
+
+		void main() {
+
+			gl_FragColor = ApplyFXAA( tDiffuse, resolution.xy, vUv );
+
+		}`
+};
+// node_modules/three/examples/jsm/postprocessing/FXAAPass.js
+/**
+* A pass for applying FXAA.
+*
+* ```js
+* const fxaaPass = new FXAAPass();
+* composer.addPass( fxaaPass );
+* ```
+*
+* @augments ShaderPass
+* @three_import import { FXAAPass } from 'three/addons/postprocessing/FXAAPass.js';
+*/
+var FXAAPass = class extends ShaderPass {
+	/**
+	* Constructs a new FXAA pass.
+	*/
+	constructor() {
+		super(FXAAShader);
+	}
+	/**
+	* Sets the size of the pass.
+	*
+	* @param {number} width - The width to set.
+	* @param {number} height - The height to set.
+	*/
+	setSize(width, height) {
+		this.material.uniforms["resolution"].value.set(1 / width, 1 / height);
+	}
+};
 // node_modules/three/examples/jsm/utils/BufferGeometryUtils.js
 /**
 * Merges a set of geometries into a single instance. All geometries must have compatible attributes.
@@ -47242,14 +49707,14 @@ function heightAt(x, z) {
 }
 var roads = [];
 var decks = [];
-var CELL = 6;
+var CELL$1 = 6;
 var grid = /* @__PURE__ */ new Map();
 var smoothHs = (hs) => {
 	for (let k = 0; k < 6; k++) for (let i = 1; i < hs.length - 1; i++) hs[i] = (hs[i - 1] + hs[i] * 2 + hs[i + 1]) / 4;
 	return hs;
 };
 var indexRoad = (pts, hs) => pts.forEach((p, i) => {
-	const key = Math.floor(p.x / CELL) + "," + Math.floor(p.y / CELL);
+	const key = Math.floor(p.x / CELL$1) + "," + Math.floor(p.y / CELL$1);
 	if (!grid.has(key)) grid.set(key, []);
 	grid.get(key).push({
 		x: p.x,
@@ -47328,7 +49793,7 @@ function walkY(x, z) {
 	return b === null ? h : Math.max(h, b);
 }
 function near(x, z) {
-	const cx = Math.floor(x / CELL), cz = Math.floor(z / CELL);
+	const cx = Math.floor(x / CELL$1), cz = Math.floor(z / CELL$1);
 	let best = 1e9, bh = 0;
 	for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) {
 		const l = grid.get(cx + i + "," + (cz + j));
@@ -47957,6 +50422,151 @@ function mergeStatics(root, scene, cell = 64) {
 		scene.add(o);
 	}
 }
+// src/sim/collide.ts
+var BODY = .35;
+var HOUSE_SCALE = 2.3;
+/** la boîte d'une maison posée sur un terrain (socle compris) */
+function houseBox(h) {
+	const hw = h.w * HOUSE_SCALE / 2 + .15, hd = h.d * HOUSE_SCALE / 2 + .15;
+	return {
+		x: h.x,
+		z: h.z,
+		r: Math.hypot(hw, hd),
+		hw,
+		hd,
+		rot: h.rot
+	};
+}
+var CELL = 8;
+/** grille spatiale : on ne teste que les obstacles voisins */
+var Collision = class {
+	grid = /* @__PURE__ */ new Map();
+	constructor(list = []) {
+		for (const c of list) this.add(c);
+	}
+	key(i, j) {
+		return (i + 512) * 1024 + (j + 512);
+	}
+	add(c) {
+		const r = c.r + BODY;
+		for (let i = Math.floor((c.x - r) / CELL); i <= Math.floor((c.x + r) / CELL); i++) for (let j = Math.floor((c.z - r) / CELL); j <= Math.floor((c.z + r) / CELL); j++) {
+			const k = this.key(i, j);
+			let a = this.grid.get(k);
+			if (!a) this.grid.set(k, a = []);
+			a.push(c);
+		}
+	}
+	near(x, z) {
+		return this.grid.get(this.key(Math.floor(x / CELL), Math.floor(z / CELL))) || [];
+	}
+	/** repousse un point hors des obstacles */
+	push(x, z) {
+		for (let pass = 0; pass < 2; pass++) for (const c of this.near(x, z)) {
+			const dx = x - c.x, dz = z - c.z;
+			if (Math.abs(dx) > c.r + .35 || Math.abs(dz) > c.r + .35) continue;
+			if (c.hw !== void 0) {
+				const s = Math.sin(c.rot || 0), co = Math.cos(c.rot || 0), lx = dx * co - dz * s, lz = dx * s + dz * co;
+				const hw = c.hw + BODY, hd = c.hd + BODY;
+				if (Math.abs(lx) >= hw || Math.abs(lz) >= hd) continue;
+				let nx = lx, nz = lz;
+				if (hw - Math.abs(lx) < hd - Math.abs(lz)) nx = Math.sign(lx || 1) * hw;
+				else nz = Math.sign(lz || 1) * hd;
+				x = c.x + nx * co + nz * s;
+				z = c.z - nx * s + nz * co;
+			} else {
+				const d = Math.hypot(dx, dz), m = c.r + BODY;
+				if (d < m) {
+					if (d < 1e-4) x = c.x + m;
+					else {
+						x = c.x + dx / d * m;
+						z = c.z + dz / d * m;
+					}
+				}
+			}
+		}
+		return [x, z];
+	}
+	blocked(x, z) {
+		const [a, b] = this.push(x, z);
+		return Math.abs(a - x) + Math.abs(b - z) > .01;
+	}
+};
+function moveStep(e, sp, dt, col, walkable) {
+	let dx = e.tx - e.x, dz = e.tz - e.z;
+	const d = Math.hypot(dx, dz);
+	if (d <= .05) {
+		e.stuck = 0;
+		e.detT = 0;
+		return true;
+	}
+	if (e.btx !== e.tx || e.btz !== e.tz) {
+		e.btx = e.tx;
+		e.btz = e.tz;
+		e.best = d;
+		e.stuck = 0;
+		e.det = 0;
+		e.detT = 0;
+	}
+	dx /= d;
+	dz /= d;
+	const rot = (sg, a) => {
+		const c = Math.cos(a * sg), s = Math.sin(a * sg);
+		return [dx * c - dz * s, dx * s + dz * c];
+	};
+	const free = (qx, qz, k = 1.1) => {
+		const px = e.x + qx * k, pz = e.z + qz * k;
+		return !col.blocked(px, pz) && walkable(px, pz);
+	};
+	if ((e.detT || 0) > 0) {
+		e.detT -= dt;
+		if (free(dx, dz, 1.4)) e.detT = 0;
+		else for (const a of [
+			1.05,
+			1.4,
+			1.75,
+			2.1
+		]) {
+			const [qx, qz] = rot(e.det || 1, a);
+			if (free(qx, qz)) {
+				dx = qx;
+				dz = qz;
+				break;
+			}
+		}
+	}
+	const st = Math.min(sp * dt, d), ox = e.x, oz = e.z;
+	let [nx, nz] = col.push(ox + dx * st, oz + dz * st);
+	if (!walkable(nx, nz)) {
+		if (walkable(nx, oz)) nz = oz;
+		else if (walkable(ox, nz)) nx = ox;
+		else {
+			nx = ox;
+			nz = oz;
+		}
+	}
+	e.x = nx;
+	e.z = nz;
+	const moved = Math.hypot(nx - ox, nz - oz), left = Math.hypot(e.tx - e.x, e.tz - e.z);
+	if (!((e.detT || 0) > 0) && (moved < st * .5 || d - left < st * .3)) {
+		if (!e.det) {
+			const l = free(...rot(1, 1.2)), r = free(...rot(-1, 1.2));
+			e.det = l && !r ? 1 : r && !l ? -1 : Math.random() < .5 ? 1 : -1;
+		}
+		e.detT = 1.2;
+	}
+	if (left < (e.best ?? 1e9) - .3) {
+		e.best = left;
+		e.stuck = 0;
+	} else e.stuck = (e.stuck || 0) + dt;
+	if (e.stuck > 7) {
+		e.tx = e.x;
+		e.tz = e.z;
+		e.stuck = 0;
+		e.detT = 0;
+		return false;
+	}
+	return true;
+}
 // src/render/props.ts
 var manager = new LoadingManager();
 var loader = new GLTFLoader(manager);
@@ -48276,12 +50886,12 @@ async function buildProps(world) {
 		x: Fe0.x - 9,
 		z: Fe0.z + 4,
 		r: 3.5
-	}, {
-		x: Fe0.x + 10,
-		z: Fe0.z + 2,
-		r: 4.5
 	});
 	const houses = [];
+	const addHouse = (h) => {
+		houses.push(h);
+		colliders.push(houseBox(h));
+	};
 	const HS = 2.3;
 	for (const l of LOTS) reserve.push({
 		x: l.x,
@@ -48289,7 +50899,7 @@ async function buildProps(world) {
 		r: Math.hypot(l.w, l.d) / 2 * HS + .3
 	});
 	const Ta = P$1("Taverne");
-	houses.push({
+	addHouse({
 		x: Ta.x - 1,
 		z: Ta.z - 6.5,
 		w: 5,
@@ -48299,17 +50909,8 @@ async function buildProps(world) {
 		rot: 0,
 		stone: true
 	});
-	colliders.push({
-		x: Ta.x - 4.5,
-		z: Ta.z - 6.5,
-		r: 3.2
-	}, {
-		x: Ta.x + 2.5,
-		z: Ta.z - 6.5,
-		r: 3.2
-	});
 	const Fe = P$1("Ferme");
-	houses.push({
+	addHouse({
 		x: Fe.x + 10,
 		z: Fe.z + 2,
 		w: 4,
@@ -48318,38 +50919,6 @@ async function buildProps(world) {
 		roof: 5,
 		rot: -Math.PI / 2
 	});
-	for (const h of houses) jobs.push(buildHouse({
-		w: h.w,
-		d: h.d,
-		floors: h.floors,
-		roof: h.roof,
-		seed: Math.round(h.x * 13 + h.z * 7),
-		stone: h.stone
-	}).then((g) => {
-		g.scale.setScalar(HS);
-		g.rotation.y = h.rot;
-		const R = Math.hypot(h.w, h.d) / 2 * HS;
-		let lo = 1e9, hi = -1e9;
-		for (let k = 0; k < 8; k++) {
-			const a = k / 8 * Math.PI * 2, y = heightAt(h.x + Math.cos(a) * R * .7, h.z + Math.sin(a) * R * .7);
-			lo = Math.min(lo, y);
-			hi = Math.max(hi, y);
-		}
-		g.position.set(h.x, hi - .05, h.z);
-		scene.add(g);
-		const base = new Mesh(new BoxGeometry(h.w * HS + .3, hi - lo + .6, h.d * HS + .3), stone2);
-		base.position.set(h.x, (hi + lo) / 2 - .3, h.z);
-		base.rotation.y = h.rot;
-		base.receiveShadow = base.castShadow = true;
-		scene.add(base);
-		const fx = Math.sin(h.rot), fz = Math.cos(h.rot), dd = h.d / 2 * HS + .35;
-		lamps.push({
-			x: h.x + fx * dd,
-			z: h.z + fz * dd,
-			y: hi + 2,
-			warm: true
-		});
-	}));
 	add("survival/barrel.glb", Ta.x + 4.6, Ta.z - 3.6, {
 		h: .8,
 		col: .45
@@ -49210,7 +51779,7 @@ async function buildProps(world) {
 			});
 		}
 		jobs.push(scatter(world, "graveyard/hay-bale.glb", hay, { col: .6 }));
-		houses.push({
+		addHouse({
 			x: Et.x - 7,
 			z: Et.z - 2,
 			w: 4,
@@ -49218,11 +51787,6 @@ async function buildProps(world) {
 			floors: 1,
 			roof: 5,
 			rot: Math.PI / 2
-		});
-		colliders.push({
-			x: Et.x - 7,
-			z: Et.z - 2,
-			r: 4.5
 		});
 		const fence = [];
 		for (let k = 0; k < 9; k++) fence.push({
@@ -49315,7 +51879,7 @@ async function buildProps(world) {
 			warm: true
 		});
 		lamp(Ci.x + 4, Ci.z + 4);
-		houses.push({
+		addHouse({
 			x: Mn.x + 6,
 			z: Mn.z + 4,
 			w: 4,
@@ -49324,11 +51888,6 @@ async function buildProps(world) {
 			roof: 5,
 			rot: Math.atan2(Mn.x - Mn.x - 6, Mn.z - Mn.z - 4),
 			stone: true
-		});
-		colliders.push({
-			x: Mn.x + 6,
-			z: Mn.z + 4,
-			r: 4.6
 		});
 		for (const sd of [-1, 1]) {
 			add("graveyard/fire-basket.glb", Mn.x + sd * 3, Mn.z - 2, {
@@ -49481,6 +52040,38 @@ async function buildProps(world) {
 		lamp(Ar.x + 2, Ar.z + 2);
 		lamp(Ar.x - 2, Ar.z - 2);
 	}
+	for (const h of houses) jobs.push(buildHouse({
+		w: h.w,
+		d: h.d,
+		floors: h.floors,
+		roof: h.roof,
+		seed: Math.round(h.x * 13 + h.z * 7),
+		stone: h.stone
+	}).then((g) => {
+		g.scale.setScalar(HS);
+		g.rotation.y = h.rot;
+		const R = Math.hypot(h.w, h.d) / 2 * HS;
+		let lo = 1e9, hi = -1e9;
+		for (let k = 0; k < 8; k++) {
+			const a = k / 8 * Math.PI * 2, y = heightAt(h.x + Math.cos(a) * R * .7, h.z + Math.sin(a) * R * .7);
+			lo = Math.min(lo, y);
+			hi = Math.max(hi, y);
+		}
+		g.position.set(h.x, hi - .05, h.z);
+		scene.add(g);
+		const base = new Mesh(new BoxGeometry(h.w * HS + .3, hi - lo + .6, h.d * HS + .3), stone2);
+		base.position.set(h.x, (hi + lo) / 2 - .3, h.z);
+		base.rotation.y = h.rot;
+		base.receiveShadow = base.castShadow = true;
+		scene.add(base);
+		const fx = Math.sin(h.rot), fz = Math.cos(h.rot), dd = h.d / 2 * HS + .35;
+		lamps.push({
+			x: h.x + fx * dd,
+			z: h.z + fz * dd,
+			y: hi + 2,
+			warm: true
+		});
+	}));
 	await Promise.all(jobs);
 	const lists = {};
 	const put = (k, it) => {
@@ -49849,6 +52440,11 @@ var ROOF_BY_BIOME = {
 		"#2f3a40"
 	]
 };
+/** prévenu à chaque nouvel obstacle (maisons construites en cours de partie) */
+var onCollider = null;
+function setOnCollider(f) {
+	onCollider = f;
+}
 async function buildLotHouses(world, ids) {
 	const todo = ids.filter((i) => i >= 0 && i < LOTS.length && !built.has(i));
 	if (!todo.length) return;
@@ -49888,11 +52484,8 @@ async function buildLotHouses(world, ids) {
 			y: hi + 2,
 			warm: true
 		});
-		colliders.push({
-			x: l.x,
-			z: l.z,
-			r: R - .6
-		});
+		colliders.push(houseBox(l));
+		onCollider?.(houseBox(l));
 	}));
 	world.add(grp);
 	mergeStatics(grp, world);
@@ -49930,6 +52523,9 @@ var Stage = class {
 	labels;
 	composer;
 	bloom;
+	ao = null;
+	aoOff = 0;
+	aoFails = 0;
 	scene = new Scene();
 	camera;
 	sun = new DirectionalLight("#fff3dd", 2.4);
@@ -50025,14 +52621,51 @@ var Stage = class {
 		S.add(this.stars);
 		const rt = new WebGLRenderTarget(1, 1, {
 			type: HalfFloatType,
-			samples: LOW ? 0 : 2
+			samples: LOW ? 0 : 4
 		});
 		this.composer = new EffectComposer(this.renderer, rt);
 		this.composer.addPass(new RenderPass(S, this.camera));
+		if (!LOW) {
+			const ao = new GTAOPass(S, this.camera, 2, 2);
+			ao.output = GTAOPass.OUTPUT.Default;
+			ao.blendIntensity = .85;
+			ao.updateGtaoMaterial({
+				radius: .9,
+				distanceExponent: 1.6,
+				thickness: 2,
+				scale: 1,
+				samples: 12,
+				distanceFallOff: 1,
+				screenSpaceRadius: false
+			});
+			ao.updatePdMaterial({
+				lumaPhi: 10,
+				depthPhi: 2,
+				normalPhi: 3,
+				radius: 6,
+				radiusExponent: 1,
+				rings: 2,
+				samples: 8
+			});
+			const setSize = ao.setSize.bind(ao);
+			ao.setSize = (w, h) => setSize(Math.max(2, w >> 1), Math.max(2, h >> 1));
+			const render = ao.render.bind(ao);
+			ao.render = (...a) => {
+				const sv = this.sky.visible, gv = this.glows.map((g) => g.visible);
+				this.sky.visible = false;
+				for (const g of this.glows) g.visible = false;
+				render(...a);
+				this.sky.visible = sv;
+				this.glows.forEach((g, i) => g.visible = gv[i]);
+			};
+			this.composer.addPass(ao);
+			this.ao = ao;
+		}
 		this.bloom = new UnrealBloomPass(new Vector2(256, 256), .25, .5, .92);
 		this.composer.addPass(this.bloom);
 		this.composer.addPass(new ShaderPass(Grade));
 		this.composer.addPass(new OutputPass());
+		if (LOW) this.composer.addPass(new FXAAPass());
 		this.glowMat = new SpriteMaterial({
 			map: glowTexture(),
 			transparent: true,
@@ -50148,6 +52781,17 @@ var Stage = class {
 		this.ft = 0;
 		this.fn = 0;
 		let pr = this.pr;
+		if (this.ao) {
+			if (this.ao.enabled && fps < 45) {
+				this.ao.enabled = false;
+				this.aoOff = 20 * 2 ** Math.min(4, this.aoFails++);
+				return;
+			}
+			if (!this.ao.enabled && fps > 58 && pr >= this.maxPR && --this.aoOff <= 0) {
+				this.ao.enabled = true;
+				return;
+			}
+		}
 		if (fps < 48 && pr > .7) pr = Math.max(.7, pr - .15);
 		else if (fps > 58 && pr < this.maxPR) pr = Math.min(this.maxPR, pr + .1);
 		this.bloom.enabled = !(fps < 40 && pr <= .7);
@@ -51283,6 +53927,31 @@ var ONCE = /* @__PURE__ */ new Set([
 	"pick-up",
 	"jump"
 ]);
+var blobMat = null;
+function blob() {
+	if (!blobMat) {
+		const c = document.createElement("canvas");
+		c.width = c.height = 64;
+		const x = c.getContext("2d");
+		const g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+		g.addColorStop(0, "rgba(0,0,0,.55)");
+		g.addColorStop(.55, "rgba(0,0,0,.28)");
+		g.addColorStop(1, "rgba(0,0,0,0)");
+		x.fillStyle = g;
+		x.fillRect(0, 0, 64, 64);
+		blobMat = new MeshBasicMaterial({
+			map: new CanvasTexture(c),
+			transparent: true,
+			depthWrite: false,
+			polygonOffset: true,
+			polygonOffsetFactor: -2
+		});
+	}
+	const m = new Mesh(new PlaneGeometry(1.1, 1.1).rotateX(-Math.PI / 2), blobMat);
+	m.position.y = .04;
+	m.renderOrder = 1;
+	return m;
+}
 var Char = class {
 	e;
 	root = new Group();
@@ -51292,6 +53961,7 @@ var Char = class {
 	cur = "";
 	lock = 0;
 	facing = 0;
+	spd = 0;
 	tag;
 	bubble;
 	bubbleT = 0;
@@ -51300,6 +53970,7 @@ var Char = class {
 		this.e = e;
 		this.setModel(e.model);
 		scene.add(this.root);
+		this.root.add(blob());
 		this.tag = document.createElement("div");
 		this.tag.className = "tag" + (e.you ? " you" : "");
 		const lab = new CSS2DObject(this.tag);
@@ -51438,21 +54109,30 @@ var Char = class {
 	}
 	update(dt, t) {
 		const e = this.e, p = this.root.position;
-		const dx = e.x - p.x, dz = e.z - p.z, sp = Math.hypot(dx, dz) / Math.max(dt, .001);
+		const dx = e.x - p.x, dz = e.z - p.z, raw = Math.hypot(dx, dz) / Math.max(dt, .001);
 		p.x = e.x;
 		p.z = e.z;
-		p.y = walkY(e.x, e.z);
+		const gy = walkY(e.x, e.z);
+		p.y = raw > 12 || Math.abs(gy - p.y) > 1.5 ? gy : p.y + (gy - p.y) * Math.min(1, dt * 14);
+		if (raw > 12) this.spd = 0;
+		else this.spd += (raw - this.spd) * Math.min(1, dt * 7);
+		const sp = this.spd;
 		if (!!e.rid !== !!this.bike) this.setBike(!!e.rid);
 		if (this.bike) {
 			this.bike.rotation.y = this.model.rotation.y;
 			for (const w of this.wheels) w.rotation.x += sp * dt / .32;
 		}
-		if (sp > 12) {} else if (sp > .3) this.facing = Math.atan2(dx, dz);
+		if (raw <= 12 && raw > .4 && sp > .3) this.facing = Math.atan2(dx, dz);
 		let d = this.facing - this.model.rotation.y;
 		d = Math.atan2(Math.sin(d), Math.cos(d));
 		this.model.rotation.y += d * Math.min(1, dt * 12);
 		if (this.lock > 0) this.lock -= dt;
-		else this.play(this.bike ? "drive" : sp > 3.6 ? "sprint" : sp > .3 ? "walk" : "idle");
+		else {
+			const c = this.cur, run = c === "sprint" ? sp > 3.1 : sp > 3.9, walk = c === "walk" || c === "sprint" ? sp > .18 : sp > .45;
+			this.play(this.bike ? "drive" : run ? "sprint" : walk ? "walk" : "idle");
+			const a = this.acts[this.cur];
+			if (a && (this.cur === "walk" || this.cur === "sprint")) a.timeScale = MathUtils.clamp(sp / (this.cur === "walk" ? 1.9 : 5.4), .6, 1.5);
+		}
 		this.skip += dt;
 		if (this.near || this.skip > .1) {
 			this.mixer.update(this.skip);
@@ -51761,6 +54441,8 @@ async function boot(data) {
 	await step0("Remplissage de l'océan…");
 	water = buildWater(stage.scene);
 	[props] = await Promise.all([buildProps(stage.scene), loadModels()]);
+	col = new Collision(colliders);
+	setOnCollider((c) => col.add(c));
 	await step0("Les animaux arrivent…");
 	await buildAnimals(stage.scene);
 	await step0("Pousse de l'herbe…");
@@ -51931,23 +54613,7 @@ function goTo(x, z) {
 var held = /* @__PURE__ */ new Map();
 var isHeld = (id) => (held.get(id) || 0) > performance.now();
 var walkable = (x, z) => heightAt(x, z) > .05 || onDeck(x, z) !== null;
-function resolve(x, z, ox, oz) {
-	for (const c of colliders) {
-		const dx = x - c.x, dz = z - c.z;
-		if (Math.abs(dx) > c.r + .4 || Math.abs(dz) > c.r + .4) continue;
-		const d = Math.hypot(dx, dz), m = c.r + .35;
-		if (d < m && d > 1e-4) {
-			x = c.x + dx / d * m;
-			z = c.z + dz / d * m;
-		}
-	}
-	if (!walkable(x, z)) {
-		if (walkable(x, oz)) return [x, oz];
-		if (walkable(ox, z)) return [ox, z];
-		return [ox, oz];
-	}
-	return [x, z];
-}
+var col = new Collision();
 function step(dt) {
 	const m = W.me();
 	let vx = (keys.ArrowRight || keys.d ? 1 : 0) - (keys.ArrowLeft || keys.q || keys.a ? 1 : 0);
@@ -51961,11 +54627,7 @@ function step(dt) {
 	const G = guest();
 	for (const e of S.ents) {
 		if (remote(e)) {
-			const dx = e.tx - e.x, dz = e.tz - e.z, d = Math.hypot(dx, dz), sp = Math.max(5.4, d * 6) * dt;
-			if (d > .03) {
-				e.x += dx / d * Math.min(sp, d);
-				e.z += dz / d * Math.min(sp, d);
-			}
+			interp(e);
 			continue;
 		}
 		if (!e.you && isHeld(e.id)) {
@@ -51980,21 +54642,12 @@ function step(dt) {
 			e.tz = z;
 		}
 		if (!e.you && e.rid && !e.route?.length && Math.hypot(e.tx - e.x, e.tz - e.z) < .3) e.rid = false;
-		const dx = e.tx - e.x, dz = e.tz - e.z, d = Math.hypot(dx, dz), sp = (e.you ? e.rid ? 10 : 5.4 : e.rid ? 4.5 : 1.9) * dt, ox = e.x, oz = e.z;
-		if (d > .05) {
-			e.x += dx / d * Math.min(sp, d);
-			e.z += dz / d * Math.min(sp, d);
+		const sp = e.you ? e.rid ? 10 : 5.4 : e.rid ? 4.5 : 1.9;
+		if (e.you && (vx || vz)) {
+			e.detT = 0;
+			e.stuck = 0;
 		}
-		[e.x, e.z] = resolve(e.x, e.z, ox, oz);
-		if (d > .05 && Math.hypot(e.tx - e.x, e.tz - e.z) > d - sp * .2) {
-			e.stuck = (e.stuck || 0) + dt;
-			if (e.stuck > .6) {
-				e.tx = e.x;
-				e.tz = e.z;
-				e.route = [];
-				e.stuck = 0;
-			}
-		} else e.stuck = 0;
+		if (!moveStep(e, sp, dt, col, walkable)) e.route = [];
 	}
 	netTick(dt);
 	smsTick(dt);
@@ -53421,6 +56074,53 @@ function syncChars() {
 	refreshTags();
 	ensureHouses();
 }
+var snaps = /* @__PURE__ */ new Map();
+var DELAY = 200;
+var clockOff = null;
+/** convertit l'heure du serveur en heure locale (décalage lissé, insensible aux paquets en retard) */
+function stampOf(serverT) {
+	const loc = performance.now();
+	if (!serverT) return loc;
+	const off = loc - serverT;
+	if (clockOff === null || off < clockOff || Math.abs(off - clockOff) > 2e3) clockOff = off;
+	else clockOff += (off - clockOff) * .02;
+	return serverT + clockOff;
+}
+function pushSnap(i, t, x, z) {
+	let b = snaps.get(i);
+	if (!b) snaps.set(i, b = []);
+	const last = b[b.length - 1];
+	if (last && Math.hypot(last.x - x, last.z - z) > 12) b.length = 0;
+	if (last && t <= last.t) return;
+	b.push({
+		t,
+		x,
+		z
+	});
+	if (b.length > 12) b.shift();
+}
+function interp(e) {
+	const b = snaps.get(e.id);
+	if (!b?.length) return;
+	const rt = performance.now() - DELAY;
+	if (b.length === 1 || rt <= b[0].t) {
+		e.x = b[0].x;
+		e.z = b[0].z;
+		return;
+	}
+	for (let k = b.length - 1; k > 0; k--) {
+		const a = b[k - 1], c = b[k];
+		if (rt >= a.t && rt <= c.t) {
+			const f = (rt - a.t) / Math.max(1, c.t - a.t);
+			e.x = a.x + (c.x - a.x) * f;
+			e.z = a.z + (c.z - a.z) * f;
+			return;
+		}
+	}
+	const a = b[b.length - 2], c = b[b.length - 1], f = Math.min(rt - c.t, 150) / Math.max(1, c.t - a.t);
+	e.x = c.x + (c.x - a.x) * f;
+	e.z = c.z + (c.z - a.z) * f;
+}
 function netTick(dt) {
 	if (!net || !joined) return;
 	netT += dt;
@@ -53542,16 +56242,14 @@ function startOnline() {
 	});
 	n.on("pos", (d) => {
 		if (!joined || !Array.isArray(d)) return;
+		const st = stampOf(d.length === S.ents.length * 2 + 1 ? d[d.length - 1] : 0);
 		for (let i = 0; i < S.ents.length; i++) {
 			const e = S.ents[i];
 			if (i === W.meId || d[i * 2] === void 0) continue;
 			e.tx = d[i * 2];
 			e.tz = d[i * 2 + 1];
 			e.route = [];
-			if (Math.hypot(e.x - e.tx, e.z - e.tz) > 12) {
-				e.x = e.tx;
-				e.z = e.tz;
-			}
+			pushSnap(i, st, e.tx, e.tz);
 		}
 	});
 	n.on("ev", (ev) => {
@@ -53807,7 +56505,12 @@ window.__double = {
 		return S;
 	},
 	show: () => showRec(),
-	walkable: (x, z) => walkable(x, z)
+	walkable: (x, z) => walkable(x, z),
+	colliders,
+	get col() {
+		return col;
+	},
+	chars: () => chars
 };
 function bootErr(err) {
 	console.error(err);
