@@ -27960,6 +27960,38 @@ var DirectionalLight = class extends Light {
 	}
 };
 /**
+* This light globally illuminates all objects in the scene equally.
+*
+* It cannot be used to cast shadows as it does not have a direction.
+*
+* ```js
+* const light = new THREE.AmbientLight( 0x404040 ); // soft white light
+* scene.add( light );
+* ```
+*
+* @augments Light
+*/
+var AmbientLight = class extends Light {
+	/**
+	* Constructs a new ambient light.
+	*
+	* @param {(number|Color|string)} [color=0xffffff] - The light's color.
+	* @param {number} [intensity=1] - The light's strength/intensity.
+	*/
+	constructor(color, intensity) {
+		super(color, intensity);
+		/**
+		* This flag can be used for type testing.
+		*
+		* @type {boolean}
+		* @readonly
+		* @default true
+		*/
+		this.isAmbientLight = true;
+		this.type = "AmbientLight";
+	}
+};
+/**
 * A class with loader utility functions.
 */
 var LoaderUtils = class {
@@ -47978,6 +48010,712 @@ function addPrimitiveAttributes(geometry, primitiveDef, parser) {
 		return primitiveDef.targets !== void 0 ? addMorphTargets(geometry, primitiveDef.targets, parser) : geometry;
 	});
 }
+// src/sim/life.ts
+/** hauteur du sol, fournie par le jeu ou le serveur (ce module ne dépend pas du relief) */
+var heightAt$1 = () => 1;
+function setGround(f) {
+	heightAt$1 = f;
+}
+function hash$1(...n) {
+	let h = 0x811c9dc5;
+	for (const v of n) {
+		h ^= Math.floor(v * 1e3) | 0;
+		h = Math.imul(h, 16777619);
+		h ^= h >>> 13;
+	}
+	return (h >>> 0) % 1e5 / 1e5;
+}
+var SEASONS = [
+	{
+		k: "printemps",
+		n: "Printemps",
+		e: "🌸"
+	},
+	{
+		k: "ete",
+		n: "Été",
+		e: "☀️"
+	},
+	{
+		k: "automne",
+		n: "Automne",
+		e: "🍂"
+	},
+	{
+		k: "hiver",
+		n: "Hiver",
+		e: "❄️"
+	}
+];
+var seasonOf = (day) => SEASONS[Math.floor(Math.max(0, day - 1) / 7) % 4];
+var WEATHER = {
+	soleil: {
+		n: "Grand soleil",
+		e: "☀️"
+	},
+	nuages: {
+		n: "Nuageux",
+		e: "☁️"
+	},
+	pluie: {
+		n: "Pluie",
+		e: "🌧️"
+	},
+	orage: {
+		n: "Orage",
+		e: "⛈️"
+	},
+	brouillard: {
+		n: "Brouillard",
+		e: "🌫️"
+	},
+	neige: {
+		n: "Neige",
+		e: "🌨️"
+	}
+};
+function weatherOf(day, hour, isl = 0) {
+	const s = seasonOf(day).k, ev = eventOf(day), r = hash$1(day, Math.floor(hour / 4), 7);
+	if (ev?.k === "tempete") return r < .6 ? "orage" : "pluie";
+	if (ISLANDS[isl]?.biome === "snow") return r < .45 ? "neige" : r < .7 ? "nuages" : r < .8 ? "brouillard" : "soleil";
+	if (ISLANDS[isl]?.biome === "dark" && r < .35) return "brouillard";
+	if (ISLANDS[isl]?.biome === "sand") return r < .85 ? "soleil" : "nuages";
+	const t = s === "ete" ? [
+		["soleil", .62],
+		["nuages", .18],
+		["orage", .1],
+		["pluie", .1]
+	] : s === "hiver" ? [
+		["neige", .35],
+		["nuages", .3],
+		["brouillard", .15],
+		["soleil", .2]
+	] : s === "automne" ? [
+		["pluie", .3],
+		["nuages", .25],
+		["brouillard", .15],
+		["orage", .05],
+		["soleil", .25]
+	] : [
+		["soleil", .45],
+		["nuages", .25],
+		["pluie", .25],
+		["brouillard", .05]
+	];
+	let a = 0;
+	for (const [k, p] of t) {
+		a += p;
+		if (r < a) return k;
+	}
+	return "soleil";
+}
+var wet = (w) => w === "pluie" || w === "orage";
+var EVENTS = [
+	{
+		k: "foire",
+		n: "Fête foraine",
+		e: "🎡",
+		d: "Les spectacles rapportent le double à la Grand-Place et aux Arènes.",
+		at: "Grand-Place"
+	},
+	{
+		k: "lapins",
+		n: "Invasion de lapins",
+		e: "🐇",
+		d: "Des lapins envahissent les champs de Verdance : attrape-les pour une prime !",
+		at: "Prairie"
+	},
+	{
+		k: "tempete",
+		n: "Grande tempête",
+		e: "🌊",
+		d: "Orages toute la journée. Les poissons rares mordent davantage.",
+		at: "Port"
+	},
+	{
+		k: "marche",
+		n: "Marché nocturne",
+		e: "🏮",
+		d: "Le soir, les marchands paient 50 % de plus pour tes trouvailles.",
+		at: "Marché"
+	},
+	{
+		k: "bal",
+		n: "Bal du village",
+		e: "💃",
+		d: "Grand bal à la Taverne : les rendez-vous et les danses rapprochent deux fois plus.",
+		at: "Taverne"
+	}
+];
+function eventOf(day) {
+	if ((day - 1) % 7 < 5) return null;
+	return EVENTS[Math.floor((day - 1) / 7) % EVENTS.length];
+}
+var ITEMS = [
+	{
+		k: "sardine",
+		n: "Sardine",
+		e: "🐟",
+		v: 12,
+		cat: "poisson",
+		r: 0
+	},
+	{
+		k: "truite",
+		n: "Truite",
+		e: "🐟",
+		v: 22,
+		cat: "poisson",
+		r: 0
+	},
+	{
+		k: "bar",
+		n: "Bar",
+		e: "🐠",
+		v: 35,
+		cat: "poisson",
+		r: 1
+	},
+	{
+		k: "carpe",
+		n: "Carpe dorée",
+		e: "🐡",
+		v: 55,
+		cat: "poisson",
+		r: 1
+	},
+	{
+		k: "saumon",
+		n: "Saumon des glaces",
+		e: "🍣",
+		v: 90,
+		cat: "poisson",
+		r: 2
+	},
+	{
+		k: "espadon",
+		n: "Espadon",
+		e: "🗡️",
+		v: 160,
+		cat: "poisson",
+		r: 2
+	},
+	{
+		k: "anguille",
+		n: "Anguille fantôme",
+		e: "👻",
+		v: 220,
+		cat: "poisson",
+		r: 3
+	},
+	{
+		k: "koi",
+		n: "Koï arc-en-ciel",
+		e: "🌈",
+		v: 400,
+		cat: "poisson",
+		r: 3
+	},
+	{
+		k: "botte",
+		n: "Vieille botte",
+		e: "🥾",
+		v: 1,
+		cat: "poisson",
+		r: 0
+	},
+	{
+		k: "coquillage",
+		n: "Coquillage",
+		e: "🐚",
+		v: 8,
+		cat: "nature"
+	},
+	{
+		k: "perle",
+		n: "Perle",
+		e: "⚪",
+		v: 150,
+		cat: "nature"
+	},
+	{
+		k: "bois",
+		n: "Bûche",
+		e: "🪵",
+		v: 10,
+		cat: "nature"
+	},
+	{
+		k: "pomme",
+		n: "Pomme",
+		e: "🍎",
+		v: 6,
+		cat: "nature"
+	},
+	{
+		k: "ble",
+		n: "Gerbe de blé",
+		e: "🌾",
+		v: 7,
+		cat: "nature"
+	},
+	{
+		k: "fleur",
+		n: "Bouquet",
+		e: "💐",
+		v: 15,
+		cat: "nature"
+	},
+	{
+		k: "lapin",
+		n: "Prime de lapin",
+		e: "🐇",
+		v: 40,
+		cat: "nature"
+	},
+	{
+		k: "piece",
+		n: "Pièce ancienne",
+		e: "🪙",
+		v: 60,
+		cat: "tresor"
+	},
+	{
+		k: "bague",
+		n: "Bague en argent",
+		e: "💍",
+		v: 180,
+		cat: "tresor"
+	},
+	{
+		k: "calice",
+		n: "Calice doré",
+		e: "🏆",
+		v: 350,
+		cat: "tresor"
+	},
+	{
+		k: "carte",
+		n: "Carte au trésor",
+		e: "🗺️",
+		v: 120,
+		cat: "tresor"
+	},
+	{
+		k: "gemme",
+		n: "Gemme de lune",
+		e: "💎",
+		v: 600,
+		cat: "tresor"
+	},
+	{
+		k: "crane",
+		n: "Crâne de pirate",
+		e: "💀",
+		v: 90,
+		cat: "tresor"
+	},
+	{
+		k: "boussole",
+		n: "Boussole des brumes",
+		e: "🧭",
+		v: 500,
+		cat: "rare"
+	},
+	{
+		k: "sablier",
+		n: "Sablier inversé",
+		e: "⏳",
+		v: 450,
+		cat: "rare"
+	},
+	{
+		k: "plume",
+		n: "Plume de phénix",
+		e: "🪶",
+		v: 800,
+		cat: "rare"
+	},
+	{
+		k: "globe",
+		n: "Globe de neige",
+		e: "🔮",
+		v: 380,
+		cat: "rare"
+	},
+	{
+		k: "masque",
+		n: "Masque de carnaval",
+		e: "🎭",
+		v: 300,
+		cat: "rare"
+	},
+	{
+		k: "lanterne",
+		n: "Lanterne céleste",
+		e: "🏮",
+		v: 350,
+		cat: "rare"
+	},
+	{
+		k: "coquille",
+		n: "Conque chantante",
+		e: "🐌",
+		v: 420,
+		cat: "rare"
+	},
+	{
+		k: "fiole",
+		n: "Fiole d'aurore",
+		e: "🧪",
+		v: 650,
+		cat: "rare"
+	}
+];
+var ITEM = Object.fromEntries(ITEMS.map((i) => [i.k, i]));
+function addItem(e, k, n = 1) {
+	e.inv ??= {};
+	e.inv[k] = (e.inv[k] || 0) + n;
+	if (e.inv[k] <= 0) delete e.inv[k];
+}
+var invCount = (e) => Object.values(e.inv || {}).reduce((a, b) => a + b, 0);
+var invValue = (e, cats) => Object.entries(e.inv || {}).reduce((a, [k, n]) => a + (ITEM[k] && (!cats || cats.includes(ITEM[k].cat)) ? ITEM[k].v * n : 0), 0);
+var TRAVELLER_SPOTS = [
+	"Port",
+	"Quai",
+	"Crique",
+	"Oasis"
+];
+function travellerOf(day) {
+	if (day % 3 !== 1) return null;
+	const at = TRAVELLER_SPOTS[Math.floor(hash$1(day, 3) * TRAVELLER_SPOTS.length)];
+	const rares = ITEMS.filter((i) => i.cat === "rare"), goods = [];
+	for (let k = 0; goods.length < 3 && k < 20; k++) {
+		const it = rares[Math.floor(hash$1(day, 11, k) * rares.length)];
+		if (!goods.includes(it.k)) goods.push(it.k);
+	}
+	return {
+		at,
+		name: [
+			"Zéphyr",
+			"Mirabelle",
+			"Oskar",
+			"Nadja",
+			"Bartholomé"
+		][day % 5],
+		goods
+	};
+}
+/** prix du voyageur : 1,6 × la valeur */
+var travelPrice = (k) => Math.round(ITEM[k].v * 1.6);
+var nightId = (day, hour) => hour < 6 ? day - 1 : day;
+var isNight = (hour) => hour >= 21 || hour < 6;
+function chestsOf(night) {
+	const out = [];
+	for (let i = 0; i < ISLANDS.length; i++) {
+		const ps = PLACES.filter((p) => p.isl === i || i === 0 && p.isl === void 0);
+		for (let k = 0; k < 2; k++) {
+			const p = ps[Math.floor(hash$1(night, i, k) * ps.length)], r = p.r + 3 + hash$1(night, i, k, 2) * 4;
+			let a = hash$1(night, i, k, 1) * Math.PI * 2, x = 0, z = 0;
+			for (let n = 0; n < 12; n++, a += .7) {
+				x = p.x + Math.cos(a) * r;
+				z = p.z + Math.sin(a) * r;
+				if (heightAt$1(x, z) > .3) break;
+			}
+			out.push({
+				id: `${night}-${i}-${k}`,
+				x,
+				z,
+				isl: i
+			});
+		}
+	}
+	return out;
+}
+var rollFish = (c) => {
+	const storm = eventOf(c.day)?.k === "tempete" || c.weather === "orage", night = isNight(c.hour), cold = ISLANDS[c.isl]?.biome === "snow", dark = ISLANDS[c.isl]?.biome === "dark";
+	const r = Math.random() * (storm ? 1.35 : 1) + (night ? .08 : 0);
+	if (r < .08) return "botte";
+	if (r > 1.18) return dark || night ? "anguille" : "koi";
+	if (r > .97) return cold ? "saumon" : "espadon";
+	if (r > .72) return c.place.n === "Lac" ? "carpe" : "bar";
+	return c.place.n === "Lac" || cold ? "truite" : "sardine";
+};
+var ACTIVITIES = [
+	{
+		k: "fish",
+		l: "Pêcher",
+		e: "🎣",
+		cd: 8,
+		at: [
+			"Port",
+			"Lac",
+			"Crique",
+			"Quai",
+			"Plage"
+		],
+		run: (_W, e, c) => {
+			const k = rollFish(c), it = ITEM[k];
+			addItem(e, k);
+			return {
+				ok: true,
+				t: k === "botte" ? "🥾 Une vieille botte… Ça arrive aux meilleurs !" : `🎣 Tu as pêché : ${it.e} ${it.n} (vaut ${money(it.v)})`,
+				ev: (it.r || 0) >= 3 ? `a pêché un poisson légendaire : ${it.n} !` : void 0
+			};
+		}
+	},
+	{
+		k: "shell",
+		l: "Chercher des coquillages",
+		e: "🐚",
+		cd: 8,
+		at: [
+			"Plage",
+			"Oasis",
+			"Crique"
+		],
+		run: (_W, e) => {
+			const perle = Math.random() < .06, n = perle ? 1 : 1 + Math.floor(Math.random() * 3);
+			addItem(e, perle ? "perle" : "coquillage", n);
+			return {
+				ok: true,
+				t: perle ? "⚪ Une perle ! Elle vaut une petite fortune." : `🐚 Tu ramasses ${n} coquillage${n > 1 ? "s" : ""}.`
+			};
+		}
+	},
+	{
+		k: "dig",
+		l: "Fouiller",
+		e: "⛏️",
+		cd: 12,
+		at: [
+			"Ruines",
+			"Grotte",
+			"Sommet",
+			"Cimetière"
+		],
+		run: (_W, e) => {
+			const r = Math.random();
+			if (r < .35) return {
+				ok: true,
+				t: "⛏️ Rien que de la terre cette fois. Retente ta chance !"
+			};
+			const k = r > .985 ? "gemme" : r > .93 ? "calice" : r > .82 ? "bague" : r > .7 ? "carte" : r > .58 ? "crane" : "piece";
+			addItem(e, k);
+			return {
+				ok: true,
+				t: `⛏️ Trouvé : ${ITEM[k].e} ${ITEM[k].n} !`,
+				ev: ITEM[k].v >= 350 ? `a déterré un trésor : ${ITEM[k].n} !` : void 0
+			};
+		}
+	},
+	{
+		k: "wood",
+		l: "Couper du bois",
+		e: "🪓",
+		cd: 10,
+		at: [
+			"Scierie",
+			"Forêt",
+			"Chalets"
+		],
+		run: (_W, e) => {
+			const n = 1 + Math.floor(Math.random() * 3);
+			addItem(e, "bois", n);
+			return {
+				ok: true,
+				t: `🪓 +${n} bûche${n > 1 ? "s" : ""}.`
+			};
+		}
+	},
+	{
+		k: "pick",
+		l: "Cueillir",
+		e: "🍎",
+		cd: 10,
+		at: [
+			"Verger",
+			"Ferme",
+			"Jardins"
+		],
+		run: (_W, e, c) => {
+			const k = c.place.n === "Jardins" ? "fleur" : c.place.n === "Ferme" ? "ble" : "pomme", n = 1 + Math.floor(Math.random() * 3);
+			addItem(e, k, n);
+			return {
+				ok: true,
+				t: `${ITEM[k].e} +${n} ${ITEM[k].n.toLowerCase()}${n > 1 ? "s" : ""}.`
+			};
+		}
+	},
+	{
+		k: "rabbit",
+		l: "Attraper un lapin",
+		e: "🐇",
+		cd: 6,
+		at: [
+			"Prairie",
+			"Étable",
+			"Verger",
+			"Ferme"
+		],
+		when: (c) => eventOf(c.day)?.k === "lapins",
+		run: (_W, e) => {
+			if (Math.random() < .4) return {
+				ok: true,
+				t: "🐇 Raté, il t'a filé entre les doigts !"
+			};
+			addItem(e, "lapin");
+			return {
+				ok: true,
+				t: "🐇 Attrapé ! Prime ajoutée à ton sac."
+			};
+		}
+	},
+	{
+		k: "sellbag",
+		l: (c, e) => `Vendre mon sac (${money(sellValue(c, e), true)})`,
+		e: "💰",
+		cd: 2,
+		at: [
+			"Marché",
+			"Bazar",
+			"Grand-Place"
+		],
+		when: (c, e) => sellValue(c, e) > 0,
+		run: (_W, e, c) => {
+			const g = sellValue(c, e);
+			if (g <= 0) return {
+				ok: false,
+				t: "Rien à vendre."
+			};
+			for (const k of Object.keys(e.inv || {})) if (ITEM[k] && ITEM[k].cat !== "rare") delete e.inv[k];
+			e.gold += g;
+			return {
+				ok: true,
+				t: `💰 Tu as tout vendu pour ${money(g)} !`,
+				g
+			};
+		}
+	},
+	{
+		k: "buy",
+		l: "Acheter au voyageur",
+		e: "🧳",
+		cd: 1,
+		when: (c) => {
+			const t = travellerOf(c.day);
+			return !!t && t.at === c.place.n && c.hour >= 8 && c.hour < 20;
+		},
+		run: (_W, e, c, arg) => {
+			const t = travellerOf(c.day);
+			const k = String(arg || "");
+			if (!t || !t.goods.includes(k)) return {
+				ok: false,
+				t: "Le voyageur ne vend pas ça."
+			};
+			const p = travelPrice(k);
+			if (e.gold < p) return {
+				ok: false,
+				t: `Il te manque ${money(p - e.gold)}.`
+			};
+			e.gold -= p;
+			addItem(e, k);
+			return {
+				ok: true,
+				t: `🧳 ${t.name} te cède : ${ITEM[k].e} ${ITEM[k].n} pour ${money(p)}.`,
+				ev: `a acheté au voyageur : ${ITEM[k].n}`
+			};
+		}
+	},
+	{
+		k: "chest",
+		l: "Ouvrir le coffre",
+		e: "🗝️",
+		cd: 1,
+		when: (c, e) => !!nearChest(c, e),
+		run: (_W, e, c) => {
+			const ch = nearChest(c, e);
+			if (!ch) return {
+				ok: false,
+				t: "Il n'y a plus de coffre ici."
+			};
+			c.opened?.add(ch.id);
+			const r = Math.random(), k = r > .9 ? "gemme" : r > .7 ? "calice" : r > .45 ? "bague" : "piece", g = Math.round(R(50, 250));
+			addItem(e, k);
+			e.gold += g;
+			return {
+				ok: true,
+				t: `🗝️ Le coffre s'ouvre : ${ITEM[k].e} ${ITEM[k].n} et ${money(g)} !`,
+				ev: `a trouvé un coffre au trésor (${ITEM[k].n})`,
+				g
+			};
+		}
+	}
+];
+var ACT = Object.fromEntries(ACTIVITIES.map((a) => [a.k, a]));
+function sellValue(c, e) {
+	const bonus = eventOf(c.day)?.k === "marche" && c.hour >= 18 ? 1.5 : 1;
+	return Math.round(invValue(e, [
+		"poisson",
+		"tresor",
+		"nature",
+		"butin"
+	]) * bonus);
+}
+function nearChest(c, e) {
+	if (!isNight(c.hour)) return null;
+	return chestsOf(nightId(c.day, c.hour)).find((ch) => !c.opened?.has(ch.id) && Math.hypot(ch.x - e.x, ch.z - e.z) < 3.2) || null;
+}
+/** le contexte d'un personnage à l'instant */
+function ctxOf(W, e, isl, opened) {
+	const S = W.S, place = placeOf(e.x, e.z);
+	return {
+		day: S.day,
+		hour: S.hour,
+		place,
+		isl,
+		weather: weatherOf(S.day, S.hour, isl),
+		opened
+	};
+}
+var nearPlace$1 = (c, e) => Math.hypot(c.place.x - e.x, c.place.z - e.z) <= c.place.r + 5;
+/** les activités possibles ici */
+function available(c, e) {
+	return ACTIVITIES.filter((a) => (a.k === "chest" || a.k === "buy" ? true : !!a.at?.includes(c.place.n) && nearPlace$1(c, e)) && (!a.when || a.when(c, e)) && (a.k !== "buy" || nearPlace$1(c, e)));
+}
+/** faire une activité (vérifie le lieu) */
+function perform(W, e, c, k, arg) {
+	const a = ACT[k];
+	if (!a || !available(c, e).includes(a)) return {
+		ok: false,
+		t: "Impossible ici."
+	};
+	return a.run(W, e, c, arg);
+}
+function pickPlace(e, day, hour, isl) {
+	const w = weatherOf(day, hour, isl), ev = eventOf(day);
+	if (wet(w) && Math.random() < .45) {
+		const dry = PLACES.filter((p) => [
+			"Taverne",
+			"Manoir",
+			"Bazar",
+			"Chalets",
+			"Grotte",
+			"Grand-Place"
+		].includes(p.n) && p.isl === isl);
+		if (dry.length) return pick(dry);
+	}
+	if (ev && Math.random() < .25) {
+		const p = PLACES.find((q) => q.n === ev.at);
+		if (p) return p;
+	}
+	const t = travellerOf(day);
+	if (t && Math.random() < .08) {
+		const p = PLACES.find((q) => q.n === t.at);
+		if (p) return p;
+	}
+	return Math.random() < .55 ? PLACES.find((q) => q.n === e.home) || pick(PLACES) : Math.random() < .7 ? pick(PLACES.filter((q) => q.isl === isl)) : pick(PLACES);
+}
 // src/sim/world.ts
 var ISLANDS = [
 	{
@@ -48301,19 +49039,6 @@ var BRIDGES = [
 ];
 var JOBS = [
 	{
-		k: "fish",
-		l: "Pêcher",
-		e: "🎣",
-		at: [
-			"Port",
-			"Lac",
-			"Crique"
-		],
-		min: 15,
-		max: 70,
-		v: "a pêché"
-	},
-	{
 		k: "farm",
 		l: "Récolter",
 		e: "🌾",
@@ -48327,15 +49052,6 @@ var JOBS = [
 		v: "a récolté"
 	},
 	{
-		k: "sell",
-		l: "Vendre au marché",
-		e: "🛒",
-		at: ["Marché", "Bazar"],
-		min: 30,
-		max: 90,
-		v: "a vendu ses trouvailles"
-	},
-	{
 		k: "serve",
 		l: "Servir à la taverne",
 		e: "🍺",
@@ -48343,41 +49059,6 @@ var JOBS = [
 		min: 25,
 		max: 55,
 		v: "a servi à la taverne"
-	},
-	{
-		k: "dig",
-		l: "Fouiller",
-		e: "⛏️",
-		at: [
-			"Ruines",
-			"Grotte",
-			"Sommet"
-		],
-		min: 0,
-		max: 160,
-		v: "a fouillé"
-	},
-	{
-		k: "wood",
-		l: "Couper du bois",
-		e: "🪓",
-		at: [
-			"Scierie",
-			"Forêt",
-			"Chalets"
-		],
-		min: 20,
-		max: 65,
-		v: "a coupé du bois"
-	},
-	{
-		k: "shell",
-		l: "Chercher des coquillages",
-		e: "🐚",
-		at: ["Plage", "Oasis"],
-		min: 10,
-		max: 45,
-		v: "a trouvé des coquillages"
 	},
 	{
 		k: "guard",
@@ -49088,6 +49769,10 @@ var World = class {
 		} else if (type === "date") {
 			const cost = Math.min(50, a.gold);
 			a.gold -= cost;
+			if (eventOf(S.day)?.k === "bal") {
+				this.addRel(bi, ai, 8);
+				this.addRel(ai, bi, 8);
+			}
 			if (a.partner === bi) {
 				this.addRel(bi, ai, 12);
 				this.addRel(ai, bi, 12);
@@ -49548,7 +50233,7 @@ var World = class {
 	}
 	/** une journée de travail (pêche, récolte…) : renvoie le gain en bronze */
 	work(id, job) {
-		const g = Math.round(R(job.min, job.max) * (job.k === "dig" && Math.random() < .08 ? 6 : 1));
+		const g = Math.round(R(job.min, job.max) * (job.k === "show" && eventOf(this.S.day)?.k === "foire" ? 2 : 1));
 		this.E(id).gold += g;
 		return g;
 	}
@@ -52543,12 +53228,13 @@ var Grade = {
 	uniforms: {
 		tDiffuse: { value: null },
 		uSat: { value: 1.12 },
-		uVig: { value: .35 }
+		uVig: { value: .35 },
+		uTint: { value: new Vector3(1, 1, 1) }
 	},
 	vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }",
-	fragmentShader: `uniform sampler2D tDiffuse; uniform float uSat, uVig; varying vec2 vUv;
+	fragmentShader: `uniform sampler2D tDiffuse; uniform float uSat, uVig; uniform vec3 uTint; varying vec2 vUv;
     void main(){ vec4 c = texture2D(tDiffuse, vUv); float l = dot(c.rgb, vec3(.2126,.7152,.0722));
-      c.rgb = mix(vec3(l), c.rgb, uSat); vec2 d = vUv - .5; c.rgb *= 1. - dot(d, d) * uVig * 1.6; gl_FragColor = c; }`
+      c.rgb = mix(vec3(l), c.rgb, uSat) * uTint; vec2 d = vUv - .5; c.rgb *= 1. - dot(d, d) * uVig * 1.6; gl_FragColor = c; }`
 };
 function glowTexture() {
 	const c = document.createElement("canvas");
@@ -52569,6 +53255,9 @@ var Stage = class {
 	composer;
 	bloom;
 	ao = null;
+	tint;
+	wxDim = 0;
+	wxFog = 0;
 	aoOff = 0;
 	aoFails = 0;
 	scene = new Scene();
@@ -52708,7 +53397,9 @@ var Stage = class {
 		}
 		this.bloom = new UnrealBloomPass(new Vector2(256, 256), .25, .5, .92);
 		this.composer.addPass(this.bloom);
-		this.composer.addPass(new ShaderPass(Grade));
+		const grade = new ShaderPass(Grade);
+		this.tint = grade.uniforms.uTint;
+		this.composer.addPass(grade);
 		this.composer.addPass(new OutputPass());
 		if (LOW) this.composer.addPass(new FXAAPass());
 		this.glowMat = new SpriteMaterial({
@@ -52765,8 +53456,8 @@ var Stage = class {
 		const cDay = new Color("#fff3dd"), cDusk = new Color("#ff9a52"), cNight = new Color("#7f95ff");
 		this.sun.color.copy(cNight).lerp(cDay, day).lerp(cDusk, dusk * .8);
 		this.sunCol.copy(this.sun.color);
-		this.sun.intensity = .45 + day * 2.3;
-		this.hemi.intensity = .5 + day * .7;
+		this.sun.intensity = (.45 + day * 2.3) * (1 - this.wxDim * .75);
+		this.hemi.intensity = (.5 + day * .7) * (1 - this.wxDim * .25);
 		this.hemi.color.set("#3a4a8a").lerp(new Color("#bde8ff"), day);
 		this.hemi.groundColor.set("#1d2b3a").lerp(new Color("#6a8f4e"), day);
 		const top = new Color("#050a24").lerp(new Color("#2f9be0"), day), bot = new Color("#16244f").lerp(new Color("#c4f1ff"), day).lerp(new Color("#ffae78"), dusk * .75);
@@ -52775,6 +53466,14 @@ var Stage = class {
 		this.skyBot.copy(bot);
 		this.skyU.sunDir.value.copy(this.sunDir);
 		this.skyU.sunCol.value.copy(this.sun.color).multiplyScalar(day > .05 ? 1 : .25);
+		if (this.wxDim > .01) {
+			const g = new Color("#8e9aa6").lerp(new Color("#1c2333"), this.night);
+			top.lerp(g, this.wxDim * 1.3);
+			bot.lerp(g, this.wxDim * 1.3);
+			this.skyU.top.value.copy(top);
+			this.skyU.bot.value.copy(bot);
+			this.skyBot.copy(bot);
+		}
 		this.scene.fog.color.copy(bot);
 		this.stars.material.opacity = this.night * .95;
 		this.renderer.toneMappingExposure = .95 + day * .15;
@@ -52803,9 +53502,9 @@ var Stage = class {
 		const back = this.zoom * .95, up = this.zoom * 1.05, s = Math.sin(this.yaw), c = Math.cos(this.yaw);
 		this.camera.position.set(this.target.x + s * back, this.target.y + up, this.target.z + c * back);
 		this.camera.lookAt(this.target.x, this.target.y + .6, this.target.z);
-		const f = this.scene.fog;
-		f.near = 40 + this.zoom * 2.2;
-		f.far = 140 + this.zoom * 5;
+		const f = this.scene.fog, k = 1 - this.wxFog * .6;
+		f.near = (40 + this.zoom * 2.2) * (1 - this.wxFog * .35);
+		f.far = (140 + this.zoom * 5) * k;
 		if (Math.abs(this.camera.far - (f.far + 30)) > 5) {
 			this.camera.far = f.far + 30;
 			this.camera.updateProjectionMatrix();
@@ -53923,6 +54622,180 @@ function updateAnimals(dt, cx, cz) {
 		a.mixer.update(dt);
 	}
 }
+// src/render/weather.ts
+var N = LOW ? 500 : 1400;
+var BOX = 46;
+var TOP = 26;
+function dot(soft) {
+	const c = document.createElement("canvas");
+	c.width = c.height = 32;
+	const x = c.getContext("2d");
+	if (soft) {
+		const g = x.createRadialGradient(16, 16, 0, 16, 16, 16);
+		g.addColorStop(0, "rgba(255,255,255,1)");
+		g.addColorStop(1, "rgba(255,255,255,0)");
+		x.fillStyle = g;
+		x.fillRect(0, 0, 32, 32);
+	} else {
+		const g = x.createLinearGradient(0, 0, 0, 32);
+		g.addColorStop(0, "rgba(255,255,255,0)");
+		g.addColorStop(1, "rgba(255,255,255,1)");
+		x.fillStyle = g;
+		x.fillRect(14, 0, 3, 32);
+	}
+	return new CanvasTexture(c);
+}
+var TINT = {
+	printemps: [
+		1,
+		1.02,
+		1
+	],
+	ete: [
+		1.03,
+		1.01,
+		.97
+	],
+	automne: [
+		1.07,
+		.98,
+		.9
+	],
+	hiver: [
+		.94,
+		.99,
+		1.07
+	]
+};
+var LOOK = {
+	none: {
+		col: "#fff",
+		size: .1,
+		fall: 0,
+		drift: 0,
+		op: 0,
+		soft: true
+	},
+	rain: {
+		col: "#cfe4ff",
+		size: 1.7,
+		fall: 30,
+		drift: 2,
+		op: .55,
+		soft: false
+	},
+	snow: {
+		col: "#ffffff",
+		size: .75,
+		fall: 3.2,
+		drift: 1.6,
+		op: .9,
+		soft: true
+	},
+	petal: {
+		col: "#ffc4dc",
+		size: .6,
+		fall: 1.3,
+		drift: 2.2,
+		op: .85,
+		soft: true
+	},
+	leaf: {
+		col: "#e08a3c",
+		size: .65,
+		fall: 1.7,
+		drift: 2.4,
+		op: .85,
+		soft: true
+	}
+};
+function buildWeather(stage) {
+	const pos = new Float32Array(N * 3), seed = new Float32Array(N);
+	for (let i = 0; i < N; i++) {
+		pos[i * 3] = (Math.random() - .5) * BOX;
+		pos[i * 3 + 1] = Math.random() * TOP;
+		pos[i * 3 + 2] = (Math.random() - .5) * BOX;
+		seed[i] = Math.random() * 6.28;
+	}
+	const geo = new BufferGeometry();
+	geo.setAttribute("position", new BufferAttribute(pos, 3));
+	const tex = {
+		soft: dot(true),
+		line: dot(false)
+	};
+	const mat = new PointsMaterial({
+		size: .3,
+		map: tex.soft,
+		transparent: true,
+		depthWrite: false,
+		opacity: 0,
+		color: "#fff",
+		fog: false
+	});
+	const pts = new Points(geo, mat);
+	pts.frustumCulled = false;
+	pts.visible = false;
+	stage.scene.add(pts);
+	const flash = new AmbientLight("#dfe8ff", 0);
+	stage.scene.add(flash);
+	let mode = "none", op = 0, boltT = 6, fl = 0;
+	return { 
+	/** renvoie true quand un éclair vient de tomber (pour le tonnerre) */
+update(dt, t, w, s, night) {
+		const want = w === "pluie" || w === "orage" ? "rain" : w === "neige" ? "snow" : w === "soleil" && night < .5 ? s === "printemps" ? "petal" : s === "automne" ? "leaf" : "none" : "none";
+		if (want !== mode) {
+			op -= dt * 1.5;
+			if (op <= 0) {
+				op = 0;
+				mode = want;
+				const L = LOOK[mode];
+				mat.color.set(L.col);
+				mat.size = L.size;
+				mat.map = L.soft ? tex.soft : tex.line;
+				mat.needsUpdate = true;
+			}
+		} else op = Math.min(LOOK[mode].op, op + dt * .6);
+		mat.opacity = op * (mode === "petal" || mode === "leaf" ? .9 : 1);
+		pts.visible = op > .01;
+		if (pts.visible) {
+			const L = LOOK[mode], c = stage.target, n = mode === "petal" || mode === "leaf" ? Math.floor(N * .25) : N;
+			geo.setDrawRange(0, n);
+			pts.position.set(c.x, c.y, c.z);
+			for (let i = 0; i < n; i++) {
+				let y = pos[i * 3 + 1] - L.fall * dt;
+				pos[i * 3] += Math.sin(t * .8 + seed[i]) * L.drift * dt;
+				pos[i * 3 + 2] += Math.cos(t * .6 + seed[i] * 1.7) * L.drift * dt * .6;
+				if (y < 0) {
+					y = TOP;
+					pos[i * 3] = (Math.random() - .5) * BOX;
+					pos[i * 3 + 2] = (Math.random() - .5) * BOX;
+				}
+				pos[i * 3 + 1] = y;
+			}
+			geo.attributes.position.needsUpdate = true;
+		}
+		const dim = w === "orage" ? .55 : w === "pluie" ? .4 : w === "brouillard" ? .3 : w === "neige" ? .25 : w === "nuages" ? .18 : 0;
+		const fog = w === "brouillard" ? 1 : w === "orage" ? .5 : w === "pluie" || w === "neige" ? .35 : 0;
+		stage.wxDim += (dim - stage.wxDim) * Math.min(1, dt * .5);
+		stage.wxFog += (fog - stage.wxFog) * Math.min(1, dt * .5);
+		const T = TINT[s], u = stage.tint.value;
+		u.x += (T[0] - u.x) * Math.min(1, dt);
+		u.y += (T[1] - u.y) * Math.min(1, dt);
+		u.z += (T[2] - u.z) * Math.min(1, dt);
+		let bolt = false;
+		if (w === "orage") {
+			boltT -= dt;
+			if (boltT <= 0) {
+				boltT = 5 + Math.random() * 9;
+				fl = 1;
+				bolt = true;
+			}
+		} else boltT = 4;
+		fl = Math.max(0, fl - dt * 3.2);
+		flash.intensity = fl > 0 ? (fl > .75 || fl > .35 && fl < .5 ? 3.2 : .4) * fl : 0;
+		return bolt;
+	} };
+}
 // src/render/chars.ts
 var MODELS = [
 	"female-a",
@@ -54336,6 +55209,14 @@ var sfx = {
 		tone(200, 1600, .6, "sine", .08);
 		tone(1600, 300, .8, "triangle", .05, .5);
 	},
+	thunder() {
+		tone(90, 30, 1.4, "sawtooth", .12);
+		tone(60, 25, 1.8, "square", .07, .15);
+	},
+	splash() {
+		tone(500, 200, .15, "sine", .08);
+		tone(900, 1400, .1, "sine", .05, .1);
+	},
 	fanfare() {
 		[
 			523,
@@ -54397,6 +55278,7 @@ var Online = class {
 	}
 };
 // src/main.ts
+setGround(heightAt);
 var $ = (id) => document.getElementById(id);
 var esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({
 	"&": "&amp;",
@@ -54495,6 +55377,13 @@ async function boot(data) {
 	clouds = buildClouds(stage.scene);
 	birds = buildBirds(stage.scene);
 	flies = buildFireflies(stage.scene);
+	weather = buildWeather(stage);
+	loadGLB("survival/chest.glb").then((g) => {
+		const m = g.scene.clone();
+		const bx = new Box3().setFromObject(m);
+		m.scale.setScalar(.9 / bx.getSize(new Vector3()).y);
+		chestModel = m;
+	}).catch(() => {});
 	await step0("Dessin de la carte…");
 	map = new WorldMap($("map"), $("bigmap"), {
 		onGo: (x, z) => {
@@ -54636,7 +55525,7 @@ function wander(i) {
 		tx = d.x + R(-1, 1);
 		tz = d.z + R(-1, 1);
 	} else {
-		const p = Math.random() < .55 ? PLACES.find((q) => q.n === e.home) || pick(PLACES) : Math.random() < .7 ? pick(PLACES.filter((q) => q.isl === isleAt(e.x, e.z))) : pick(PLACES);
+		const p = pickPlace(e, S.day, S.hour, isleAt(e.x, e.z));
 		tx = p.x + R(-p.r, p.r);
 		tz = p.z + R(-p.r, p.r);
 	}
@@ -55416,7 +56305,6 @@ function renderNear() {
 	}
 	box.hidden = false;
 	document.body.classList.add("nearOn");
-	$("spot").hidden = true;
 	if (an) {
 		nearAnimal = an;
 		const K = KINDS[an.kind];
@@ -55577,26 +56465,62 @@ function doAct(k, id, amt) {
 var workT = 0;
 var working = false;
 var spotKey = "";
+var cds = {};
+var myCtx = () => {
+	const m = W.me();
+	return ctxOf(W, m, isleAt(m.x, m.z), new Set(S.chests || []));
+};
 function renderSpot() {
 	const m = W.me(), p = placeOf(m.x, m.z), at = Math.hypot(p.x - m.x, p.z - m.z) < p.r + 4 && !paused;
 	const jobs = at ? JOBS.filter((j) => j.at.includes(p.n)) : [], shop = at && BIKE_SHOPS.includes(p.n) && !m.bike;
-	const cd = Math.max(0, Math.ceil((workT - performance.now()) / 1e3)), key = [
+	const c = myCtx(), acts = paused ? [] : available(c, m), tr = travellerOf(S.day), now = performance.now();
+	const cd = Math.max(0, Math.ceil((workT - now) / 1e3)), key = [
 		p.n,
 		at,
 		cd,
 		working,
 		shop,
-		m.gold >= 300
+		m.gold >= 300,
+		acts.map((a) => a.k + Math.max(0, Math.ceil(((cds[a.k] || 0) - now) / 1e3))),
+		invCount(m),
+		Math.floor(m.gold / 10)
 	].join();
 	if (key === spotKey) return;
 	spotKey = key;
 	const box = $("spot");
-	if (!at || !jobs.length && !shop) {
+	if (!jobs.length && !shop && !acts.length) {
 		box.hidden = true;
 		return;
 	}
 	box.hidden = false;
-	box.innerHTML = `<b>📍 ${esc(p.n)}</b><small>${esc(ISLANDS[p.isl || 0].n)}</small>` + jobs.map((j) => `<button data-job="${j.k}" ${cd || working ? "disabled" : ""}>${j.e} ${working ? "Au travail…" : cd ? `Repos ${cd} s` : esc(j.l)}</button>`).join("") + (shop ? `<button data-buy="bike" class="good" ${m.gold < 300 ? "disabled" : ""}>🚲 Acheter un vélo (${money(300, true)})</button>` : "") + (working ? "<div class=\"bar work\"></div>" : "");
+	const actBtn = (a) => {
+		const w = Math.max(0, Math.ceil(((cds[a.k] || 0) - now) / 1e3)), lab = typeof a.l === "string" ? a.l : a.l(c, m);
+		if (a.k === "buy" && tr) return `<i class="sep">🧳 ${esc(tr.name)}, voyageur de passage</i>` + tr.goods.map((g) => `<button data-do="buy" data-arg="${g}" ${m.gold < travelPrice(g) || working ? "disabled" : ""}>${ITEM[g].e} ${esc(ITEM[g].n)} · ${money(travelPrice(g), true)}${m.inv?.[g] ? " ✓" : ""}</button>`).join("");
+		return `<button data-do="${a.k}" class="${a.k === "sellbag" || a.k === "chest" ? "good" : ""}" ${w || working ? "disabled" : ""}>${a.e} ${working === a.k ? "…" : w ? `${esc(lab)} (${w} s)` : esc(lab)}</button>`;
+	};
+	box.innerHTML = `<b>📍 ${esc(p.n)}</b><small>${esc(ISLANDS[p.isl || 0].n)}</small>` + acts.map(actBtn).join("") + jobs.map((j) => `<button data-job="${j.k}" ${cd || working ? "disabled" : ""}>${j.e} ${working ? "Au travail…" : cd ? `Repos ${cd} s` : esc(j.l)}</button>`).join("") + (shop ? `<button data-buy="bike" class="good" ${m.gold < 300 ? "disabled" : ""}>🚲 Acheter un vélo (${money(300, true)})</button>` : "") + (working ? "<div class=\"bar work\"></div>" : "");
+}
+/** résultat d'une activité (pêche, fouille, vente, achat, coffre) */
+function did(r, k) {
+	toastText(r.t);
+	const me = chars[W.meId], head = me.root.position.clone().setY(me.root.position.y + 1.8);
+	if (r.ok) {
+		if (r.g) {
+			sfx.coin();
+			fx.burst("🪙", head, 6, .4);
+		} else if (k === "fish") sfx.splash();
+		else sfx.click();
+		if (k === "chest") {
+			sfx.fanfare();
+			fx.burst("✨", head, 8, .5);
+		}
+	} else sfx.bad();
+	spotKey = "";
+	renderSpot();
+	renderHud();
+	renderBag();
+	syncChests();
+	save();
 }
 $("spot").addEventListener("click", (e) => {
 	const t = e.target.closest("button");
@@ -55604,6 +56528,33 @@ $("spot").addEventListener("click", (e) => {
 	unlock();
 	if (t.dataset.buy) {
 		buyBike();
+		return;
+	}
+	if (t.dataset.do) {
+		const k = t.dataset.do, a = ACT[k], arg = t.dataset.arg;
+		if (!a || working) return;
+		const quick = k === "buy" || k === "sellbag";
+		working = true;
+		spotKey = "";
+		renderSpot();
+		chars[W.meId].play(k === "chest" || quick ? "interact-right" : "pick-up");
+		sfx.click();
+		setTimeout(() => {
+			working = false;
+			cds[k] = performance.now() + a.cd * 1e3;
+			spotKey = "";
+			if (guest()) net.send("do", {
+				k,
+				arg
+			});
+			else {
+				const c = myCtx(), r = perform(W, W.me(), c, k, arg);
+				if (c.opened) S.chests = [...c.opened].slice(-60);
+				did(r, k);
+				if (r.ev) news(`${S.playerName} ${r.ev}`);
+			}
+			renderSpot();
+		}, quick ? 350 : 1800);
 		return;
 	}
 	const job = JOBS.find((j) => j.k === t.dataset.job);
@@ -55623,6 +56574,114 @@ $("spot").addEventListener("click", (e) => {
 		renderHud();
 	}, 2500);
 });
+/** une nouvelle de l'archipel (journal, et notification si elle te concerne) */
+function news(t, mine = false) {
+	const ev = {
+		t,
+		d: 2,
+		you: mine,
+		ai: W.meId,
+		bi: W.meId,
+		type: "chat",
+		day: S.day,
+		hour: S.hour,
+		place: ""
+	};
+	journal.unshift({
+		ev,
+		dist: mine ? 0 : 99
+	});
+	if (mine) toast(ev, "sys");
+	if (pane === "journal") renderJournal();
+}
+function renderBag() {
+	const m = W.me(), inv = Object.entries(m.inv || {}).filter(([k]) => ITEM[k]);
+	$("bag").innerHTML = inv.length ? `<ul class="bag">${inv.map(([k, n]) => `<li title="${esc(ITEM[k].n)}"><i>${ITEM[k].e}</i><b>${esc(ITEM[k].n)}</b><small>${n > 1 ? "×" + n + " · " : ""}${ITEM[k].cat === "rare" ? "objet rare" : money(ITEM[k].v * n, true)}</small></li>`).join("")}</ul><p class="note">Vends ton sac au Marché, au Bazar ou à la Grand-Place. Les objets rares du voyageur se gardent en collection.</p>` : "<p class=\"note\">Ton sac est vide. Pêche, fouille, cueille ou ouvre des coffres la nuit pour le remplir.</p>";
+}
+var skyKey = "";
+var wxNow = "soleil";
+function renderSky() {
+	const m = W.me(), isl = isleAt(m.x, m.z), se = seasonOf(S.day), w = weatherOf(S.day, S.hour, isl), ev = eventOf(S.day), tr = travellerOf(S.day);
+	wxNow = window.__double?.forceWx || w;
+	const key = [
+		se.k,
+		w,
+		ev?.k,
+		tr?.at,
+		S.day
+	].join();
+	if (key === skyKey) return;
+	const first = !skyKey, dayCh = !skyKey.endsWith("," + S.day);
+	skyKey = key;
+	$("hSky").textContent = `${se.e}${WEATHER[w].e}${ev ? ev.e : ""}${tr ? "🧳" : ""}`;
+	if (first || dayCh) {
+		if (ev) toastText(`${ev.e} ${ev.n} aujourd'hui (${ev.at}) ! ${ev.d}`);
+		if (tr) toastText(`🧳 ${tr.name}, un voyageur, vend des objets rares : ${PLACES.find((p) => p.n === tr.at).a}, jusqu'à 20 h.`);
+	}
+}
+$("hSky").onclick = () => {
+	const se = seasonOf(S.day), ev = eventOf(S.day), tr = travellerOf(S.day), left = 7 - (S.day - 1) % 7;
+	toastText(`${se.e} ${se.n} (encore ${left} jour${left > 1 ? "s" : ""}) · ${WEATHER[wxNow].e} ${WEATHER[wxNow].n}`);
+	toastText(ev ? `${ev.e} ${ev.n} : ${ev.d}` : `Prochain événement dans ${5 - (S.day - 1) % 7} jour(s), le week-end.`);
+	if (tr) toastText(`🧳 ${tr.name} vend des objets rares ${PLACES.find((p) => p.n === tr.at).a} (8 h – 20 h).`);
+	if (isNight(S.hour)) toastText("🗝️ La nuit, des coffres au trésor brillent sur chaque île. Trouve-les !");
+};
+var chestObjs = /* @__PURE__ */ new Map();
+var chestNight = -99;
+var chestModel = null;
+var traveller = null;
+var travDay = -1;
+function syncChests() {
+	if (!chestModel) return;
+	const on = isNight(S.hour), n = nightId(S.day, S.hour), opened = new Set(S.chests || []);
+	if (n !== chestNight) {
+		for (const o of chestObjs.values()) stage.scene.remove(o);
+		chestObjs.clear();
+		chestNight = n;
+		for (const c of chestsOf(n)) {
+			const g = new Group(), m = chestModel.clone();
+			g.add(m);
+			const beam = new Mesh(new CylinderGeometry(.12, .5, 9, 8, 1, true), new MeshBasicMaterial({
+				color: "#ffe28a",
+				transparent: true,
+				opacity: .28,
+				depthWrite: false,
+				side: 2,
+				blending: 2,
+				fog: false
+			}));
+			beam.position.y = 4.6;
+			g.add(beam);
+			g.position.set(c.x, walkY(c.x, c.z), c.z);
+			stage.scene.add(g);
+			chestObjs.set(c.id, g);
+		}
+	}
+	for (const [id, o] of chestObjs) o.visible = on && !opened.has(id);
+}
+function syncTraveller() {
+	const tr = travellerOf(S.day), open = !!tr && S.hour >= 8 && S.hour < 20;
+	if (tr && travDay !== S.day) {
+		travDay = S.day;
+		traveller?.dispose();
+		const p = PLACES.find((q) => q.n === tr.at), [x, z] = col.free(p.x + 2.2, p.z + 1.6);
+		traveller = new Char({
+			id: -1,
+			name: tr.name,
+			model: S.day * 5 % 12,
+			x,
+			z,
+			tx: x,
+			tz: z,
+			gold: 0,
+			partner: -1,
+			mem: []
+		}, stage.scene);
+		traveller.refreshTag("🧳 " + tr.name);
+		traveller.tag.classList.add("pl");
+	}
+	if (traveller) traveller.root.visible = open;
+}
 function gain(job, g, label) {
 	toastText(label || (g > 0 ? `${job.e} Tu ${job.v.replace(/^a /, "as ")} : +${money(g)}.` : `${job.e} Rien trouvé cette fois. Retente ta chance !`));
 	if (g > 0) {
@@ -55885,6 +56944,7 @@ function smsTick(dt) {
 	});
 }
 function renderProf() {
+	renderBag();
 	const t = W.me().tr, L = [
 		["gen", "Générosité"],
 		["agr", "Agressivité"],
@@ -56276,6 +57336,21 @@ function startOnline() {
 		} else W.me().gold += d.g | 0;
 		gain(JOBS.find((j) => j.k === d.k) || null, d.g | 0, d.t);
 	});
+	n.on("did", (d) => {
+		if (!joined || !d) return;
+		const m = W.me();
+		m.inv = d.inv || {};
+		m.gold = d.gold | 0;
+		if (Array.isArray(d.chests)) S.chests = d.chests;
+		did(d.r, d.k);
+	});
+	n.on("news", (d) => {
+		if (joined && d?.t) news(String(d.t));
+		if (Array.isArray(d?.chests)) {
+			S.chests = d.chests;
+			syncChests();
+		}
+	});
 	n.on("no", (d) => {
 		if (joined && d?.t) toastText(String(d.t));
 	});
@@ -56510,6 +57585,8 @@ over.addEventListener("click", (e) => {
 setInterval(() => renderInvite(), 3e3);
 var last = performance.now();
 var labT = 0;
+var skyT = 0;
+var weather;
 function loop(now) {
 	const dt = Math.min(.05, (now - last) / 1e3);
 	last = now;
@@ -56542,6 +57619,15 @@ function loop(now) {
 		renderNear();
 		renderSpot();
 		updateAnimals(dt, stage.target.x, stage.target.z);
+		skyT -= dt;
+		if (skyT < 0) {
+			skyT = 1;
+			renderSky();
+			syncChests();
+			syncTraveller();
+		}
+		if (weather.update(dt, t, wxNow, seasonOf(S.day).k, stage.night)) setTimeout(() => sfx.thunder(), 400 + Math.random() * 900);
+		traveller?.update(dt, t);
 	}
 	stage.render();
 	requestAnimationFrame(loop);
@@ -56554,6 +57640,8 @@ window.__double = {
 	show: () => showRec(),
 	walkable: (x, z) => walkable(x, z),
 	colliders,
+	places: PLACES,
+	forceWx: "",
 	get col() {
 		return col;
 	},
