@@ -463,3 +463,12 @@ body.ts1 #hint{font-size:15px}body.ts2 #hint{font-size:16px}body.ts1 #tuto,body.
 body.spec #dock,body.spec #spot,body.spec #near,body.spec .fab,body.spec #joy,body.spec #hint,body.spec #sheet,body.spec #toasts{display:none!important}
 .rows li>b:last-child{white-space:nowrap}
 .pane[data-p=moi]>*{flex-shrink:0}
+/* ordi : la carte du lieu passe en haut quand quelqu'un est proche, les conseils descendent au-dessus de la fiche */
+@media (min-width:821px){ body.nearOn #hint{top:auto;bottom:128px} body.nearOn:has(#nMore:not([hidden])) #hint{display:none} }
+/* puces du haut : texte centré, même hauteur pour toutes */
+.chips{align-items:center}
+.chip{display:inline-flex;align-items:center;justify-content:center;gap:2px;line-height:1.2;min-height:32px}
+.chip[hidden]{display:none}
+@media (max-width:820px){ .chip{min-height:28px} }
+#hSky,#hBell{line-height:1.2}
+#photoBar button{white-space:nowrap;flex:0 0 auto}#photoBar{max-width:calc(100vw - 16px)}

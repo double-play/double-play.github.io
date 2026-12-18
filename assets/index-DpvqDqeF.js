@@ -48713,10 +48713,19 @@ var onDo = [];
 /** faire une activité (vérifie le lieu) */
 function perform(W, e, c, k, arg) {
 	const a = ACT[k];
-	if (!a || (a.hidden ? !!a.when && !a.when(c, e) : !available(c, e).includes(a))) return {
-		ok: false,
-		t: "Impossible ici."
-	};
+	if (!a || (a.hidden ? !!a.when && !a.when(c, e) : !available(c, e).includes(a))) {
+		if (a?.at && !(a.at.includes(c.place.n) && nearPlace$1(c, e))) {
+			const L = a.at;
+			return {
+				ok: false,
+				t: `📍 Pour ça, va ${L.length > 1 ? "dans un de ces lieux" : "ici"} : ${L.slice(0, -1).join(", ")}${L.length > 1 ? " ou " : ""}${L[L.length - 1]}. La carte (🗺️) t'y guide.`
+			};
+		}
+		return {
+			ok: false,
+			t: a ? "Pas possible pour l'instant : reviens plus tard." : "Impossible ici."
+		};
+	}
 	const r = a.run(W, e, c, arg);
 	if (r.ok && XP_FOR.includes(k)) {
 		e.xp ??= {};
@@ -54395,7 +54404,7 @@ var WorldMap = class {
 		const x = this.bctx, W = this.big.width, H = this.big.height, S = this.S;
 		if (!S) return;
 		const d = Math.min(2, devicePixelRatio || 1);
-		x.fillStyle = "#10566f";
+		x.fillStyle = "#14627f";
 		x.fillRect(0, 0, W, H);
 		const [u0, v0] = this.w2s(W0, Z0);
 		x.imageSmoothingEnabled = this.sc < 4;
@@ -65989,7 +65998,7 @@ var TUTO = [
 		on: "moi"
 	},
 	{
-		t: "🗺️ Ouvre la carte en touchant « DOUBLE. » en haut.",
+		t: "🗺️ Ouvre la grande carte : touche la petite carte en haut à gauche (sur téléphone, touche « DOUBLE. »).",
 		on: "map"
 	},
 	{
@@ -66389,11 +66398,21 @@ cvs.addEventListener("pointerup", (e) => {
 	const m = W.me();
 	m.route = [];
 	if (hitChar) {
+		nearLock = hitChar.e.id;
 		m.tx = hitChar.e.x + (m.x < hitChar.e.x ? -1 : 1);
 		m.tz = hitChar.e.z + .4;
 	} else if (hit && !(m.sail && hit.point.y > .1)) {
-		m.tx = hit.point.x;
-		m.tz = hit.point.z;
+		if (m.sail) {
+			m.tx = hit.point.x;
+			m.tz = hit.point.z;
+		} else {
+			const [fx, fz] = col.free(hit.point.x, hit.point.z), far = Math.hypot(fx - m.x, fz - m.z) > 10, blocked = fx !== hit.point.x || fz !== hit.point.z;
+			if (far || blocked) goTo(fx, fz);
+			else {
+				m.tx = fx;
+				m.tz = fz;
+			}
+		}
 	} else if (m.sail) {
 		const o = ray.ray.origin, d = ray.ray.direction, t = -o.y / d.y;
 		if (!(t > 0)) return;
@@ -67264,6 +67283,8 @@ var H = (id) => ({ set h(v) {
 var nearKey = "";
 var moreOpen = false;
 var cat = "ami";
+var nearLock = -1;
+/** la personne la plus proche, sans sauter de l'une à l'autre dans une foule */
 function nearest() {
 	const m = W.me();
 	let b = -1, bd = 2.6;
@@ -67274,6 +67295,12 @@ function nearest() {
 			b = e.id;
 		}
 	}
+	const L = S.ents[nearLock];
+	if (L && !L.you) {
+		const d = Math.hypot(L.x - m.x, L.z - m.z);
+		if (d < 3.4 && (b < 0 || d < bd + 1.2)) b = nearLock;
+	}
+	nearLock = b;
 	return b;
 }
 var nearAnimal = null;
@@ -69130,10 +69157,10 @@ function renderContacts() {
 		return `<li data-c="${g.id}"><b>👥 ${esc(g.n)}</b><small>${s ? esc(nameOf(s.f) + " : " + s.m) : g.m.length + " membres"}</small></li>`;
 	}).join("") + (q ? "" : "<li data-c=\"new\" class=\"sys\" style=\"cursor:pointer\">＋ Nouveau groupe</li>");
 	const mn = W.me().mind, dbl = q ? "" : `<li data-c="double"><b>🧬 Ton Double${mn?.noteN ? ` <span class="nb">${mn.noteN}</span>` : ""}</b><small>${mn?.ask ? "🙋 Il a une question pour toi" : mn?.notes?.[0] ? esc(mn.notes[0].t) : "Ses notes, son journal, ses consignes"}</small></li>`;
-	$("contacts").innerHTML = dbl + gl + L.map((e) => {
+	$("contacts").innerHTML = dbl + gl + (L.map((e) => {
 		const s = last.get(e.id);
 		return `<li data-c="${e.id}"><b>${player(e) ? "🎮 " : ""}${esc(e.name)}</b><small>${s ? esc((s.f === me ? "Toi : " : "") + s.m) : esc(placeOf(e.x, e.z).a)}</small></li>`;
-	}).join("") || `<li class="sys">${q ? "Personne à ce nom." : "Pas encore de contacts. Cherche un prénom, ou parle aux habitants !"}</li>`;
+	}).join("") || `<li class="sys">${q ? "Personne à ce nom." : "Pas encore de contacts : cherche un prénom ci-dessus, ou touche « SMS » près d'un habitant. Ceux que tu apprécies s'ajoutent tout seuls."}</li>`);
 }
 $("telSearch").addEventListener("input", renderContacts);
 $("telSearch").addEventListener("keydown", (e) => e.stopPropagation());
@@ -69472,9 +69499,14 @@ try {
 		chk();
 	}).catch(() => {});
 } catch {}
+var tutoDone = /* @__PURE__ */ new Set();
+/** une étape des premiers pas : faite dans le désordre, elle compte quand même */
 function tutoEv(k) {
-	if (P.tuto >= TUTO.length || TUTO[P.tuto].on !== k) return;
+	if (P.tuto >= TUTO.length) return;
+	tutoDone.add(k);
+	if (TUTO[P.tuto].on !== k && !(TUTO[P.tuto].on === "move" && k !== "move")) return;
 	P.tuto++;
+	while (P.tuto < TUTO.length && tutoDone.has(TUTO[P.tuto].on)) P.tuto++;
 	saveP();
 	sfx.coin();
 	vib(30);
@@ -69955,7 +69987,10 @@ function startOnline() {
 		chatLine({ sys: "Bienvenue ! « Monde » parle à toute l'île, « Proximité » aux joueurs autour de toi." });
 		showChat();
 		if (d.away && d.away.evs?.length) showAway(d.away);
-		else sfx.fanfare();
+		else {
+			sfx.fanfare();
+			if (d.away?.hrs >= 1) setTimeout(() => toastText(`🧬 Pendant ton absence (${d.away.hrs} h de jeu), ton Double a mené une vie tranquille. Pars plus longtemps pour un vrai récit !`), 1500);
+		}
 	});
 	n.on("chat", (c) => {
 		if (joined) onChat(c);
@@ -70198,7 +70233,15 @@ chatSeg.addEventListener("click", (e) => {
 $("chatForm").addEventListener("submit", (e) => {
 	e.preventDefault();
 	const m = chatIn.value.trim();
-	if (!m || !net || !joined) return;
+	if (!m) return;
+	if (!net || !joined) {
+		const li = document.createElement("li");
+		li.className = "sys";
+		li.textContent = "Tu joues hors ligne : le chat revient dès que tu es reconnecté·e à l'île.";
+		chatLog.append(li);
+		chatLog.scrollTop = chatLog.scrollHeight;
+		return;
+	}
 	net.send("chat", {
 		m,
 		ch: chatCh
@@ -70315,11 +70358,14 @@ function loop(now) {
 		return;
 	}
 	ecoLast = now;
-	const dt = Math.min(.05, (now - last) / 1e3);
+	const last0 = last, dt = Math.min(.05, (now - last) / 1e3);
 	last = now;
 	const t = now / 1e3;
 	if (ready) {
-		if (!paused) step(dt);
+		if (!paused) {
+			step(dt);
+			for (let rest = Math.min(.07, (now - last0) / 1e3 - dt); rest > .005; rest -= .05) step(Math.min(.05, rest));
+		}
 		Char.day = S.day;
 		for (const c of chars) c.update(dt, t);
 		homesNear(W.me().x, W.me().z);
@@ -70398,7 +70444,12 @@ window.__double = {
 	get net() {
 		return net;
 	},
-	chars: () => chars
+	chars: () => chars,
+	openPanel: (k) => openPanel(k),
+	walkTo: (x, z) => goTo(x, z),
+	get panelK() {
+		return panelK;
+	}
 };
 function bootErr(err) {
 	console.error(err);
