@@ -401,3 +401,6 @@ body.ts1 #hint{font-size:15px}body.ts2 #hint{font-size:16px}body.ts1 #tuto,body.
 .ptabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 6px;padding-bottom:2px}.ptabs::-webkit-scrollbar{display:none}.ptabs .tab{flex:0 0 auto}
 #pBody input#firmN{width:100%;margin:6px 0 8px;padding:10px 12px;border-radius:12px;border:0;background:rgba(255,255,255,.12);color:var(--ink);font:inherit}
 #pBody button.bad{background:#d9534f;color:#fff}
+.mus{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.mus span,.mus button{width:44px;height:44px;min-height:44px;padding:0;display:flex;align-items:center;justify-content:center;font-size:22px;border-radius:12px;background:rgba(255,255,255,.07);opacity:.55}
+.mus span.got{opacity:1;background:rgba(79,209,165,.22)}.mus button{opacity:1}
