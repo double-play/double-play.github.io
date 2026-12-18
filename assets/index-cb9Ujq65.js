@@ -56395,6 +56395,71 @@ ACTIVITIES.push({
 		};
 	}
 }, {
+	k: "call",
+	l: "Appeler",
+	e: "📞",
+	cd: 0,
+	hidden: true,
+	when: () => true,
+	run: (W, e, _c, a) => {
+		const o = W.S.ents[a?.to | 0];
+		if (!o || o.id === e.id) return no$2("Numéro inconnu.");
+		const rel = W.S.rel[o.id][e.id], h = Math.floor(nowH$1(W)), first = e.calls?.[o.id] !== h, mark = () => {
+			(e.calls ??= {})[o.id] = h;
+		};
+		if (a.op === "ring") {
+			if (rel < -40 && Math.random() < .7) return no$2(`${o.name} voit ton nom s'afficher… et ne décroche pas.`);
+			if (W.S.hour < 6 && Math.random() < .5) return no$2(`${o.name} dort à poings fermés. Rappelle plus tard.`);
+			return {
+				ok: true,
+				t: `Allô ? ${W.smsFrom(o.id, e.id)}`
+			};
+		}
+		if (a.op === "news") {
+			if (first) {
+				W.addRel(o.id, e.id, 2);
+				mark();
+			}
+			return {
+				ok: true,
+				t: W.smsReply(e.id, o.id, "Comment tu vas ? Quoi de neuf ?")
+			};
+		}
+		if (a.op === "sweet") {
+			if (first) {
+				W.addRel(o.id, e.id, rel > 15 ? 3 : -1);
+				mark();
+			}
+			return {
+				ok: true,
+				t: rel > 15 ? W.smsReply(e.id, o.id, "Tu me manques, je pense à toi") : "Euh… on se connaît à peine, non ?"
+			};
+		}
+		if (a.op === "meet") {
+			const d = Math.hypot(o.x - e.x, o.z - e.z);
+			if (rel < -10) return {
+				ok: true,
+				t: "Non merci, j'ai autre chose à faire."
+			};
+			if (d > 80 || o.jail) return {
+				ok: true,
+				t: "Je suis trop loin pour le moment. On se voit plus tard ?"
+			};
+			o.route = [];
+			o.tx = e.x + 1.2;
+			o.tz = e.z;
+			if (first) {
+				W.addRel(o.id, e.id, 1);
+				mark();
+			}
+			return {
+				ok: true,
+				t: `J'arrive ! Attends-moi ${placeOf(e.x, e.z).a}.`
+			};
+		}
+		return no$2("Opération inconnue.");
+	}
+}, {
 	k: "listen",
 	l: "Écouter le concert",
 	e: "🎶",
@@ -57933,6 +57998,274 @@ function updatePets(dt, ents, cx, cz) {
 		p.mixer.update(dt);
 		p.tag.style.visibility = Math.hypot(p.x - cx, p.z - cz) < 14 ? "" : "hidden";
 	}
+}
+// src/ui/call.ts
+var ICE = [{ urls: "stun:stun.l.google.com:19302" }, { urls: "stun:stun.cloudflare.com:3478" }];
+function setupCalls(D) {
+	const el = document.createElement("div");
+	el.id = "call";
+	el.hidden = true;
+	document.body.appendChild(el);
+	const audio = document.createElement("audio");
+	audio.autoplay = true;
+	el.after(audio);
+	let phase = "", mode = "npc", who = -1, cap = "", t0 = 0, timer = 0, ringT = 0, pc = null, mic = null, muted = false, queue = [];
+	const esc = (s) => s.replace(/[&<>"]/g, (c) => ({
+		"&": "&amp;",
+		"<": "&lt;",
+		">": "&gt;",
+		"\"": "&quot;"
+	})[c]);
+	const say = (text) => {
+		try {
+			if (!("speechSynthesis" in window)) return;
+			speechSynthesis.cancel();
+			const u = new SpeechSynthesisUtterance(text.replace(/[^\p{L}\p{N}\p{P}\s]/gu, ""));
+			u.lang = "fr-FR";
+			u.pitch = .7 + who % 6 * .12;
+			u.rate = 1.05;
+			speechSynthesis.speak(u);
+		} catch {}
+	};
+	let shown = "";
+	const status = () => {
+		const secs = t0 ? Math.floor((Date.now() - t0) / 1e3) : 0, clock = `${String(Math.floor(secs / 60)).padStart(2, "0")}:${String(secs % 60).padStart(2, "0")}`;
+		return phase === "out" ? "Appel en cours…" : phase === "in" ? "Appel entrant" : mode === "rtc" ? pc?.connectionState === "connected" ? `En ligne · ${clock}` : "Connexion…" : `En ligne · ${clock}`;
+	};
+	/** l'horloge ne touche qu'au texte : les boutons ne sont pas recréés sous le doigt */
+	const tick = () => {
+		const s = el.querySelector("small");
+		if (s) s.textContent = status();
+		el.dataset.pc = pc?.connectionState || "";
+	};
+	function render() {
+		el.hidden = !phase;
+		if (!phase) {
+			shown = "";
+			return;
+		}
+		el.dataset.pc = pc?.connectionState || "";
+		el.dataset.phase = phase;
+		const html = `<div class="ccard"><i>${mode === "rtc" ? "🎮" : "📞"}</i><b>${esc(D.nameOf(who))}</b><small></small>${cap ? `<p>« ${esc(cap)} »</p>` : ""}
+      <div class="acts">${phase === "in" ? "<button data-c=\"accept\" class=\"good\">📞 Répondre</button><button data-c=\"decline\" class=\"bad\">Refuser</button>" : `${phase === "talk" && mode === "npc" ? "<button data-c=\"news\">😊 Prendre des nouvelles</button><button data-c=\"meet\">🤝 On se voit ?</button><button data-c=\"sweet\">❤️ Un mot doux</button>" : ""}${phase === "talk" && mode === "rtc" ? `<button data-c="mute">${muted ? "🔇 Micro coupé" : "🎙️ Micro"}</button>` : ""}<button data-c="hang" class="bad">📵 Raccrocher</button>`}</div></div>`;
+		if (html !== shown) {
+			shown = html;
+			el.innerHTML = html;
+		}
+		tick();
+	}
+	function stop(msg = "") {
+		clearInterval(timer);
+		clearInterval(ringT);
+		try {
+			speechSynthesis?.cancel();
+		} catch {}
+		pc?.close();
+		pc = null;
+		mic?.getTracks().forEach((t) => t.stop());
+		mic = null;
+		audio.srcObject = null;
+		queue = [];
+		phase = "";
+		cap = "";
+		t0 = 0;
+		muted = false;
+		render();
+		if (msg) D.toast(msg);
+	}
+	const ringing = () => {
+		clearInterval(ringT);
+		D.beep(440);
+		ringT = window.setInterval(() => D.beep(440), 1400);
+	};
+	const talk = () => {
+		clearInterval(ringT);
+		phase = "talk";
+		t0 = Date.now();
+		clearInterval(timer);
+		timer = window.setInterval(tick, 1e3);
+		render();
+	};
+	async function getMic() {
+		try {
+			mic = await navigator.mediaDevices.getUserMedia({ audio: true });
+			return true;
+		} catch {
+			D.toast("🎙️ Micro indisponible : autorise le micro pour appeler un joueur.");
+			return false;
+		}
+	}
+	function peer() {
+		pc = new RTCPeerConnection({ iceServers: ICE });
+		mic?.getTracks().forEach((t) => pc.addTrack(t, mic));
+		pc.onicecandidate = (e) => {
+			if (e.candidate) D.send("rtc", {
+				to: who,
+				k: "ice",
+				d: e.candidate.toJSON()
+			});
+		};
+		pc.ontrack = (e) => {
+			audio.srcObject = e.streams[0];
+			audio.play().catch(() => {});
+		};
+		pc.onconnectionstatechange = () => {
+			if (pc?.connectionState === "failed") stop("📵 Connexion impossible avec ce joueur (réseau).");
+			else render();
+		};
+		return pc;
+	}
+	async function start(id) {
+		if (phase) return;
+		who = id;
+		cap = "";
+		if (D.live(id)) {
+			mode = "rtc";
+			if (!await getMic()) return;
+			phase = "out";
+			render();
+			ringing();
+			D.send("rtc", {
+				to: id,
+				k: "ring"
+			});
+			window.setTimeout(() => {
+				if (phase === "out" && who === id && mode === "rtc") {
+					D.send("rtc", {
+						to: id,
+						k: "hang"
+					});
+					stop("📵 Pas de réponse.");
+				}
+			}, 25e3);
+			return;
+		}
+		mode = "npc";
+		phase = "out";
+		render();
+		ringing();
+		window.setTimeout(() => {
+			if (phase === "out" && who === id) D.ask(id, "ring");
+		}, 2600);
+	}
+	/** réponse du jeu à une étape d'appel avec un habitant */
+	function onResult(r) {
+		if (!phase || mode !== "npc") return;
+		cap = r.t;
+		if (phase === "out") {
+			if (!r.ok) {
+				clearInterval(ringT);
+				render();
+				window.setTimeout(() => stop(), 3200);
+				return;
+			}
+			talk();
+		} else render();
+		if (r.ok) say(r.t);
+	}
+	async function onRtc(m) {
+		const from = m.from | 0;
+		if (m.k === "ring") {
+			if (phase) {
+				D.send("rtc", {
+					to: from,
+					k: "decline"
+				});
+				return;
+			}
+			who = from;
+			mode = "rtc";
+			phase = "in";
+			cap = "";
+			render();
+			ringing();
+			return;
+		}
+		if (from !== who || mode !== "rtc" || !phase) return;
+		try {
+			if (m.k === "accept" && phase === "out") {
+				talk();
+				const p = peer();
+				await p.setLocalDescription(await p.createOffer());
+				D.send("rtc", {
+					to: who,
+					k: "offer",
+					d: p.localDescription
+				});
+			} else if (m.k === "offer" && phase === "talk") {
+				const p = pc || peer();
+				await p.setRemoteDescription(m.d);
+				for (const c of queue.splice(0)) await p.addIceCandidate(c);
+				await p.setLocalDescription(await p.createAnswer());
+				D.send("rtc", {
+					to: who,
+					k: "answer",
+					d: p.localDescription
+				});
+			} else if (m.k === "answer" && pc) {
+				await pc.setRemoteDescription(m.d);
+				for (const c of queue.splice(0)) await pc.addIceCandidate(c);
+			} else if (m.k === "ice") {
+				if (pc?.remoteDescription) await pc.addIceCandidate(m.d);
+				else queue.push(m.d);
+			} else if (m.k === "decline") stop(`📵 ${D.nameOf(from)} ne peut pas répondre.`);
+			else if (m.k === "off") stop(`📵 ${D.nameOf(from)} n'est plus en ligne.`);
+			else if (m.k === "hang") stop("📵 Appel terminé.");
+		} catch {
+			stop("📵 L'appel a échoué.");
+		}
+	}
+	el.addEventListener("click", async (e) => {
+		const c = e.target.closest("button")?.dataset.c;
+		if (!c) return;
+		if (c === "hang") {
+			if (mode === "rtc") D.send("rtc", {
+				to: who,
+				k: "hang"
+			});
+			stop();
+		} else if (c === "decline") {
+			D.send("rtc", {
+				to: who,
+				k: "decline"
+			});
+			stop();
+		} else if (c === "accept") {
+			clearInterval(ringT);
+			if (!await getMic()) {
+				D.send("rtc", {
+					to: who,
+					k: "decline"
+				});
+				stop();
+				return;
+			}
+			D.send("rtc", {
+				to: who,
+				k: "accept"
+			});
+			talk();
+		} else if (c === "mute") {
+			muted = !muted;
+			mic?.getAudioTracks().forEach((t) => {
+				t.enabled = !muted;
+			});
+			render();
+		} else if (mode === "npc") {
+			try {
+				speechSynthesis?.cancel();
+			} catch {}
+			D.ask(who, c);
+		}
+	});
+	return {
+		start,
+		onResult,
+		onRtc,
+		get busy() {
+			return !!phase;
+		}
+	};
 }
 // src/render/homes.ts
 var mats = /* @__PURE__ */ new Map();
@@ -60160,6 +60493,10 @@ function renderSpot() {
 }
 /** résultat d'une activité (pêche, fouille, vente, achat, coffre) */
 function did(r, k) {
+	if (k === "call") {
+		calls.onResult(r);
+		return;
+	}
 	if (!r.t) {
 		renderHud();
 		save();
@@ -60430,7 +60767,7 @@ function openPanel(k) {
 	panelK = k;
 	panelHtml = "";
 	$("panel").hidden = false;
-	$("pTitle").textContent = k.startsWith("album:") ? `📖 Toi et ${W.E(+k.slice(6)).name}` : TITLES[k] || "";
+	$("pTitle").textContent = k === "gnew" ? "👥 Nouveau groupe" : k.startsWith("album:") ? `📖 Toi et ${W.E(+k.slice(6)).name}` : TITLES[k] || "";
 	renderPanel();
 	sfx.click();
 }
@@ -60440,7 +60777,8 @@ function closePanel() {
 }
 function renderPanel() {
 	if (!panelK) return;
-	const html = (panelK.startsWith("album:") ? albumHTML(+panelK.slice(6)) : panelHTML(panelK, W, W.me(), myCtx())) + "<p class=\"res\" id=\"pRes\"></p>";
+	if (panelK === "gnew" && panelHtml) return;
+	const html = (panelK === "gnew" ? gnewHTML() : panelK.startsWith("album:") ? albumHTML(+panelK.slice(6)) : panelHTML(panelK, W, W.me(), myCtx())) + "<p class=\"res\" id=\"pRes\"></p>";
 	if (html === panelHtml) return;
 	const body = $("pBody"), res = $("pRes")?.textContent || "", top = body.scrollTop;
 	panelHtml = html;
@@ -60482,6 +60820,10 @@ $("panel").addEventListener("click", (e) => {
 	}
 	if (t.dataset.race) {
 		startRace();
+		return;
+	}
+	if (t.dataset.gnew) {
+		createGroup();
 		return;
 	}
 	if (t.dataset.pet) {
@@ -60745,9 +61087,69 @@ addEventListener("keydown", (e) => {
 	if (e.key === "Escape" && map?.open) map.show(false);
 	if ((e.key === "m" || e.key === "M") && ready && document.activeElement?.tagName !== "INPUT") map.show(!map.open);
 });
+var GID = 1e5;
 var sms = [];
 var thread = -1;
 var smsUnread = 0;
+var groups = [];
+try {
+	if (!window.claude?.hot) groups = JSON.parse(localStorage.getItem("double-groups") || "[]");
+} catch {}
+var saveGroups = () => {
+	if (guest()) return;
+	try {
+		localStorage.setItem("double-groups", JSON.stringify(groups));
+	} catch {}
+};
+var nameOf = (id) => id === W.meId ? "Toi" : S.ents[id]?.name || "?";
+var calls = setupCalls({
+	send: (t, d) => net?.send(t, d),
+	nameOf: (id) => S.ents[id]?.name || "?",
+	live: (id) => !!net && joined && player(S.ents[id]),
+	ask: (to, op) => runAct("call", {
+		to,
+		op
+	}),
+	toast: (t) => toastText(t),
+	beep: (f) => sfx.note(f)
+});
+/** contacts proposés : ceux à qui on a écrit, les joueurs, les proches */
+function contactList() {
+	const me = W.meId, seen = /* @__PURE__ */ new Set();
+	for (const s of sms) if (s.t < GID && (s.f === me || s.t === me)) seen.add(s.f === me ? s.t : s.f);
+	return S.ents.filter((e) => e.id !== me && (seen.has(e.id) || player(e) || W.me().partner === e.id || S.rel[e.id][me] > 30 || W.allied(me, e.id))).slice(0, 60);
+}
+function gnewHTML() {
+	const me = W.meId, L = contactList();
+	for (const e of S.ents.filter((x) => x.id !== me && !L.includes(x)).sort((a, b) => S.rel[b.id][me] - S.rel[a.id][me])) {
+		if (L.length >= 30) break;
+		L.push(e);
+	}
+	return `<p class="note">Choisis au moins deux personnes. Les habitants et les Doubles répondent tout seuls dans le groupe.</p><input id="gName" maxlength="24" placeholder="Nom du groupe" autocomplete="off">
+    <ul class="rows">${L.length ? L.map((e) => `<li><label style="display:flex;gap:10px;align-items:center;flex:1"><input type="checkbox" data-gm="${e.id}"><b>${player(e) ? "🎮 " : ""}${esc(e.name)}</b></label></li>`).join("") : "<li>Tu n'as pas encore de contacts. Parle d'abord aux habitants !</li>"}</ul><div class="acts"><button data-gnew="1" class="good">👥 Créer le groupe</button></div>`;
+}
+function createGroup() {
+	const n = $("gName").value.trim().slice(0, 24) || "Groupe", m = [...document.querySelectorAll("#pBody input[data-gm]:checked")].map((x) => +x.dataset.gm).slice(0, 11);
+	if (m.length < 2) {
+		toastText("Choisis au moins deux personnes.");
+		return;
+	}
+	if (guest()) net.send("gnew", {
+		n,
+		m
+	});
+	else {
+		const g = {
+			id: GID + groups.reduce((a, x) => Math.max(a, x.id - GID), 0) + 1,
+			n,
+			m: [W.meId, ...m]
+		};
+		groups.push(g);
+		saveGroups();
+		openThread(g.id);
+	}
+	closePanel();
+}
 try {
 	if (!window.claude?.hot) sms = JSON.parse(localStorage.getItem("double-sms") || "[]");
 } catch {}
@@ -60767,7 +61169,11 @@ function renderContacts() {
 	if (q) L = L.filter((e) => e.name.toLowerCase().includes(q));
 	else L = L.filter((e) => last.has(e.id) || player(e) || W.me().partner === e.id || S.rel[e.id][me] > 30 || W.allied(me, e.id)).slice(0, 60);
 	L.sort((a, b) => (last.get(b.id)?.ts || 0) - (last.get(a.id)?.ts || 0) || +player(b) - +player(a));
-	$("contacts").innerHTML = L.map((e) => {
+	const gl = (q ? groups.filter((g) => g.n.toLowerCase().includes(q)) : groups).map((g) => {
+		const s = [...sms].reverse().find((x) => x.t === g.id);
+		return `<li data-c="${g.id}"><b>👥 ${esc(g.n)}</b><small>${s ? esc(nameOf(s.f) + " : " + s.m) : g.m.length + " membres"}</small></li>`;
+	}).join("") + (q ? "" : "<li data-c=\"new\" class=\"sys\" style=\"cursor:pointer\">＋ Nouveau groupe</li>");
+	$("contacts").innerHTML = gl + L.map((e) => {
 		const s = last.get(e.id);
 		return `<li data-c="${e.id}"><b>${player(e) ? "🎮 " : ""}${esc(e.name)}</b><small>${s ? esc((s.f === me ? "Toi : " : "") + s.m) : esc(placeOf(e.x, e.z).a)}</small></li>`;
 	}).join("") || `<li class="sys">${q ? "Personne à ce nom." : "Pas encore de contacts. Cherche un prénom, ou parle aux habitants !"}</li>`;
@@ -60776,13 +61182,41 @@ $("telSearch").addEventListener("input", renderContacts);
 $("telSearch").addEventListener("keydown", (e) => e.stopPropagation());
 $("contacts").addEventListener("click", (e) => {
 	const li = e.target.closest("li");
+	if (li?.dataset.c === "new") {
+		openPanel("gnew");
+		return;
+	}
 	if (li?.dataset.c) openThread(+li.dataset.c);
 });
+$("telCall").onclick = () => {
+	if (thread >= 0 && thread < GID) {
+		unlock();
+		calls.start(thread);
+	}
+};
+$("telLeave").onclick = () => {
+	const g = groups.find((x) => x.id === thread);
+	if (!g) return;
+	if (guest()) net.send("gleave", { id: g.id });
+	groups = groups.filter((x) => x !== g);
+	saveGroups();
+	$("telBack").click();
+};
 function openThread(id) {
 	thread = id;
 	openPane("tel");
 	$("telList").hidden = true;
 	$("telThread").hidden = false;
+	const grp = groups.find((g) => g.id === id);
+	$("telCall").hidden = !!grp;
+	$("telLeave").hidden = !grp;
+	if (grp) {
+		$("telWho").textContent = "👥 " + grp.n;
+		$("telSub").textContent = grp.m.map(nameOf).join(", ");
+		renderThread();
+		if (!small()) $("smsIn").focus();
+		return;
+	}
 	const e = S.ents[id];
 	$("telWho").textContent = (player(e) ? "🎮 " : "") + e.name;
 	$("telSub").textContent = player(e) ? "en ligne" : e.guest ? "hors ligne : son Double répond" : "habitant · " + placeOf(e.x, e.z).a;
@@ -60796,9 +61230,9 @@ $("telBack").onclick = () => {
 	renderContacts();
 };
 function renderThread() {
-	const me = W.meId, L = sms.filter((s) => s.f === me && s.t === thread || s.t === me && s.f === thread).slice(-80);
+	const me = W.meId, isG = thread >= GID, L = sms.filter((s) => isG ? s.t === thread : s.f === me && s.t === thread || s.t === me && s.f === thread).slice(-80);
 	const log = $("smsLog");
-	log.innerHTML = L.map((s) => `<li class="${s.f === me ? "me" : ""}">${esc(s.m)}${s.dbl ? "<small>réponse de son Double</small>" : ""}</li>`).join("") || "<li class=\"sys\">Aucun message. Dis bonjour !</li>";
+	log.innerHTML = L.map((s) => `<li class="${s.f === me ? "me" : ""}">${isG && s.f !== me ? `<small>${esc(nameOf(s.f))}</small>` : ""}${esc(s.m)}${s.dbl ? "<small>réponse de son Double</small>" : ""}</li>`).join("") || "<li class=\"sys\">Aucun message. Dis bonjour !</li>";
 	log.scrollTop = log.scrollHeight;
 }
 $("smsForm").addEventListener("submit", (e) => {
@@ -60806,6 +61240,34 @@ $("smsForm").addEventListener("submit", (e) => {
 	const inp = $("smsIn"), m = inp.value.trim().slice(0, 200);
 	if (!m || thread < 0) return;
 	const to = thread, me = W.meId, te = S.ents[to];
+	if (to >= GID) {
+		const g = groups.find((x) => x.id === to);
+		if (!g) return;
+		inp.value = "";
+		sfx.click();
+		if (guest()) {
+			net.send("sms", {
+				to,
+				m
+			});
+			return;
+		}
+		sms.push({
+			f: me,
+			t: to,
+			m,
+			ts: Date.now()
+		});
+		renderThread();
+		saveSms();
+		g.m.filter((i) => i !== me && S.ents[i]).sort(() => Math.random() - .5).slice(0, 1 + (Math.random() < .5 ? 1 : 0)).forEach((i, k) => setTimeout(() => recvSms({
+			f: i,
+			t: to,
+			m: W.smsReply(me, i, m),
+			ts: Date.now()
+		}), 1800 + k * 2500 + Math.random() * 2500));
+		return;
+	}
 	if ((te.dnd || 0) > Date.now() && player(te)) {
 		toastText(`${te.name} ne veut pas être dérangé·e.`);
 		return;
@@ -60841,6 +61303,19 @@ function recvSms(s) {
 	if (sms.length > 400) sms.shift();
 	saveSms();
 	const me = W.meId;
+	if (s.t >= GID) {
+		const g = groups.find((x) => x.id === s.t);
+		if (pane === "tel" && thread === s.t) renderThread();
+		else if (g && s.f !== me) {
+			smsUnread++;
+			$("smsBadge").textContent = String(smsUnread);
+			$("smsBadge").hidden = false;
+			toastText(`👥 ${g.n} · ${nameOf(s.f)} : ${s.m.length > 50 ? s.m.slice(0, 48) + "…" : s.m}`);
+			sfx.chat();
+		}
+		if (pane === "tel" && thread < 0) renderContacts();
+		return;
+	}
 	if (s.t !== me) {
 		if (pane === "tel" && thread === s.t) renderThread();
 		return;
@@ -61221,6 +61696,7 @@ function startOnline() {
 		(d.chat || []).forEach((c) => chatLine(c));
 		sms = Array.isArray(d.sms) ? d.sms : [];
 		smsUnread = 0;
+		groups = Array.isArray(d.groups) ? d.groups : [];
 		chatLine({ sys: "Bienvenue ! « Monde » parle à toute l'île, « Proximité » aux joueurs autour de toi." });
 		showChat();
 		if (d.away && d.away.evs?.length) showAway(d.away);
@@ -61272,6 +61748,19 @@ function startOnline() {
 		if (d.me) Object.assign(m, d.me);
 		if (d.sh) Object.assign(S, d.sh);
 		did(d.r, d.k);
+	});
+	n.on("rtc", (d) => {
+		if (joined && d) calls.onRtc(d);
+	});
+	n.on("groups", (d) => {
+		if (!joined || !d) return;
+		if (d.add) {
+			groups = groups.filter((g) => g.id !== d.add.id).concat(d.add);
+			if (d.by === W.meId) openThread(d.add.id);
+			else toastText(`👥 ${nameOf(d.by)} t'a ajouté·e au groupe « ${d.add.n} ».`);
+		}
+		if (d.del) groups = groups.filter((g) => g.id !== d.del);
+		if (pane === "tel" && thread < 0) renderContacts();
 	});
 	n.on("tell", (d) => {
 		if (joined && d?.t) {
@@ -61436,7 +61925,7 @@ chatIn.addEventListener("keydown", (e) => {
 	e.stopPropagation();
 });
 addEventListener("keydown", (e) => {
-	if (e.key === "Enter" && joined && document.activeElement !== chatIn && over.style.display === "none") {
+	if (e.key === "Enter" && joined && document.activeElement !== chatIn && e.target.tagName !== "INPUT" && over.style.display === "none") {
 		e.preventDefault();
 		openPane("chat");
 		chatIn.focus();

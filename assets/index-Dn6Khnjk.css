@@ -294,3 +294,13 @@ body.photo #view~*:not(#photoBar){visibility:hidden!important}
 body.photo .labels,body.photo #raceChip{visibility:hidden}
 #petName{flex:1;min-width:90px;border:0;border-radius:12px;padding:8px 10px;font:600 14px Nunito,sans-serif}
 #lifeBtns{flex-wrap:wrap}#lifeBtns button{flex:1 1 30%}
+/* téléphone : appels et groupes */
+#call{position:fixed;inset:0;z-index:80;display:grid;place-items:center;background:rgba(6,18,28,.72);backdrop-filter:blur(4px)}
+#call[hidden]{display:none}
+.ccard{background:#12293a;border-radius:24px;padding:22px 20px;width:min(360px,92vw);text-align:center;color:#fff;display:grid;gap:8px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.ccard>i{font-style:normal;font-size:44px}.ccard>b{font-size:22px}.ccard>small{color:var(--mut)}
+.ccard p{margin:6px 0;background:rgba(255,255,255,.08);border-radius:14px;padding:10px 12px;line-height:1.35;font-size:15px}
+.ccard .acts{justify-content:center;flex-wrap:wrap}.ccard button.bad{background:#d9534f;color:#fff}
+#gName{width:100%;box-sizing:border-box;border:0;border-radius:12px;padding:9px 12px;font:600 15px Nunito,sans-serif;margin-bottom:8px}
+#pBody input[type=checkbox]{width:20px;height:20px}
+#smsLog li>small:first-child{opacity:.85;font-weight:800}
