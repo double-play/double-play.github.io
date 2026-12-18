@@ -48984,6 +48984,13 @@ var ISLETS = [
 		x: -65,
 		z: -110,
 		r: 12
+	},
+	{
+		n: "Île des Brumes",
+		x: 100,
+		z: 95,
+		r: 11,
+		mist: true
 	}
 ];
 var WORLD = {
@@ -51928,7 +51935,7 @@ var rnd$1 = () => {
 	seed = seed * 16807 % 0x7fffffff;
 	return (seed - 1) / 0x7ffffffe;
 };
-var P$4 = (n) => PLACES.find((p) => p.n === n);
+var P$5 = (n) => PLACES.find((p) => p.n === n);
 var nearPlace = (x, z, pad) => PLACES.some((p) => Math.hypot(p.x - x, p.z - z) < p.r + pad);
 var blocked = (x, z, r) => colliders.some((c) => Math.hypot(c.x - x, c.z - z) < c.r + r) || reserve.some((c) => Math.hypot(c.x - x, c.z - z) < c.r + r);
 var inLake = (x, z, pad = 0) => Math.hypot((x - LAKE.x) / 1.25, z - LAKE.z) < LAKE.r + 3 + pad;
@@ -51975,7 +51982,7 @@ async function buildProps(world) {
 			y: heightAt(x, z) + h - .25
 		});
 	};
-	const Ma = P$4("Marché");
+	const Ma = P$5("Marché");
 	add("fantasy-town/fountain-round-detail.glb", Ma.x, Ma.z, {
 		w: 3.6,
 		col: 1.9
@@ -52045,7 +52052,7 @@ async function buildProps(world) {
 		w: .7,
 		col: .35
 	});
-	const Fe0 = P$4("Ferme");
+	const Fe0 = P$5("Ferme");
 	colliders.push({
 		x: Fe0.x - 9,
 		z: Fe0.z + 4,
@@ -52062,7 +52069,7 @@ async function buildProps(world) {
 		z: l.z,
 		r: Math.hypot(l.w, l.d) / 2 * HS + .3
 	});
-	const Ta = P$4("Taverne");
+	const Ta = P$5("Taverne");
 	addHouse({
 		x: Ta.x - 1,
 		z: Ta.z - 6.5,
@@ -52073,7 +52080,7 @@ async function buildProps(world) {
 		rot: 0,
 		stone: true
 	});
-	const Fe = P$4("Ferme");
+	const Fe = P$5("Ferme");
 	addHouse({
 		x: Fe.x + 10,
 		z: Fe.z + 2,
@@ -52221,7 +52228,7 @@ async function buildProps(world) {
 		});
 	}
 	{
-		const Ph = P$4("Phare"), lx = LIGHT_HILL.x + 1.5, lz = LIGHT_HILL.z - 2, hy = heightAt(lx, lz) - .05, K = 1.45;
+		const Ph = P$5("Phare"), lx = LIGHT_HILL.x + 1.5, lz = LIGHT_HILL.z - 2, hy = heightAt(lx, lz) - .05, K = 1.45;
 		const lh = new Group();
 		const white = M_("#fbfbf7", { roughness: .6 }), red = M_("#e0383e", { roughness: .6 });
 		for (let k = 0; k < 6; k++) {
@@ -52309,7 +52316,7 @@ async function buildProps(world) {
 		});
 	}
 	{
-		const Po = P$4("Port"), s0 = shoreFrom(Po.x, Po.z, 0, 1), pier = new Group();
+		const Po = P$5("Port"), s0 = shoreFrom(Po.x, Po.z, 0, 1), pier = new Group();
 		const len = 30, z0 = s0.z - 3;
 		for (let k = 0; k < len; k++) {
 			const pl = new Mesh(new BoxGeometry(2.6, .14, .46), k % 3 ? wood : wood2);
@@ -52411,7 +52418,7 @@ async function buildProps(world) {
 		lamp(Po.x + 3.8, endZ);
 	}
 	{
-		const Pl = P$4("Plage");
+		const Pl = P$5("Plage");
 		add("survival/tent-canvas.glb", Pl.x + 3, Pl.z - 2, {
 			w: 2.6,
 			rot: -2.2,
@@ -52448,7 +52455,7 @@ async function buildProps(world) {
 		lamp(Pl.x - 4.2, Pl.z - .5);
 	}
 	{
-		const Fo = P$4("Forêt");
+		const Fo = P$5("Forêt");
 		add("survival/campfire-pit.glb", Fo.x, Fo.z, {
 			w: 1.4,
 			col: .7
@@ -52494,7 +52501,7 @@ async function buildProps(world) {
 		});
 	}
 	{
-		const La = P$4("Lac"), dx = LAKE.x - La.x, dz = LAKE.z - La.z, dl = Math.hypot(dx, dz), ux = dx / dl, uz = dz / dl;
+		const La = P$5("Lac"), dx = LAKE.x - La.x, dz = LAKE.z - La.z, dl = Math.hypot(dx, dz), ux = dx / dl, uz = dz / dl;
 		const s0 = shoreFrom(La.x, La.z, ux, uz), dock = new Group();
 		for (let k = 0; k < 14; k++) {
 			const pl = new Mesh(new BoxGeometry(1.6, .12, .42), k % 3 ? wood : wood2);
@@ -52610,7 +52617,7 @@ async function buildProps(world) {
 		})));
 	}
 	{
-		const Ru = P$4("Ruines");
+		const Ru = P$5("Ruines");
 		for (let i = 0; i < 9; i++) {
 			const a = i / 9 * Math.PI * 2, x = Ru.x + Math.cos(a) * 5.2, z = Ru.z + Math.sin(a) * 5.2;
 			if (pathDist(x, z) < 1.2) continue;
@@ -52769,7 +52776,7 @@ async function buildProps(world) {
 		}
 	};
 	{
-		const Oa = P$4("Oasis"), Bz = P$4("Bazar"), Cr = P$4("Crique");
+		const Oa = P$5("Oasis"), Bz = P$5("Bazar"), Cr = P$5("Crique");
 		add("fantasy-town/fountain-round.glb", Oa.x, Oa.z, {
 			w: 3.4,
 			col: 1.8
@@ -52837,7 +52844,7 @@ async function buildProps(world) {
 		})));
 	}
 	{
-		const Ch = P$4("Chalets"), Sc = P$4("Scierie"), So = P$4("Sommet");
+		const Ch = P$5("Chalets"), Sc = P$5("Scierie"), So = P$5("Sommet");
 		add("holiday/tree-decorated-snow.glb", Ch.x, Ch.z, {
 			h: 5,
 			col: 1.2
@@ -52922,7 +52929,7 @@ async function buildProps(world) {
 		});
 	}
 	{
-		const Pr = P$4("Prairie"), Et = P$4("Étable"), Ve = P$4("Verger");
+		const Pr = P$5("Prairie"), Et = P$5("Étable"), Ve = P$5("Verger");
 		add("fantasy-town/cart.glb", Pr.x + 3, Pr.z + 2, {
 			h: 1.3,
 			rot: .9,
@@ -53004,7 +53011,7 @@ async function buildProps(world) {
 		lamp(Ve.x - 3, Ve.z - 3);
 	}
 	{
-		const Ci = P$4("Cimetière"), Mn = P$4("Manoir"), Gr = P$4("Grotte");
+		const Ci = P$5("Cimetière"), Mn = P$5("Manoir"), Gr = P$5("Grotte");
 		const graves = {};
 		const kinds = [
 			"graveyard/gravestone-cross.glb",
@@ -53129,7 +53136,7 @@ async function buildProps(world) {
 		});
 	}
 	{
-		const Gp = P$4("Grand-Place"), Ja = P$4("Jardins"), Qu = P$4("Quai"), Ar = P$4("Arènes");
+		const Gp = P$5("Grand-Place"), Ja = P$5("Jardins"), Qu = P$5("Quai"), Ar = P$5("Arènes");
 		add("fantasy-town/fountain-round-detail.glb", Gp.x, Gp.z, {
 			w: 4,
 			col: 2.1
@@ -53557,7 +53564,7 @@ async function buildProps(world) {
 			const x = I.x + (rnd$1() - .5) * I.rx * 2, z = I.z + (rnd$1() - .5) * I.rz * 2;
 			if (fbm(x * .06 + i, z * .06) < (I.biome === "sand" ? .35 : .45) || !ok(x, z, 1, 2)) continue;
 			const [k2, h, dh] = v.trees[Math.floor(rnd$1() * v.trees.length)];
-			if (I.biome === "sand" && k2.includes("palm") && rnI(i, x, z) < .55 && Math.hypot(x - P$4("Oasis").x, z - P$4("Oasis").z) > 18) continue;
+			if (I.biome === "sand" && k2.includes("palm") && rnI(i, x, z) < .55 && Math.hypot(x - P$5("Oasis").x, z - P$5("Oasis").z) > 18) continue;
 			tree(k2, x, z, h + rnd$1() * dh);
 			n++;
 		}
@@ -54504,7 +54511,7 @@ function buildAmbient(stage) {
 	};
 }
 // src/sim/souls.ts
-var no$16 = (t) => ({
+var no$17 = (t) => ({
 	ok: false,
 	t
 });
@@ -54574,7 +54581,7 @@ function famLikes(W, f, id) {
 	const M = W.S.ents.filter((e) => !isPlayer(e) && famOf(e) === f && e.id !== id);
 	return M.length ? M.reduce((a, e) => a + W.S.rel[e.id][id], 0) / M.length : 0;
 }
-var SECRETS$1 = [
+var SECRETS$2 = [
 	(W, e) => {
 		const o = W.S.ents[Math.floor(hash$1(e.id, 21) * W.S.ents.length)];
 		return `est en secret amoureux·se de ${o && o.id !== e.id ? o.name : "quelqu'un du village"}`;
@@ -54594,7 +54601,7 @@ var SECRETS$1 = [
 	() => "n'a jamais appris à nager",
 	() => "possède la moitié d'une carte au trésor"
 ];
-var secretOf = (W, e) => `${e.name} ${SECRETS$1[Math.floor(hash$1(e.id, 17) * SECRETS$1.length)](W, e)}.`;
+var secretOf = (W, e) => `${e.name} ${SECRETS$2[Math.floor(hash$1(e.id, 17) * SECRETS$2.length)](W, e)}.`;
 var knows = (me, id) => !!me.known?.includes(id);
 function albumAdd(W, ev) {
 	const S = W.S;
@@ -54702,11 +54709,11 @@ ACTIVITIES.push({
 	when: () => true,
 	run: (W, e, _c, a) => {
 		const S = W.S, b = S.ents[+a?.to];
-		if (!b || e.partner !== b.id) return no$16("Vous n'êtes pas en couple.");
-		if (e.spouse !== void 0) return no$16("Tu es déjà marié·e.");
-		if (Math.hypot(b.x - e.x, b.z - e.z) > 6) return no$16("Rapproche-toi.");
+		if (!b || e.partner !== b.id) return no$17("Vous n'êtes pas en couple.");
+		if (e.spouse !== void 0) return no$17("Tu es déjà marié·e.");
+		if (Math.hypot(b.x - e.x, b.z - e.z) > 6) return no$17("Rapproche-toi.");
 		const ring = (e.inv?.bague || 0) > 0;
-		if (!ring && e.gold < 300) return no$16(`Il faut une bague en argent dans ton sac, ou ${money(300)} pour en acheter une.`);
+		if (!ring && e.gold < 300) return no$17(`Il faut une bague en argent dans ton sac, ou ${money(300)} pour en acheter une.`);
 		if (S.rel[b.id][e.id] < 55 && !isPlayer(b)) {
 			W.addRel(b.id, e.id, -5);
 			return {
@@ -54739,8 +54746,8 @@ ACTIVITIES.push({
 	when: () => true,
 	run: (W, e, _c, a) => {
 		const S = W.S, b = S.ents[+a?.to];
-		if (!b || isPlayer(b) || Math.hypot(b.x - e.x, b.z - e.z) > 6) return no$16("Impossible.");
-		if (knows(e, b.id)) return no$16("Tu connais déjà son secret.");
+		if (!b || isPlayer(b) || Math.hypot(b.x - e.x, b.z - e.z) > 6) return no$17("Impossible.");
+		if (knows(e, b.id)) return no$17("Tu connais déjà son secret.");
 		const p = .12 + Math.max(0, S.rel[b.id][e.id]) / 160 + e.tr.ruse * .25;
 		if (Math.random() < p) {
 			e.known = [...e.known || [], b.id];
@@ -54764,8 +54771,8 @@ ACTIVITIES.push({
 	when: () => true,
 	run: (W, e, _c, a) => {
 		const S = W.S, b = S.ents[+a?.to];
-		if (!b || !knows(e, b.id)) return no$16("Tu ne connais pas son secret.");
-		if (e.told?.includes(b.id)) return no$16("Tout le monde le sait déjà.");
+		if (!b || !knows(e, b.id)) return no$17("Tu ne connais pas son secret.");
+		if (e.told?.includes(b.id)) return no$17("Tout le monde le sait déjà.");
 		e.told = [...e.told || [], b.id];
 		W.addRel(b.id, e.id, -35);
 		W.remember(b.id, {
@@ -54794,9 +54801,9 @@ ACTIVITIES.push({
 	when: () => true,
 	run: (W, e, _c, a) => {
 		const S = W.S, b = S.ents[+a?.to];
-		if (!b || !isBirthday(b, S.day)) return no$16("Ce n'est pas son anniversaire.");
+		if (!b || !isBirthday(b, S.day)) return no$17("Ce n'est pas son anniversaire.");
 		const key = b.id + ":" + S.day;
-		if (e.wished === key) return no$16("Tu lui as déjà souhaité.");
+		if (e.wished === key) return no$17("Tu lui as déjà souhaité.");
 		e.wished = key;
 		W.addRel(b.id, e.id, 12);
 		return {
@@ -54819,7 +54826,7 @@ ACTIVITIES.push({
 			"ruse",
 			"loy",
 			"rom"
-		].includes(k)) return no$16("Trait inconnu.");
+		].includes(k)) return no$17("Trait inconnu.");
 		e.tr[k] = cl$2(Math.round((e.tr[k] + (a.d > 0 ? .1 : -.1)) * 10) / 10);
 		return {
 			ok: true,
@@ -54915,7 +54922,7 @@ function soulTick(W) {
 	};
 }
 // src/sim/home.ts
-var no$15 = (t) => ({
+var no$16 = (t) => ({
 	ok: false,
 	t
 });
@@ -55252,8 +55259,8 @@ ACTIVITIES.push({
 	run: (_W, e, _c, a) => {
 		if (a?.op === "up") {
 			const lv = e.hlv || 0, nx = HOUSE_LV[lv + 1];
-			if (!nx) return no$15("Ta maison est déjà une villa.");
-			if (e.gold < nx.cost) return no$15(`Il te faut ${money(nx.cost)}.`);
+			if (!nx) return no$16("Ta maison est déjà une villa.");
+			if (e.gold < nx.cost) return no$16(`Il te faut ${money(nx.cost)}.`);
 			e.gold -= nx.cost;
 			e.hlv = lv + 1;
 			return {
@@ -55265,11 +55272,11 @@ ACTIVITIES.push({
 		}
 		if (a?.op === "furn") {
 			const f = FURN[a.k];
-			if (!f) return no$15("Meuble inconnu.");
+			if (!f) return no$16("Meuble inconnu.");
 			e.furn ??= [];
-			if (e.furn.includes(a.k)) return no$15("Tu l'as déjà.");
-			if (e.furn.length >= slotsOf(e)) return no$15("Plus de place : agrandis ta maison.");
-			if (e.gold < f.cost) return no$15(`Il te faut ${money(f.cost)}.`);
+			if (e.furn.includes(a.k)) return no$16("Tu l'as déjà.");
+			if (e.furn.length >= slotsOf(e)) return no$16("Plus de place : agrandis ta maison.");
+			if (e.gold < f.cost) return no$16(`Il te faut ${money(f.cost)}.`);
 			e.gold -= f.cost;
 			e.furn.push(a.k);
 			return {
@@ -55280,7 +55287,7 @@ ACTIVITIES.push({
 		}
 		if (a?.op === "sell") {
 			const f = FURN[a.k];
-			if (!f || !e.furn?.includes(a.k)) return no$15("Tu ne l'as pas.");
+			if (!f || !e.furn?.includes(a.k)) return no$16("Tu ne l'as pas.");
 			e.furn = e.furn.filter((x) => x !== a.k);
 			const v = Math.round(f.cost / 2);
 			e.gold += v;
@@ -55292,14 +55299,14 @@ ACTIVITIES.push({
 		}
 		if (a?.op === "col") {
 			const c = a.c | 0;
-			if (c < 0 || c >= COLORS.length) return no$15("Couleur inconnue.");
+			if (c < 0 || c >= COLORS.length) return no$16("Couleur inconnue.");
 			e.hcol = c;
 			return {
 				ok: true,
 				t: ""
 			};
 		}
-		return no$15("Opération inconnue.");
+		return no$16("Opération inconnue.");
 	}
 }, {
 	k: "style",
@@ -55312,10 +55319,10 @@ ACTIVITIES.push({
 		e.look ??= {};
 		if (a?.op === "buy") {
 			const w = WEAR[a.k];
-			if (!w) return no$15("Article inconnu.");
+			if (!w) return no$16("Article inconnu.");
 			e.wear ??= [];
-			if (e.wear.includes(a.k)) return no$15("Tu l'as déjà.");
-			if (e.gold < w.cost) return no$15(`Il te faut ${money(w.cost)}.`);
+			if (e.wear.includes(a.k)) return no$16("Tu l'as déjà.");
+			if (e.gold < w.cost) return no$16(`Il te faut ${money(w.cost)}.`);
 			e.gold -= w.cost;
 			e.wear.push(a.k);
 			e.look[w.slot] = a.k;
@@ -55327,7 +55334,7 @@ ACTIVITIES.push({
 		}
 		if (a?.op === "wear") {
 			const w = WEAR[a.k];
-			if (!w || !e.wear?.includes(a.k)) return no$15("Tu ne l'as pas.");
+			if (!w || !e.wear?.includes(a.k)) return no$16("Tu ne l'as pas.");
 			if (e.look[w.slot] === a.k) delete e.look[w.slot];
 			else e.look[w.slot] = a.k;
 			return {
@@ -55337,7 +55344,7 @@ ACTIVITIES.push({
 		}
 		if (a?.op === "tint") {
 			const c = a.c | 0;
-			if (c < 0 || c >= TINTS.length) return no$15("Teinte inconnue.");
+			if (c < 0 || c >= TINTS.length) return no$16("Teinte inconnue.");
 			e.look.tint = c;
 			return {
 				ok: true,
@@ -55346,7 +55353,7 @@ ACTIVITIES.push({
 		}
 		if (a?.op === "size") {
 			const s = a.s | 0;
-			if (s < 0 || s >= SIZES.length) return no$15("Taille inconnue.");
+			if (s < 0 || s >= SIZES.length) return no$16("Taille inconnue.");
 			e.look.size = s;
 			return {
 				ok: true,
@@ -55354,7 +55361,7 @@ ACTIVITIES.push({
 			};
 		}
 		if (a?.op === "title") {
-			if (a.k && !(e.troph?.includes(a.k) && TROPHY[a.k])) return no$15("Tu n'as pas ce trophée.");
+			if (a.k && !(e.troph?.includes(a.k) && TROPHY[a.k])) return no$16("Tu n'as pas ce trophée.");
 			if (a.k) e.title = a.k;
 			else delete e.title;
 			return {
@@ -55362,7 +55369,7 @@ ACTIVITIES.push({
 				t: a.k ? `🏆 Tu portes le titre « ${TROPHY[a.k].n} ».` : ""
 			};
 		}
-		return no$15("Opération inconnue.");
+		return no$16("Opération inconnue.");
 	}
 });
 for (const a of ACTIVITIES) ACT[a.k] = a;
@@ -55562,7 +55569,7 @@ function homesNear(x, z) {
 	for (const m of made.values()) m.sign.style.visibility = Math.hypot(m.x - x, m.z - z) < 26 ? "" : "hidden";
 }
 // src/sim/create.ts
-var no$14 = (t) => ({
+var no$15 = (t) => ({
 	ok: false,
 	t
 });
@@ -55643,7 +55650,7 @@ ACTIVITIES.push({
 		e.look ??= {};
 		if (op === "hair") {
 			const h = a.h | 0;
-			if (!HAIRS[h]) return no$14("Coiffure inconnue.");
+			if (!HAIRS[h]) return no$15("Coiffure inconnue.");
 			e.look.hair = h;
 			return {
 				ok: true,
@@ -55652,7 +55659,7 @@ ACTIVITIES.push({
 		}
 		if (op === "hairc") {
 			const h = a.c | 0;
-			if (!HAIRC[h]) return no$14("Couleur inconnue.");
+			if (!HAIRC[h]) return no$15("Couleur inconnue.");
 			e.look.hairC = h;
 			return {
 				ok: true,
@@ -55661,7 +55668,7 @@ ACTIVITIES.push({
 		}
 		if (op === "face") {
 			const f = a.f | 0;
-			if (!FACES[f]) return no$14("Visage inconnu.");
+			if (!FACES[f]) return no$15("Visage inconnu.");
 			e.look.face = f;
 			return {
 				ok: true,
@@ -55670,7 +55677,7 @@ ACTIVITIES.push({
 		}
 		if (op === "fitsave") {
 			e.fits ??= [];
-			if (e.fits.length >= 4) return no$14(`Tu as déjà 4 tenues. Supprimes-en une.`);
+			if (e.fits.length >= 4) return no$15(`Tu as déjà 4 tenues. Supprimes-en une.`);
 			const n = clean$1(a.n, 16) || `Tenue ${e.fits.length + 1}`;
 			e.fits.push({
 				n,
@@ -55684,7 +55691,7 @@ ACTIVITIES.push({
 		}
 		if (op === "fitwear") {
 			const f = e.fits?.[a.i | 0];
-			if (!f) return no$14("Tenue inconnue.");
+			if (!f) return no$15("Tenue inconnue.");
 			const L = { ...f.look };
 			if (L.hat && !e.wear?.includes(L.hat)) delete L.hat;
 			if (L.back && !e.wear?.includes(L.back)) delete L.back;
@@ -55695,7 +55702,7 @@ ACTIVITIES.push({
 			};
 		}
 		if (op === "fitdel") {
-			if (!e.fits?.[a.i | 0]) return no$14("Tenue inconnue.");
+			if (!e.fits?.[a.i | 0]) return no$15("Tenue inconnue.");
 			e.fits.splice(a.i | 0, 1);
 			return {
 				ok: true,
@@ -55718,7 +55725,7 @@ ACTIVITIES.push({
 		}
 		if (op === "tune") {
 			const s = String(a.s || "");
-			if (!new RegExp(`^[0-${NOTES$1.length}]{12}$`).test(s)) return no$14("Mélodie illisible.");
+			if (!new RegExp(`^[0-${NOTES$1.length}]{12}$`).test(s)) return no$15("Mélodie illisible.");
 			e.tune = s;
 			return {
 				ok: true,
@@ -55726,9 +55733,9 @@ ACTIVITIES.push({
 			};
 		}
 		if (op === "busk") {
-			if (!e.tune || e.tune === TUNE0) return no$14("Compose d'abord une mélodie.");
+			if (!e.tune || e.tune === TUNE0) return no$15("Compose d'abord une mélodie.");
 			const h = Math.floor(nowH$13(W));
-			if (e.buskH === h) return no$14("Laisse ton public souffler : une représentation par heure.");
+			if (e.buskH === h) return no$15("Laisse ton public souffler : une représentation par heure.");
 			e.buskH = h;
 			let n = 0;
 			for (const o of S.ents) if (o.id !== e.id && n < 8 && Math.hypot(o.x - e.x, o.z - e.z) < 14) {
@@ -55747,7 +55754,7 @@ ACTIVITIES.push({
 		}
 		if (op === "art") {
 			const s = String(a.s || "");
-			if (!new RegExp(`^[0-${PAL.length - 1}]{64}$`).test(s)) return no$14("Tableau illisible.");
+			if (!new RegExp(`^[0-${PAL.length - 1}]{64}$`).test(s)) return no$15("Tableau illisible.");
 			e.art = s;
 			return {
 				ok: true,
@@ -55756,11 +55763,11 @@ ACTIVITIES.push({
 		}
 		if (op === "sign") {
 			const txt = clean$1(a.n, 60);
-			if (!txt) return no$14("Écris un message.");
-			if (signsOf(W, e).length >= 3) return no$14(`Tu as déjà 3 panneaux. Retires-en un.`);
-			if (e.sail) return no$14("Pas en mer !");
-			if (e.gold < 50) return no$14(`Un panneau coûte ${money(50)}.`);
-			if ((S.signs || []).some((s) => Math.hypot(s.x - e.x, s.z - e.z) < 3)) return no$14("Il y a déjà un panneau juste ici.");
+			if (!txt) return no$15("Écris un message.");
+			if (signsOf(W, e).length >= 3) return no$15(`Tu as déjà 3 panneaux. Retires-en un.`);
+			if (e.sail) return no$15("Pas en mer !");
+			if (e.gold < 50) return no$15(`Un panneau coûte ${money(50)}.`);
+			if ((S.signs || []).some((s) => Math.hypot(s.x - e.x, s.z - e.z) < 3)) return no$15("Il y a déjà un panneau juste ici.");
 			e.gold -= 50;
 			S.signN = (S.signN || 0) + 1;
 			(S.signs ??= []).push({
@@ -55781,7 +55788,7 @@ ACTIVITIES.push({
 		}
 		if (op === "signdel") {
 			const s = (S.signs || []).find((x) => x.id === (a.id | 0) && x.by === e.id);
-			if (!s) return no$14("Ce panneau n'est pas à toi.");
+			if (!s) return no$15("Ce panneau n'est pas à toi.");
 			S.signs = S.signs.filter((x) => x !== s);
 			return {
 				ok: true,
@@ -55790,11 +55797,11 @@ ACTIVITIES.push({
 		}
 		if (op === "street") {
 			const s = streetOf(e), n = clean$1(a.n, 24);
-			if (s < 0) return no$14("Il te faut une maison.");
-			if (!n) return no$14("Écris un nom.");
+			if (s < 0) return no$15("Il te faut une maison.");
+			if (!n) return no$15("Écris un nom.");
 			const cur = S.streets?.[s];
-			if (cur && cur.by !== e.id) return no$14(`Ta rue s'appelle déjà « ${cur.n} ».`);
-			if (!cur && e.gold < 300) return no$14(`Baptiser une rue coûte ${money(300)}.`);
+			if (cur && cur.by !== e.id) return no$15(`Ta rue s'appelle déjà « ${cur.n} ».`);
+			if (!cur && e.gold < 300) return no$15(`Baptiser une rue coûte ${money(300)}.`);
 			if (!cur) e.gold -= 300;
 			(S.streets ??= {})[s] = {
 				n,
@@ -55809,10 +55816,10 @@ ACTIVITIES.push({
 		}
 		if (op === "book") {
 			const o = S.ents[a.to | 0], txt = clean$1(a.n, 80);
-			if (!o || o.id === e.id) return no$14("Livre d'or introuvable.");
-			if (!txt) return no$14("Écris un mot.");
+			if (!o || o.id === e.id) return no$15("Livre d'or introuvable.");
+			if (!txt) return no$15("Écris un mot.");
 			o.book ??= [];
-			if (o.book.some((b) => b.by === e.id && b.d === c.day)) return no$14("Tu as déjà signé son livre d'or aujourd'hui.");
+			if (o.book.some((b) => b.by === e.id && b.d === c.day)) return no$15("Tu as déjà signé son livre d'or aujourd'hui.");
 			o.book.push({
 				by: e.id,
 				n: nm$1(W, e),
@@ -55826,7 +55833,7 @@ ACTIVITIES.push({
 				t: `📖 Tu as signé le livre d'or de ${o.name}.`
 			};
 		}
-		return no$14("Action inconnue.");
+		return no$15("Action inconnue.");
 	}
 });
 for (const a of ACTIVITIES) ACT[a.k] = a;
@@ -56616,6 +56623,628 @@ function buildFolk(scene) {
 			}
 		}
 	} };
+}
+// src/sim/explore.ts
+var no$14 = (t) => ({
+	ok: false,
+	t
+});
+var P$4 = (n) => PLACES.find((p) => p.n === n);
+var nearP = (e, n, pad = 4) => {
+	const p = P$4(n);
+	return !!p && Math.hypot(e.x - p.x, e.z - p.z) < p.r + pad;
+};
+var secret = (e, k) => {
+	e.secr ??= [];
+	if (e.secr.includes(k)) return false;
+	e.secr.push(k);
+	return true;
+};
+var MIST = ISLETS.findIndex((i) => i.mist);
+var LIGHTS = [
+	"Phare",
+	"Crique",
+	"Quai"
+];
+var litAll = (W) => LIGHTS.every((n) => (W.S.lights?.[n] || 0) >= W.S.day);
+function mistOpen(W) {
+	const h = W.S.hour, night = h >= 21 || h < 5, d = h < 5 ? W.S.day - 1 : W.S.day;
+	return night && (d % 3 === 1 || litAll(W));
+}
+var onMist = (e) => {
+	const I = ISLETS[MIST];
+	return !!I && Math.hypot(e.x - I.x, e.z - I.z) < I.r + 1;
+};
+var RIDDLES = {
+	"Port": "Là où dorment les bateaux, sous les planches qui craquent.",
+	"Phare": "Au pied de celui qui veille la nuit sans jamais fermer l'œil.",
+	"Lac": "Au bord de l'eau qui ne connaît pas le sel.",
+	"Château": "Derrière les murs où l'on enferme les voleurs.",
+	"Ruines": "Parmi les pierres qui se souviennent des rois.",
+	"Forêt": "Sous le plus vieux des arbres, là où il fait sombre à midi.",
+	"Oasis": "Là où le sable boit enfin.",
+	"Sommet": "Tout là-haut, où la neige ne fond jamais.",
+	"Verger": "Sous les branches qui ploient de fruits.",
+	"Cimetière": "Chez ceux qui ne parlent plus.",
+	"Arènes": "Là où la foule hurle les dimanches.",
+	"Jardins": "Entre les fleurs bien alignées de la ville nouvelle."
+};
+onDo.push((_W, e, k, _a, r) => {
+	if (!r.ok || ![
+		"fish",
+		"dig",
+		"dive"
+	].includes(k) || (e.maps?.length || 0) >= 3 || Math.random() > .07) return;
+	const n = pick(Object.keys(RIDDLES));
+	(e.maps ??= []).push(n);
+	r.t += ` 🗺️ Une vieille carte au trésor ! « ${RIDDLES[n]} »`;
+});
+var DIVE_AT = [
+	"Plage",
+	"Crique",
+	"Port",
+	"Quai"
+];
+var DIVE = [
+	["coquillage", .45],
+	["perle", .07],
+	["x_perle", .03]
+];
+var VIEWS = {
+	Sommet: "Tout l'archipel sous la neige",
+	Phare: "L'océan à perte de vue",
+	Château: "Bellerive depuis les remparts",
+	Ruines: "Les ruines au soleil couchant",
+	Arènes: "La ville nouvelle",
+	Manoir: "Rocnoir dans la brume"
+};
+var CABLE = ["Sommet", "Grotte"];
+var TUNNELS = [
+	"Grotte",
+	"Cimetière",
+	"Manoir"
+];
+var RUIN_GOAL = [
+	30,
+	60,
+	100
+];
+function exploreTick(W) {
+	const S = W.S, out = [], h = Math.floor(S.day * 24 + S.hour);
+	if (S.expH === void 0) S.expH = h;
+	if (h <= S.expH) return out;
+	S.expH = h;
+	if (S.hour >= 21 && S.hour < 22 && mistOpen(W)) out.push({
+		t: "🌫️ La brume se lève sur la mer : l'Île des Brumes est visible cette nuit, au large entre la Plage et Rocnoir.",
+		all: true
+	});
+	for (const n of LIGHTS) if (S.lights?.[n] === S.day - 1 && S.hour >= 20 && S.hour < 21) out.push({
+		t: `🗼 Le feu ${P$4(n).a.replace(/^(au|à la|aux|à l')\s?/, "de ")} s'éteint ce soir. Qui le rallumera ?`,
+		all: true
+	});
+	return out;
+}
+ACTIVITIES.push({
+	k: "mist",
+	l: "Explorer l'Île des Brumes",
+	e: "🌫️",
+	cd: 4,
+	when: (c, e) => !!c.W && onMist(e) && mistOpen(c.W),
+	run: (W, e) => {
+		if (!onMist(e) || !mistOpen(W)) return no$14("La brume t'empêche d'approcher.");
+		if (e.mistD === W.S.day) return no$14("Tu as déjà fouillé l'île cette nuit.");
+		e.mistD = W.S.day;
+		const first = secret(e, "brumes"), g = first ? 500 : 120, it = pick([
+			"x_perle",
+			"x_astro",
+			"plume",
+			"fiole",
+			"boussole"
+		]);
+		e.gold += g;
+		addItem(e, it);
+		return {
+			ok: true,
+			g,
+			t: `🌫️ ${first ? "Tu poses le pied sur l'Île des Brumes ! " : ""}Dans un vieux coffre : ${money(g)} et ${ITEM[it]?.e} ${ITEM[it]?.n}.`,
+			ev: first ? "a découvert l'Île des Brumes" : void 0
+		};
+	}
+}, {
+	k: "tmap",
+	l: "Creuser (carte au trésor)",
+	e: "🗺️",
+	cd: 2,
+	when: (c, e) => !!e.maps?.includes(c.place.n) && nearP(e, c.place.n),
+	run: (W, e, c) => {
+		const i = e.maps?.indexOf(c.place.n) ?? -1;
+		if (i < 0) return no$14("Ta carte ne mène pas ici.");
+		e.maps.splice(i, 1);
+		const g = 150 + Math.floor(Math.random() * 250), rare = Math.random() < .3 ? pick([
+			"x_soie",
+			"x_ocarina",
+			"x_the",
+			"masque",
+			"globe"
+		]) : "";
+		e.gold += g;
+		if (rare) addItem(e, rare);
+		secret(e, "carte");
+		e.stat ??= {};
+		e.stat.maps = (e.stat.maps || 0) + 1;
+		return {
+			ok: true,
+			g,
+			t: `🗺️ L'énigme était juste ! Un coffre ${c.place.a} : ${money(g)}${rare ? ` et ${ITEM[rare].e} ${ITEM[rare].n}` : ""}.`,
+			ev: "a résolu une carte au trésor"
+		};
+	}
+}, {
+	k: "light",
+	l: (c) => (c.W?.S.lights?.[c.place.n] || 0) >= c.day ? "Le phare brille" : "Rallumer le phare (3 bûches)",
+	e: "🗼",
+	cd: 2,
+	at: LIGHTS,
+	when: () => true,
+	run: (W, e, c) => {
+		const S = W.S, n = c.place.n;
+		S.lights ??= {};
+		if ((S.lights[n] || 0) >= S.day) return no$14("Le feu brille déjà. Il tiendra jusqu'à après-demain.");
+		if ((e.inv?.bois || 0) < 3) return no$14("Il faut 3 bûches pour rallumer le feu. Coupe du bois en forêt.");
+		addItem(e, "bois", -3);
+		S.lights[n] = S.day + 2;
+		e.gold += 60;
+		const first = secret(e, "phare"), all = litAll(W);
+		return {
+			ok: true,
+			g: 60,
+			t: `🗼 Le feu brille de nouveau ! Les marins te remercient (+${money(60, true)}).${all ? " Les trois phares brillent : l'Île des Brumes apparaît chaque nuit." : ""}`,
+			ev: all ? "a rallumé le dernier phare : l'Île des Brumes apparaît chaque nuit" : first ? "a rallumé un phare" : void 0
+		};
+	}
+}, {
+	k: "cable",
+	l: (c) => `Téléphérique vers ${c.place.n === CABLE[0] ? "Rocnoir" : "Givrebois"} (5 arg.)`,
+	e: "🚡",
+	cd: 3,
+	at: CABLE,
+	when: () => true,
+	run: (_W, e, c) => {
+		if (e.gold < 50) return no$14(`Le ticket coûte ${money(50)}.`);
+		e.gold -= 50;
+		const to = c.place.n === CABLE[0] ? CABLE[1] : CABLE[0];
+		secret(e, "cable");
+		return {
+			ok: true,
+			g: -50,
+			t: `🚡 En route vers ${P$4(to).a.replace(/^(au|à la|aux|à l')\s?/, "")} ! Admire la vue…`,
+			tp: to
+		};
+	}
+}, {
+	k: "dive",
+	l: "Plonger",
+	e: "🤿",
+	cd: 4,
+	at: DIVE_AT,
+	when: (c) => c.hour >= 6 && c.hour < 21,
+	run: (W, e) => {
+		let r = Math.random(), it = "";
+		for (const [k, p] of DIVE) {
+			if (r < p && ITEM[k]) {
+				it = k;
+				break;
+			}
+			r -= p;
+		}
+		const wreck = !it && Math.random() < .12, g = wreck ? 80 + Math.floor(Math.random() * 120) : 0;
+		secret(e, "plongee");
+		if (it) addItem(e, it);
+		if (g) e.gold += g;
+		return {
+			ok: true,
+			g,
+			t: it ? `🤿 Sous l'eau, tu trouves ${ITEM[it].e} ${ITEM[it].n}.` : wreck ? `🤿 Une épave ! Dans un coffret rouillé : ${money(g)}.` : "🤿 De jolis poissons… mais rien à remonter cette fois.",
+			ev: it === "x_perle" ? "a remonté une perle noire en plongée" : void 0
+		};
+	}
+}, {
+	k: "balloon",
+	l: "Montgolfière (3 arg.)",
+	e: "🎈",
+	cd: 5,
+	at: [
+		"Prairie",
+		"Grand-Place",
+		"Marché"
+	],
+	when: (c) => c.hour >= 7 && c.hour < 20,
+	run: (_W, e) => {
+		if (e.gold < 30) return no$14(`Le tour coûte ${money(30)}.`);
+		e.gold -= 30;
+		secret(e, "ballon");
+		return {
+			ok: true,
+			g: -30,
+			t: "🎈 La montgolfière s'élève… Tout l'archipel sous tes pieds !"
+		};
+	}
+}, {
+	k: "tunnel",
+	l: "Passage secret",
+	e: "🕳️",
+	cd: 3,
+	at: TUNNELS,
+	when: () => true,
+	run: (_W, e, c) => {
+		const L = TUNNELS.filter((n) => n !== c.place.n), to = L[Math.floor(Math.random() * L.length)], room = Math.random() < .25, g = room ? 60 + Math.floor(Math.random() * 90) : 0;
+		if (g) e.gold += g;
+		secret(e, "tunnel");
+		return {
+			ok: true,
+			g,
+			t: `🕳️ Tu t'engouffres dans un tunnel humide… et ressors ${P$4(to).a}.${room ? ` En chemin, une salle secrète : ${money(g)} !` : ""}`,
+			tp: to
+		};
+	}
+}, {
+	k: "restore",
+	l: (c) => `Restaurer les ruines (${c.W?.S.ruins?.n || 0}/${RUIN_GOAL[Math.min(2, c.W?.S.ruins?.lv || 0)]})`,
+	e: "🧱",
+	cd: 2,
+	at: ["Ruines"],
+	when: (c) => (c.W?.S.ruins?.lv || 0) < 3,
+	run: (W, e) => {
+		const R = W.S.ruins ??= {
+			n: 0,
+			lv: 0,
+			by: {}
+		};
+		if (R.lv >= 3) return no$14("Les ruines sont entièrement restaurées.");
+		const use = (e.inv?.bois || 0) >= 2 ? "bois" : (e.inv?.pierre || 0) >= 1 ? "pierre" : "";
+		if (!use) return no$14("Apporte 2 bûches pour aider à rebâtir.");
+		addItem(e, use, use === "bois" ? -2 : -1);
+		R.n++;
+		R.by[e.id] = (R.by[e.id] || 0) + 1;
+		e.gold += 15;
+		if (R.n >= RUIN_GOAL[R.lv]) {
+			R.lv++;
+			R.n = 0;
+			for (const [id, n] of Object.entries(R.by)) {
+				const o = W.S.ents[+id];
+				if (o) o.gold += n * 20;
+			}
+			R.by = {};
+			return {
+				ok: true,
+				g: 15,
+				t: `🏛️ Tous ensemble, vous avez restauré ${[
+					"le premier mur",
+					"les colonnes",
+					"le temple entier"
+				][R.lv - 1]} des Ruines ! Chaque bâtisseur reçoit une prime.`,
+				ev: `a posé la dernière pierre : ${[
+					"le premier mur",
+					"les colonnes",
+					"le temple"
+				][R.lv - 1]} des Ruines est restauré`
+			};
+		}
+		return {
+			ok: true,
+			g: 15,
+			t: `🧱 Une pierre de plus (${R.n}/${RUIN_GOAL[R.lv]}). Merci, bâtisseur ! (+${money(15, true)})`
+		};
+	}
+}, {
+	k: "view",
+	l: "Admirer la vue",
+	e: "🔭",
+	cd: 4,
+	at: Object.keys(VIEWS),
+	when: () => true,
+	run: (_W, e, c) => {
+		const n = c.place.n, first = !(e.views ??= []).includes(n);
+		if (first) {
+			e.views.push(n);
+			e.gold += 40;
+		}
+		return {
+			ok: true,
+			g: first ? 40 : 0,
+			t: `🔭 ${VIEWS[n]}.${first ? ` Nouveau point de vue (${e.views.length}/${Object.keys(VIEWS).length}) : +${money(40, true)}. Une photo souvenir ? (📷 Photo)` : " Une photo souvenir ? (📷 Photo)"}`
+		};
+	}
+}, {
+	k: "explore",
+	l: "Carnet",
+	e: "📔",
+	cd: 0,
+	hidden: true,
+	when: () => true,
+	run: (_W, e, _c, a) => {
+		if (a?.op === "visit") {
+			const p = placeOf(e.x, e.z);
+			if (Math.hypot(p.x - e.x, p.z - e.z) > p.r + 4) return no$14("");
+			e.seenP ??= [];
+			if (e.seenP.includes(p.n)) return no$14("");
+			e.seenP.push(p.n);
+			return {
+				ok: true,
+				t: `📔 Nouveau lieu dans ton carnet : ${p.n} (${e.seenP.length}/${PLACES.length}).`
+			};
+		}
+		return no$14("Action inconnue.");
+	}
+});
+var SECRETS$1 = [
+	[
+		"brumes",
+		"🌫️",
+		"Poser le pied sur l'Île des Brumes"
+	],
+	[
+		"carte",
+		"🗺️",
+		"Résoudre une carte au trésor"
+	],
+	[
+		"phare",
+		"🗼",
+		"Rallumer un phare"
+	],
+	[
+		"cable",
+		"🚡",
+		"Prendre le téléphérique"
+	],
+	[
+		"plongee",
+		"🤿",
+		"Plonger"
+	],
+	[
+		"ballon",
+		"🎈",
+		"Monter en montgolfière"
+	],
+	[
+		"tunnel",
+		"🕳️",
+		"Trouver un passage secret à Rocnoir"
+	]
+];
+for (const a of ACTIVITIES) ACT[a.k] = a;
+// src/render/explore.ts
+function buildExplore(scene) {
+	const P = (n) => PLACES.find((p) => p.n === n);
+	const I = ISLETS.find((i) => i.mist), fog = new Group();
+	const cv = document.createElement("canvas");
+	cv.width = cv.height = 128;
+	{
+		const g = cv.getContext("2d"), gr = g.createRadialGradient(64, 64, 6, 64, 64, 64);
+		gr.addColorStop(0, "rgba(235,240,246,1)");
+		gr.addColorStop(.6, "rgba(225,232,240,.85)");
+		gr.addColorStop(1, "rgba(220,228,236,0)");
+		g.fillStyle = gr;
+		g.fillRect(0, 0, 128, 128);
+	}
+	const fm = new MeshBasicMaterial({
+		map: new CanvasTexture(cv),
+		transparent: true,
+		opacity: .6,
+		depthWrite: false,
+		fog: false
+	});
+	for (let k = 0; k < 7; k++) {
+		const m = new Mesh(new PlaneGeometry(I.r * 4.2 - k * 1.5, I.r * 4.2 - k * 1.5), fm);
+		m.rotation.x = -Math.PI / 2;
+		m.rotation.z = k * .7;
+		m.position.y = 1 + k * 1.8;
+		m.renderOrder = 5;
+		fog.add(m);
+	}
+	fog.position.set(I.x, 0, I.z);
+	scene.add(fog);
+	for (const [path, dx, dz, w, rot] of [
+		[
+			"graveyard/pine-crooked.glb",
+			-5,
+			-3,
+			4,
+			.3
+		],
+		[
+			"graveyard/pine-crooked.glb",
+			4,
+			-5,
+			3.5,
+			2
+		],
+		[
+			"graveyard/pine-crooked.glb",
+			-3,
+			5,
+			3.8,
+			4
+		],
+		[
+			"graveyard/lantern-candle.glb",
+			1.5,
+			1,
+			.9,
+			0
+		],
+		[
+			"graveyard/lantern-candle.glb",
+			-1.5,
+			-1.2,
+			.9,
+			1
+		],
+		[
+			"survival/chest.glb",
+			0,
+			-.2,
+			1,
+			.6
+		],
+		[
+			"pirate/ship-wreck.glb",
+			9.5,
+			3,
+			9,
+			1.2
+		],
+		[
+			"graveyard/gravestone-broken.glb",
+			3.5,
+			3.5,
+			1.1,
+			.4
+		],
+		[
+			"nature/rock_largeB.glb",
+			-6.5,
+			2,
+			2.2,
+			0
+		],
+		[
+			"nature/mushroom_redGroup.glb",
+			2.5,
+			-2.5,
+			.8,
+			0
+		]
+	]) loadGLB(path).then((src) => {
+		const m = src.scene.clone(), sz = new Box3().setFromObject(m).getSize(new Vector3());
+		m.scale.setScalar(w / Math.max(.01, sz.x, sz.z, path.includes("pine") ? sz.y / 1.6 : 0));
+		const x = I.x + dx, z = I.z + dz;
+		m.position.set(x, walkY(x, z) - (path.includes("wreck") ? .6 : 0), z);
+		m.rotation.y = rot;
+		m.traverse((c) => {
+			if (c.isMesh) c.castShadow = true;
+		});
+		scene.add(m);
+	}).catch(() => {});
+	const beams = LIGHTS.map((n) => {
+		const p = P(n), g = new Group(), cone = new Mesh(new ConeGeometry(2.4, 26, 18, 1, true), new MeshBasicMaterial({
+			color: "#fff3b0",
+			transparent: true,
+			opacity: .16,
+			blending: 2,
+			depthWrite: false,
+			side: 2
+		}));
+		cone.rotation.z = Math.PI / 2;
+		cone.position.x = 13;
+		g.add(cone);
+		const lamp = new Mesh(new SphereGeometry(.45, 12, 8), new MeshBasicMaterial({ color: "#fff8d0" }));
+		g.add(lamp);
+		const ox = n === "Phare" ? 0 : 2.5, oz = n === "Phare" ? 0 : -2.5;
+		g.position.set(p.x + ox, walkY(p.x + ox, p.z + oz) + (n === "Phare" ? 9 : 4.5), p.z + oz);
+		g.visible = false;
+		scene.add(g);
+		if (n !== "Phare") {
+			const post = new Mesh(new CylinderGeometry(.18, .26, 4.5, 8), new MeshStandardMaterial({
+				color: "#eceff1",
+				roughness: .6
+			}));
+			post.position.set(p.x + ox, walkY(p.x + ox, p.z + oz) + 2.25, p.z + oz);
+			post.castShadow = true;
+			scene.add(post);
+		}
+		return {
+			n,
+			g
+		};
+	});
+	const A = P(CABLE[0]), B = P(CABLE[1]), ya = walkY(A.x + 3, A.z) + 9, yb = walkY(B.x + 3, B.z) + 9, a = new Vector3(A.x + 3, ya, A.z), b = new Vector3(B.x + 3, yb, B.z);
+	const tower = (v) => {
+		const t = new Mesh(new CylinderGeometry(.25, .45, v.y - walkY(v.x, v.z) + .5, 8), new MeshStandardMaterial({
+			color: "#546e7a",
+			metalness: .3,
+			roughness: .5
+		}));
+		t.position.set(v.x, (v.y + walkY(v.x, v.z)) / 2, v.z);
+		t.castShadow = true;
+		scene.add(t);
+	};
+	tower(a);
+	tower(b);
+	const mid = a.clone().lerp(b, .5);
+	mid.y = Math.max(ya, yb) + 40;
+	const curve = new QuadraticBezierCurve3(a, mid, b);
+	scene.add(new Line(new BufferGeometry().setFromPoints(curve.getPoints(160)), new LineBasicMaterial({ color: "#263238" })));
+	const cabin = new Group();
+	{
+		const box = new Mesh(new BoxGeometry(1.6, 1.3, 1.6), new MeshStandardMaterial({
+			color: "#e53935",
+			roughness: .5
+		}));
+		box.position.y = -1.6;
+		box.castShadow = true;
+		cabin.add(box);
+		const rod = new Mesh(new CylinderGeometry(.05, .05, 1, 6), new MeshStandardMaterial({ color: "#37474f" }));
+		rod.position.y = -.5;
+		cabin.add(rod);
+	}
+	cabin.position.copy(a);
+	scene.add(cabin);
+	const R = P("Ruines"), cols = [
+		[],
+		[],
+		[]
+	];
+	loadGLB("nature/statue_column.glb").then((src) => {
+		for (let i = 0; i < 9; i++) {
+			const lv = i < 3 ? 0 : i < 6 ? 1 : 2, ang = i / 9 * Math.PI * 2, x = R.x + Math.cos(ang) * (R.r + 1.2), z = R.z + Math.sin(ang) * (R.r + 1.2), s = src.scene.clone(), bx = new Box3().setFromObject(s);
+			s.scale.setScalar(2.6 / Math.max(.01, bx.getSize(new Vector3()).y));
+			s.position.set(x, walkY(x, z), z);
+			s.traverse((c) => {
+				if (c.isMesh) c.castShadow = true;
+			});
+			s.visible = false;
+			scene.add(s);
+			cols[lv].push(s);
+		}
+	}).catch(() => {});
+	const bal = new Group();
+	{
+		const env = new Mesh(new SphereGeometry(2.2, 20, 14), new MeshStandardMaterial({
+			color: "#ff7043",
+			roughness: .6
+		}));
+		env.scale.y = 1.2;
+		env.position.y = 4.2;
+		bal.add(env);
+		const band = new Mesh(new TorusGeometry(2.05, .14, 8, 28), new MeshStandardMaterial({ color: "#fdd835" }));
+		band.rotation.x = Math.PI / 2;
+		band.position.y = 4;
+		bal.add(band);
+		const bk = new Mesh(new BoxGeometry(1.2, .7, 1.2), new MeshStandardMaterial({ color: "#8d6e63" }));
+		bk.position.y = .35;
+		bal.add(bk);
+	}
+	bal.visible = false;
+	scene.add(bal);
+	return {
+		curve,
+		update(t, o) {
+			fog.visible = !o.open;
+			fog.rotation.y = t * .02;
+			for (const { n, g } of beams) {
+				g.visible = o.night && (o.lights[n] || 0) >= o.day;
+				if (g.visible) g.rotation.y = t * .8;
+			}
+			for (let lv = 0; lv < 3; lv++) for (const c of cols[lv]) c.visible = o.ruins > lv;
+			if (o.ride >= 0) cabin.position.copy(curve.getPoint(Math.min(1, o.ride)));
+			else cabin.position.copy(curve.getPoint(.5 + Math.sin(t * .05) * .5));
+			bal.visible = !!o.balloon;
+			if (o.balloon) bal.position.copy(o.balloon);
+		}
+	};
 }
 // src/ui/photo.ts
 var FILTERS = [
@@ -61514,11 +62143,11 @@ ACTIVITIES.push({
 	ui: true,
 	when: (_c, e) => {
 		const i = isletAt(e.x, e.z);
-		return i >= 0 && !ISLETS[i].secret;
+		return i >= 0 && !ISLETS[i].secret && !ISLETS[i].mist;
 	},
 	run: (W, e, _c, a) => {
 		const i = isletAt(e.x, e.z), I = ISLETS[i];
-		if (!I || I.secret) return no$8("Tu n'es pas sur un îlot à fonder.");
+		if (!I || I.secret || I.mist) return no$8("Tu n'es pas sur un îlot à fonder.");
 		const L = W.S.isles ??= {}, own = L[i];
 		if (a?.op === "claim") {
 			if (own) return no$8("Cet îlot a déjà un propriétaire.");
@@ -66436,6 +67065,7 @@ var TITLES = {
 	settings: "⚙️ Réglages",
 	notifs: "🔔 Notifications",
 	folk: "🏘️ Les habitants",
+	explore: "📔 Carnet d'exploration",
 	boat: "⛵ Bateau de passage",
 	tale: "📖 Le conteur",
 	memo: "🗿 Mémorial de l'archipel"
@@ -66994,6 +67624,27 @@ function panelHTML(k, W, e, _c) {
 		if (tab === "memo") return tabs + `<p class="note">Le monument de la Grand-Place garde les grands moments de l'archipel : mariages, élections, records, rumeurs devenues vraies, départs.</p>` + (f.memo.length ? `<ul class="rows">${f.memo.map((m) => `<li><i>${m.e}</i><div><b style="font-weight:600">${esc$1(m.t)}</b><small>jour ${m.d}</small></div></li>`).join("")}</ul>` : "<p class=\"note\">Le monument est encore vierge. L'histoire reste à écrire.</p>");
 		const Q = f.q.filter((q) => !q.done), D = f.q.filter((q) => q.done).slice(-5);
 		return tabs + `<p class="note">Les habitants ont besoin d'un coup de main. Aide-les : ils te paient et t'apprécient davantage.</p>` + (Q.length ? `<ul class="rows">${Q.map(reqLi).join("")}</ul>` : "<p class=\"note\">Pas de demande pour l'instant. Reviens demain matin.</p>") + (D.length ? `<h3>✅ Déjà rendues</h3><ul class="rows">${D.map((q) => `<li><i>✅</i><div><b style="font-weight:600">${esc$1(reqText(W, q).t)}</b><small>aidé par ${esc$1(q.done)}</small></div></li>`).join("")}</ul>` : "");
+	}
+	if (k === "explore") {
+		const seen = e.seenP || [], sec = e.secr || [], V = Object.keys(VIEWS), R = S.ruins || {
+			n: 0,
+			lv: 0,
+			by: {}
+		}, isl = (i) => PLACES.filter((p) => (p.isl ?? 0) === i);
+		return `<div class="stats"><div class="stat"><b>${seen.length}/${PLACES.length}</b><small>lieux visités</small></div><div class="stat"><b>${sec.length}/${SECRETS$1.length}</b><small>secrets</small></div><div class="stat"><b>${(e.views || []).length}/${V.length}</b><small>points de vue</small></div></div>
+    <h3>🧭 Lieux</h3><ul class="rows">${ISLANDS.map((I, i) => {
+			const L = isl(i), n = L.filter((p) => seen.includes(p.n)).length;
+			return `<li><i>${n === L.length ? "✅" : "🗺️"}</i><div><b>${esc$1(I.n)} · ${n}/${L.length}</b><small>${L.map((p) => seen.includes(p.n) ? esc$1(p.n) : "???").join(" · ")}</small></div></li>`;
+		}).join("")}</ul>
+    <h3>🔐 Secrets</h3><ul class="rows">${SECRETS$1.map(([k2, ic, l]) => `<li><i>${sec.includes(k2) ? ic : "❔"}</i><div><b style="font-weight:${sec.includes(k2) ? 700 : 500}">${sec.includes(k2) ? esc$1(l) : "Secret à découvrir"}</b>${sec.includes(k2) ? "" : `<small>${esc$1(l.replace(/^(\S+).*/, "$1…"))}</small>`}</div></li>`).join("")}</ul>
+    ${e.maps?.length ? `<h3>🗺️ Mes cartes au trésor</h3><ul class="rows">${e.maps.map((n) => `<li><i>🗺️</i><div><b style="font-weight:600">« ${esc$1(RIDDLES[n] || "")} »</b><small>Trouve le lieu, puis creuse sur place.</small></div></li>`).join("")}</ul>` : "<p class=\"note\">🗺️ En pêchant, en fouillant ou en plongeant, tu trouveras parfois une carte au trésor à énigme.</p>"}
+    <h3>🔭 Points de vue</h3><ul class="rows">${V.map((n) => `<li><i>${(e.views || []).includes(n) ? "📸" : "🔭"}</i><div><b>${esc$1(n)}</b><small>${(e.views || []).includes(n) ? esc$1(VIEWS[n]) : "Pas encore admiré"}</small></div><button data-gpl="${esc$1(n)}">🧭 Y aller</button></li>`).join("")}</ul>
+    <h3>🗼 Phares et brume</h3><ul class="rows">${LIGHTS.map((n) => {
+			const on = (S.lights?.[n] || 0) >= S.day;
+			return `<li><i>${on ? "🗼" : "⚫"}</i><div><b>${esc$1(n)}</b><small>${on ? `Brille jusqu'au jour ${S.lights[n]}` : "Éteint : 3 bûches pour le rallumer"}</small></div><button data-gpl="${esc$1(n)}">🧭 Y aller</button></li>`;
+		}).join("")}</ul>
+    <p class="note">🌫️ L'Île des Brumes ${mistOpen(W) ? "<b>est visible en ce moment</b> ! Prends ton bateau vers le large, entre la Plage et Rocnoir." : litAll(W) ? "apparaît chaque nuit tant que les trois phares brillent." : "n'apparaît qu'une nuit sur trois (chaque nuit si les trois phares brillent)."}</p>
+    <h3>🏛️ Ruines</h3><p class="note">${R.lv >= 3 ? "Le temple est entièrement restauré. Merci à tous les bâtisseurs !" : `Étape ${R.lv + 1}/3 : ${R.n}/${RUIN_GOAL[R.lv]} pierres posées par tous les joueurs. Apporte 2 bûches aux Ruines.`}</p>`;
 	}
 	if (k === "boat") {
 		const v = visitorOf(S.day, S.hour);
@@ -68159,7 +68810,7 @@ function syncIsles(scene, S, found, nameOf) {
 		});
 	}
 	ISLETS.forEach((I, i) => {
-		const own = S.isles?.[i], t = I.secret ? found?.[I.n] ? "🏝️ " + I.n : "❓ Îlot inconnu" : own ? `🚩 ${own.n} · ${nameOf(own.by)}` : "🚩 Îlot à fonder";
+		const own = S.isles?.[i], t = I.mist ? "🌫️ Île des Brumes" : I.secret ? found?.[I.n] ? "🏝️ " + I.n : "❓ Îlot inconnu" : own ? `🚩 ${own.n} · ${nameOf(own.by)}` : "🚩 Îlot à fonder";
 		if (labels[i].el.textContent !== t) labels[i].el.textContent = t;
 	});
 	const key = JSON.stringify(S.isles || {});
@@ -68505,6 +69156,7 @@ var HELP = {
 	feast: "Le calendrier des fêtes de l'année : chasse aux œufs, carnaval, marché de nuit, concours de pêche, festival, feux d'artifice, fête de l'hiver et Nouvel An.",
 	nmarket: "Des objets rares, seulement les nuits de marché.",
 	folk: "Les habitants te demandent de l'aide, répandent des rumeurs (qui deviennent vraies si assez de monde les répète), se querellent et s'écrivent en secret. Le conteur raconte la semaine, le mémorial garde les grands moments.",
+	explore: "Ton carnet d'exploration : les lieux visités, les secrets découverts, tes cartes au trésor, les points de vue, les phares et les ruines à restaurer.",
 	boat: "Tous les trois jours, un bateau venu d'ailleurs accoste au Port avec des objets introuvables sur l'archipel.",
 	games: "Dix jeux : cartes, fléchettes, bras de fer et mémoire à la taverne ; quiz, danse, tir au but et cache-cache dehors ; courses de chevaux ; défis entre joueurs.",
 	pfc: "Choisis une mise et ton coup. Face à un joueur présent, ton coup reste secret jusqu'à sa réponse.",
@@ -68666,6 +69318,7 @@ if (!hasGL()) {
 }
 var stage = new Stage($("view"));
 var fx = new FX(stage.scene);
+var expR;
 var folkR;
 var amb;
 var water;
@@ -68740,6 +69393,7 @@ async function boot(data) {
 	water = buildWater(stage.scene);
 	amb = buildAmbient(stage);
 	folkR = buildFolk(stage.scene);
+	expR = buildExplore(stage.scene);
 	[props] = await Promise.all([buildProps(stage.scene), loadModels()]);
 	col = new Collision(colliders);
 	setOnCollider((c) => col.add(c));
@@ -68988,7 +69642,7 @@ function step(dt) {
 			e.detT = 0;
 			e.stuck = 0;
 		}
-		if (!moveStep(e, sp, dt, col, e.you && e.sail ? sailable : walkable)) e.route = [];
+		if (!moveStep(e, sp, dt, col, e.you ? e.sail ? sailOk : walkOk : walkable)) e.route = [];
 	}
 	if (!G) separate(S.ents, (i) => !S.ents[i].you && !isHeld(i) && !jailed(W, S.ents[i]), dt, col, walkable);
 	netTick(dt);
@@ -69075,6 +69729,8 @@ function step(dt) {
 	}
 	twinFx();
 	for (const n of twinTick(W)) if (n.to === W.meId) toastText(n.t);
+	else if (n.all) news(n.t);
+	for (const n of exploreTick(W)) if (n.to === W.meId) toastText(n.t);
 	else if (n.all) news(n.t);
 	for (const n of folkTick(W)) if (n.to === W.meId) {
 		toastText(n.t);
@@ -70369,6 +71025,10 @@ function renderSpot() {
 		return;
 	}
 	const m = W.me(), p = placeOf(m.x, m.z), at = Math.hypot(p.x - m.x, p.z - m.z) < p.r + 4 && !paused;
+	if (at && !(m.seenP || []).includes(p.n) && !seenTry.has(p.n)) {
+		seenTry.add(p.n);
+		runAct("explore", { op: "visit" });
+	}
 	const jobs = at ? JOBS.filter((j) => j.at.includes(p.n)) : [], shop = at && BIKE_SHOPS.includes(p.n) && !m.bike;
 	const c = myCtx(), FEST = [
 		"egg",
@@ -70408,11 +71068,80 @@ function renderSpot() {
 	const islet = ISLETS[isletAt(m.x, m.z)];
 	H("spot").h = (islet ? `<b>🏝️ ${esc(islet.secret && !m.found?.[islet.n] ? "Îlot inconnu" : S.isles?.[isletAt(m.x, m.z)]?.n || islet.n)}</b><small>en pleine mer</small>` : `<b>📍 ${esc(p.n)}</b><small>${esc(ISLANDS[p.isl || 0].n)}</small>`) + acts.map(actBtn).join("") + jobs.map((j) => `<button data-job="${j.k}" ${cd || working ? "disabled" : ""}>${j.e} ${working ? "Au travail…" : cd ? `Repos ${cd} s` : esc(j.l)}</button>`).join("") + (shop ? `<button data-buy="bike" class="good" ${m.gold < 300 ? "disabled" : ""}>🚲 Acheter un vélo (${money(300, true)})</button>` : "") + (wish ? "<button data-x=\"wish\" class=\"good\">🌠 Faire un vœu</button>" : "") + (fireOn ? "<button data-x=\"sit\" class=\"good\">🔥 S'asseoir près du feu</button>" : "") + (working ? "<div class=\"bar work\"></div>" : "");
 }
+/** téléphérique (trajet animé) ou tunnel (on ressort ailleurs) */
+var ride = -1;
+var rideDir = 1;
+var rideT0 = 0;
+var balT = 0;
+var balT0 = 0;
+var balZ0 = 24;
+var seenTry = /* @__PURE__ */ new Set();
+function startTp(k, to) {
+	const p = PLACES.find((q) => q.n === to);
+	if (!p) return;
+	const m = W.me();
+	if (k === "cable") {
+		ride = 0;
+		rideT0 = performance.now();
+		rideDir = to === CABLE[1] ? 1 : -1;
+		return;
+	}
+	m.x = m.tx = p.x + 1;
+	m.z = m.tz = p.z + 1;
+	m.route = [];
+	sfx.click();
+}
+function rideTick(dt) {
+	const m = W.me(), me = chars[W.meId];
+	if (!m || !me) return;
+	if (ride >= 0) {
+		ride = Math.min(1, (performance.now() - rideT0) / 14e3);
+		const u = rideDir > 0 ? ride : 1 - ride, pt = expR.curve.getPoint(u);
+		m.x = m.tx = pt.x;
+		m.z = m.tz = pt.z;
+		m.route = [];
+		me.root.position.set(pt.x, pt.y - 2.25, pt.z);
+		if (ride >= 1) {
+			ride = -1;
+			const p = PLACES.find((q) => q.n === (rideDir > 0 ? CABLE[1] : CABLE[0]));
+			m.x = m.tx = p.x + 1;
+			m.z = m.tz = p.z + 1;
+		}
+	}
+	let bal = null;
+	if (balT > 0) {
+		balT = 18 - (performance.now() - balT0) / 1e3;
+		stage.zoom += ((balT > 2 ? 110 : balZ0) - stage.zoom) * Math.min(1, dt * 1.2);
+		const lift = Math.max(0, Math.min(1, (18 - balT) / 3, balT / 2)) * 16;
+		m.tx = m.x;
+		m.tz = m.z;
+		m.route = [];
+		me.root.position.y += lift;
+		bal = me.root.position.clone();
+		bal.y -= .3;
+		if (balT <= 0) stage.zoom = balZ0;
+	}
+	expR.update(performance.now() / 1e3, {
+		open: mistOpen(W),
+		night: stage.night > .5,
+		lights: S.lights || {},
+		day: S.day,
+		ruins: S.ruins?.lv || 0,
+		ride: ride >= 0 ? rideDir > 0 ? ride : 1 - ride : -1,
+		balloon: bal
+	});
+}
 /** résultat d'une activité (pêche, fouille, vente, achat, coffre) */
 function did(r, k) {
 	if (k === "call") {
 		calls.onResult(r);
 		return;
+	}
+	if (r.ok && r.tp) startTp(k, r.tp);
+	if (r.ok && k === "balloon") {
+		balT = 18;
+		balT0 = performance.now();
+		balZ0 = stage.zoom;
 	}
 	if (!r.t) {
 		renderHud();
@@ -70957,6 +71686,13 @@ function crisisTick(dt) {
 	fx.burst(crisisDef(k).e, new Vector3(p.x + R(-p.r, p.r), walkY(p.x, p.z) + 1.5, p.z + R(-p.r, p.r)), 4, .8);
 }
 var sailable = (x, z) => heightAt(x, z) < -.12;
+/** l'Île des Brumes repousse ceux qui approchent hors des nuits de brume */
+var mistBlock = (x, z) => {
+	const I = ISLETS[MIST];
+	return !!I && Math.hypot(x - I.x, z - I.z) < I.r + 5 && !mistOpen(W);
+};
+var sailOk = (x, z) => sailable(x, z) && !mistBlock(x, z);
+var walkOk = (x, z) => walkable(x, z) && !mistBlock(x, z);
 /** point le plus proche qui convient (eau ou terre), dans un rayon donné */
 function nearSpot(ok, r0, r1) {
 	const m = W.me();
@@ -72899,6 +73635,7 @@ function loop(now) {
 		}
 		Char.day = S.day;
 		for (const c of chars) c.update(dt, t);
+		rideTick(dt);
 		homesNear(W.me().x, W.me().z);
 		fx.update(dt);
 		windU.value = t;
