@@ -48655,7 +48655,7 @@ var ACTIVITIES = [
 ];
 var ACT = Object.fromEntries(ACTIVITIES.map((a) => [a.k, a]));
 function sellValue(c, e) {
-	const bonus = (eventOf(c.day)?.k === "marche" && c.hour >= 18 ? 1.5 : 1) * (e.dipl?.includes("commerce") ? 1.2 : 1);
+	const bonus = (eventOf(c.day)?.k === "marche" && c.hour >= 18 ? 1.5 : 1) * (e.dipl?.includes("commerce") ? 1.2 : 1) * (e.cart ? 1.15 : 1);
 	return Math.round(invValue(e, [
 		"poisson",
 		"tresor",
@@ -48707,6 +48707,11 @@ function perform(W, e, c, k, arg) {
 	}
 	return r;
 }
+/** attraction du soir (concert), branchée par fun.ts sans import circulaire */
+var pull = null;
+function setPull(f) {
+	pull = f;
+}
 function pickPlace(e, day, hour, isl) {
 	const w = weatherOf(day, hour, isl), ev = eventOf(day);
 	if (wet(w) && Math.random() < .45) {
@@ -48724,6 +48729,8 @@ function pickPlace(e, day, hour, isl) {
 		const p = PLACES.find((q) => q.n === ev.at);
 		if (p) return p;
 	}
+	const cp = pull?.(day, hour, isl);
+	if (cp) return cp;
 	const t = travellerOf(day);
 	if (t && Math.random() < .08) {
 		const p = PLACES.find((q) => q.n === t.at);
@@ -51000,10 +51007,10 @@ var beamMat = new MeshStandardMaterial({
 	color: "#6b4426",
 	roughness: .9
 });
-var cache$1 = /* @__PURE__ */ new Map();
+var cache$2 = /* @__PURE__ */ new Map();
 async function piece(n) {
-	if (!cache$1.has(n)) cache$1.set(n, (await loadGLB("fantasy-town/" + n + ".glb")).scene);
-	return cache$1.get(n);
+	if (!cache$2.has(n)) cache$2.set(n, (await loadGLB("fantasy-town/" + n + ".glb")).scene);
+	return cache$2.get(n);
 }
 function rng(seed) {
 	let s = seed * 9301 + 49297;
@@ -51373,7 +51380,7 @@ function separate(list, movable, dt, col, walkable) {
 // src/render/props.ts
 var manager = new LoadingManager();
 var loader = new GLTFLoader(manager);
-var cache = /* @__PURE__ */ new Map();
+var cache$1 = /* @__PURE__ */ new Map();
 var fileLoader = new FileLoader(manager);
 /** Charge un modèle glTF .json sans passer par fetch('data:…') (bloqué par certains hébergeurs) :
 *  on décode nous-mêmes le tampon base64 et on reconstruit un GLB en mémoire. */
@@ -51452,8 +51459,8 @@ async function loadModel(url) {
 	return g;
 }
 function loadGLB(path) {
-	if (!cache.has(path)) cache.set(path, loadModel("models/" + path.replace(/\.glb$/, ".json")));
-	return cache.get(path);
+	if (!cache$1.has(path)) cache$1.set(path, loadModel("models/" + path.replace(/\.glb$/, ".json")));
+	return cache$1.get(path);
 }
 var colliders = [];
 /** emplacements réservés (terrains à bâtir) : la végétation les évite, mais on peut y marcher */
@@ -54625,12 +54632,12 @@ async function buildAnimals(scene) {
 				isl: isleAt(hx, hz)
 			};
 			root.position.set(x, heightAt(x, z), z);
-			play(an, "idle");
+			play$1(an, "idle");
 			animals.push(an);
 		}
 	}
 }
-function play(a, name) {
+function play$1(a, name) {
 	const act = a.acts[name] || a.acts.idle;
 	if (!act || a.cur === name) return;
 	const prev = a.acts[a.cur];
@@ -54641,7 +54648,7 @@ function play(a, name) {
 }
 /** un geste (caresse : contente, on la nourrit : danse) */
 function cheer(a, how) {
-	play(a, how === "feed" ? "dance" : "gesture-positive");
+	play$1(a, how === "feed" ? "dance" : "gesture-positive");
 	a.tx = a.x;
 	a.tz = a.z;
 	a.wait = 4;
@@ -54672,10 +54679,10 @@ function updateAnimals(dt, cx, cz) {
 			a.x += dx / d * Math.min(sp, d);
 			a.z += dz / d * Math.min(sp, d);
 			a.facing = Math.atan2(dx, dz);
-			if (a.lock <= 0) play(a, "walk");
+			if (a.lock <= 0) play$1(a, "walk");
 		} else {
 			a.wait -= dt;
-			if (a.lock <= 0) play(a, a.kind === "cow" || a.kind === "pig" || a.kind === "chick" ? a.wait % 6 < 3 ? "eat" : "idle" : "idle");
+			if (a.lock <= 0) play$1(a, a.kind === "cow" || a.kind === "pig" || a.kind === "chick" ? a.wait % 6 < 3 ? "eat" : "idle" : "idle");
 			if (a.wait < 0) {
 				a.wait = 3 + Math.random() * 7;
 				for (let k = 0; k < 6; k++) {
@@ -54870,7 +54877,7 @@ update(dt, t, w, s, night) {
 	} };
 }
 // src/sim/money.ts
-var no$3 = (t) => ({
+var no$4 = (t) => ({
 	ok: false,
 	t
 });
@@ -54935,7 +54942,7 @@ function accrue(e, day) {
 		e.loanDay = day;
 	}
 }
-var BETS = [
+var BETS$1 = [
 	50,
 	100,
 	500,
@@ -54957,7 +54964,7 @@ var CARD = [
 	"As"
 ];
 var bidOf = (a) => a.bidder < 0 ? a.price : Math.max(a.price + 10, Math.round(a.price * 1.1));
-var nowH$1 = (W) => W.S.day * 24 + W.S.hour;
+var nowH$2 = (W) => W.S.day * 24 + W.S.hour;
 function shopNear(W, e, doorOf) {
 	return W.S.ents.find((o) => o.id !== e.id && o.house !== void 0 && o.shop && Object.keys(o.shop).length && Math.hypot(doorOf(o.house).x - e.x, doorOf(o.house).z - e.z) < 5) || null;
 }
@@ -54985,7 +54992,7 @@ ACTIVITIES.push({
 		const op = a?.op;
 		if (op === "dep") {
 			const v = amtOf(a.amt, e.gold);
-			if (!v) return no$3("Rien à déposer.");
+			if (!v) return no$4("Rien à déposer.");
 			e.gold -= v;
 			e.bank = (e.bank || 0) + v;
 			return {
@@ -54995,7 +55002,7 @@ ACTIVITIES.push({
 		}
 		if (op === "wd") {
 			const v = amtOf(a.amt, e.bank || 0);
-			if (!v) return no$3("Ton compte est vide.");
+			if (!v) return no$4("Ton compte est vide.");
 			e.bank -= v;
 			e.gold += v;
 			return {
@@ -55006,7 +55013,7 @@ ACTIVITIES.push({
 		}
 		if (op === "borrow") {
 			const v = amtOf(a.amt, LOAN_MAX - (e.loan || 0));
-			if (!v) return no$3(`La banque ne prête pas plus de ${money(LOAN_MAX)}.`);
+			if (!v) return no$4(`La banque ne prête pas plus de ${money(LOAN_MAX)}.`);
 			e.loan = (e.loan || 0) + v;
 			e.loanDay = W.S.day;
 			e.gold += v;
@@ -55018,7 +55025,7 @@ ACTIVITIES.push({
 		}
 		if (op === "repay") {
 			const v = amtOf(a.amt ?? e.loan, Math.min(e.gold, e.loan || 0));
-			if (!v) return no$3("Rien à rembourser.");
+			if (!v) return no$4("Rien à rembourser.");
 			e.gold -= v;
 			e.loan -= v;
 			return {
@@ -55026,7 +55033,7 @@ ACTIVITIES.push({
 				t: e.loan ? `🏦 Remboursé ${money(v)}. Il reste ${money(e.loan)}.` : "🏦 Emprunt entièrement remboursé !"
 			};
 		}
-		return no$3("Opération inconnue.");
+		return no$4("Opération inconnue.");
 	}
 }, {
 	k: "casino",
@@ -55040,9 +55047,9 @@ ACTIVITIES.push({
 		"Bazar"
 	],
 	run: (_W, e, _c, a) => {
-		const bet = BETS.includes(+a?.bet) ? +a.bet : 0;
-		if (!bet) return no$3("Mise inconnue.");
-		if (e.gold < bet) return no$3(`Il te faut ${money(bet)} pour miser.`);
+		const bet = BETS$1.includes(+a?.bet) ? +a.bet : 0;
+		if (!bet) return no$4("Mise inconnue.");
+		if (e.gold < bet) return no$4(`Il te faut ${money(bet)} pour miser.`);
 		let win = 0, t = "";
 		if (a.g === "des") {
 			const roll = () => [1 + Math.floor(Math.random() * 6), 1 + Math.floor(Math.random() * 6)];
@@ -55083,7 +55090,7 @@ ACTIVITIES.push({
 			const me = Math.floor(Math.random() * 13), cr = Math.floor(Math.random() * 13);
 			win = me > cr ? bet * 2 : me === cr ? bet : 0;
 			t = `🃏 Toi : ${CARD[me]}. Le croupier : ${CARD[cr]}.`;
-		} else return no$3("Jeu inconnu.");
+		} else return no$4("Jeu inconnu.");
 		e.gold += win - bet;
 		return {
 			ok: true,
@@ -55108,8 +55115,8 @@ ACTIVITIES.push({
 		S.auctions ??= [];
 		if (a?.op === "sell") {
 			const it = ITEM[a.item], price = amtOf(a.price, 1e5);
-			if (!it || (e.inv?.[a.item] || 0) <= 0 || price < 1) return no$3("Impossible de mettre cet objet en vente.");
-			if (S.auctions.filter((x) => x.seller === e.id).length >= 3) return no$3("Trois enchères à la fois au maximum.");
+			if (!it || (e.inv?.[a.item] || 0) <= 0 || price < 1) return no$4("Impossible de mettre cet objet en vente.");
+			if (S.auctions.filter((x) => x.seller === e.id).length >= 3) return no$4("Trois enchères à la fois au maximum.");
 			addItem(e, a.item, -1);
 			S.aucN = (S.aucN || 0) + 1;
 			S.auctions.push({
@@ -55118,7 +55125,7 @@ ACTIVITIES.push({
 				item: a.item,
 				price,
 				bidder: -1,
-				end: nowH$1(W) + 24
+				end: nowH$2(W) + 24
 			});
 			return {
 				ok: true,
@@ -55128,22 +55135,22 @@ ACTIVITIES.push({
 		}
 		if (a?.op === "bid") {
 			const x = S.auctions.find((q) => q.id === +a.id);
-			if (!x) return no$3("Cette enchère est terminée.");
-			if (x.seller === e.id) return no$3("C'est ta propre enchère.");
-			if (x.bidder === e.id) return no$3("Tu es déjà en tête.");
+			if (!x) return no$4("Cette enchère est terminée.");
+			if (x.seller === e.id) return no$4("C'est ta propre enchère.");
+			if (x.bidder === e.id) return no$4("Tu es déjà en tête.");
 			const p = bidOf(x);
-			if (e.gold < p) return no$3(`Il te faut ${money(p)}.`);
+			if (e.gold < p) return no$4(`Il te faut ${money(p)}.`);
 			if (x.bidder >= 0) S.ents[x.bidder].gold += x.price;
 			e.gold -= p;
 			x.price = p;
 			x.bidder = e.id;
-			x.end = Math.max(x.end, nowH$1(W) + 1);
+			x.end = Math.max(x.end, nowH$2(W) + 1);
 			return {
 				ok: true,
 				t: `🔨 Tu enchéris à ${money(p)} sur ${ITEM[x.item].e} ${ITEM[x.item].n}.`
 			};
 		}
-		return no$3("Opération inconnue.");
+		return no$4("Opération inconnue.");
 	}
 }, {
 	k: "school",
@@ -55154,9 +55161,9 @@ ACTIVITIES.push({
 	at: ["Château", "Grand-Place"],
 	run: (_W, e, _c, a) => {
 		const c = COURSES.find((x) => x.k === a?.c);
-		if (!c) return no$3("Cours inconnu.");
-		if (has(e, c.k)) return no$3("Tu as déjà ce diplôme.");
-		if (e.gold < c.cost) return no$3(`La leçon coûte ${money(c.cost)}.`);
+		if (!c) return no$4("Cours inconnu.");
+		if (has(e, c.k)) return no$4("Tu as déjà ce diplôme.");
+		if (e.gold < c.cost) return no$4(`La leçon coûte ${money(c.cost)}.`);
 		e.gold -= c.cost;
 		e.study ??= {};
 		const n = e.study[c.k] = (e.study[c.k] || 0) + 1;
@@ -55185,7 +55192,7 @@ ACTIVITIES.push({
 		e.shop ??= {};
 		if (a?.op === "stock") {
 			const it = ITEM[a.item], p = amtOf(a.price, 1e5);
-			if (!it || (e.inv?.[a.item] || 0) <= 0 || p < 1) return no$3("Impossible de mettre cet objet en rayon.");
+			if (!it || (e.inv?.[a.item] || 0) <= 0 || p < 1) return no$4("Impossible de mettre cet objet en rayon.");
 			addItem(e, a.item, -1);
 			const s = e.shop[a.item] ??= {
 				n: 0,
@@ -55200,7 +55207,7 @@ ACTIVITIES.push({
 		}
 		if (a?.op === "unstock") {
 			const s = e.shop[a.item];
-			if (!s) return no$3("Pas en rayon.");
+			if (!s) return no$4("Pas en rayon.");
 			addItem(e, a.item, s.n);
 			delete e.shop[a.item];
 			return {
@@ -55210,7 +55217,7 @@ ACTIVITIES.push({
 		}
 		if (a?.op === "collect") {
 			const v = e.till || 0;
-			if (!v) return no$3("La caisse est vide.");
+			if (!v) return no$4("La caisse est vide.");
 			e.gold += v;
 			e.till = 0;
 			return {
@@ -55219,7 +55226,7 @@ ACTIVITIES.push({
 				g: v
 			};
 		}
-		return no$3("Opération inconnue.");
+		return no$4("Opération inconnue.");
 	}
 }, {
 	k: "shopbuy",
@@ -55233,8 +55240,8 @@ ACTIVITIES.push({
 	when: (c, e) => !!c.W && !!shopNear(c.W, e, doorOfFn),
 	run: (W, e, _c, a) => {
 		const o = shopNear(W, e, doorOfFn), s = o?.shop?.[a?.item];
-		if (!o || !s) return no$3("Cet objet n'est plus en vente.");
-		if (e.gold < s.p) return no$3(`Il te faut ${money(s.p)}.`);
+		if (!o || !s) return no$4("Cet objet n'est plus en vente.");
+		if (e.gold < s.p) return no$4(`Il te faut ${money(s.p)}.`);
 		e.gold -= s.p;
 		o.till = (o.till || 0) + s.p;
 		addItem(e, a.item);
@@ -55253,8 +55260,8 @@ ACTIVITIES.push({
 	when: () => true,
 	run: (W, e, _c, a) => {
 		const b = W.S.ents[+a?.to], v = [100, 500].includes(+a?.amt) ? +a.amt : 0;
-		if (!b || b.id === e.id || !v || Math.hypot(b.x - e.x, b.z - e.z) > 6) return no$3("Prêt impossible.");
-		if (e.gold < v) return no$3(`Il te faut ${money(v)}.`);
+		if (!b || b.id === e.id || !v || Math.hypot(b.x - e.x, b.z - e.z) > 6) return no$4("Prêt impossible.");
+		if (e.gold < v) return no$4(`Il te faut ${money(v)}.`);
 		e.gold -= v;
 		b.gold += v;
 		(W.S.debts ??= []).push({
@@ -55279,9 +55286,9 @@ ACTIVITIES.push({
 	when: () => true,
 	run: (W, e, _c, a) => {
 		const i = (W.S.debts || []).findIndex((d) => d.to === e.id && d.from === +a?.to);
-		if (i < 0) return no$3("Tu ne lui dois rien.");
+		if (i < 0) return no$4("Tu ne lui dois rien.");
 		const d = W.S.debts[i];
-		if (e.gold < d.amt) return no$3(`Il te faut ${money(d.amt)}.`);
+		if (e.gold < d.amt) return no$4(`Il te faut ${money(d.amt)}.`);
 		e.gold -= d.amt;
 		W.S.ents[d.from].gold += d.amt;
 		W.S.debts.splice(i, 1);
@@ -55294,7 +55301,7 @@ ACTIVITIES.push({
 });
 for (const a of ACTIVITIES) ACT[a.k] = a;
 function moneyTick(W) {
-	const S = W.S, out = [], h = Math.floor(nowH$1(W));
+	const S = W.S, out = [], h = Math.floor(nowH$2(W));
 	if (S.lifeH === void 0) {
 		S.lifeH = h;
 		return out;
@@ -55434,7 +55441,7 @@ var debtsOf = (W, id) => ({
 	owe: (W.S.debts || []).filter((d) => d.to === id)
 });
 // src/sim/souls.ts
-var no$2 = (t) => ({
+var no$3 = (t) => ({
 	ok: false,
 	t
 });
@@ -55632,11 +55639,11 @@ ACTIVITIES.push({
 	when: () => true,
 	run: (W, e, _c, a) => {
 		const S = W.S, b = S.ents[+a?.to];
-		if (!b || e.partner !== b.id) return no$2("Vous n'êtes pas en couple.");
-		if (e.spouse !== void 0) return no$2("Tu es déjà marié·e.");
-		if (Math.hypot(b.x - e.x, b.z - e.z) > 6) return no$2("Rapproche-toi.");
+		if (!b || e.partner !== b.id) return no$3("Vous n'êtes pas en couple.");
+		if (e.spouse !== void 0) return no$3("Tu es déjà marié·e.");
+		if (Math.hypot(b.x - e.x, b.z - e.z) > 6) return no$3("Rapproche-toi.");
 		const ring = (e.inv?.bague || 0) > 0;
-		if (!ring && e.gold < 300) return no$2(`Il faut une bague en argent dans ton sac, ou ${money(300)} pour en acheter une.`);
+		if (!ring && e.gold < 300) return no$3(`Il faut une bague en argent dans ton sac, ou ${money(300)} pour en acheter une.`);
 		if (S.rel[b.id][e.id] < 55 && !isPlayer(b)) {
 			W.addRel(b.id, e.id, -5);
 			return {
@@ -55669,8 +55676,8 @@ ACTIVITIES.push({
 	when: () => true,
 	run: (W, e, _c, a) => {
 		const S = W.S, b = S.ents[+a?.to];
-		if (!b || isPlayer(b) || Math.hypot(b.x - e.x, b.z - e.z) > 6) return no$2("Impossible.");
-		if (knows(e, b.id)) return no$2("Tu connais déjà son secret.");
+		if (!b || isPlayer(b) || Math.hypot(b.x - e.x, b.z - e.z) > 6) return no$3("Impossible.");
+		if (knows(e, b.id)) return no$3("Tu connais déjà son secret.");
 		const p = .12 + Math.max(0, S.rel[b.id][e.id]) / 160 + e.tr.ruse * .25;
 		if (Math.random() < p) {
 			e.known = [...e.known || [], b.id];
@@ -55694,8 +55701,8 @@ ACTIVITIES.push({
 	when: () => true,
 	run: (W, e, _c, a) => {
 		const S = W.S, b = S.ents[+a?.to];
-		if (!b || !knows(e, b.id)) return no$2("Tu ne connais pas son secret.");
-		if (e.told?.includes(b.id)) return no$2("Tout le monde le sait déjà.");
+		if (!b || !knows(e, b.id)) return no$3("Tu ne connais pas son secret.");
+		if (e.told?.includes(b.id)) return no$3("Tout le monde le sait déjà.");
 		e.told = [...e.told || [], b.id];
 		W.addRel(b.id, e.id, -35);
 		W.remember(b.id, {
@@ -55724,9 +55731,9 @@ ACTIVITIES.push({
 	when: () => true,
 	run: (W, e, _c, a) => {
 		const S = W.S, b = S.ents[+a?.to];
-		if (!b || !isBirthday(b, S.day)) return no$2("Ce n'est pas son anniversaire.");
+		if (!b || !isBirthday(b, S.day)) return no$3("Ce n'est pas son anniversaire.");
 		const key = b.id + ":" + S.day;
-		if (e.wished === key) return no$2("Tu lui as déjà souhaité.");
+		if (e.wished === key) return no$3("Tu lui as déjà souhaité.");
 		e.wished = key;
 		W.addRel(b.id, e.id, 12);
 		return {
@@ -55749,7 +55756,7 @@ ACTIVITIES.push({
 			"ruse",
 			"loy",
 			"rom"
-		].includes(k)) return no$2("Trait inconnu.");
+		].includes(k)) return no$3("Trait inconnu.");
 		e.tr[k] = cl(Math.round((e.tr[k] + (a.d > 0 ? .1 : -.1)) * 10) / 10);
 		return {
 			ok: true,
@@ -55843,6 +55850,646 @@ function soulTick(W) {
 		news,
 		born
 	};
+}
+// src/sim/fun.ts
+var no$2 = (t) => ({
+	ok: false,
+	t
+});
+var nowH$1 = (W) => W.S.day * 24 + W.S.hour;
+var add = (i) => {
+	const it = {
+		...i,
+		cat: i.cat
+	};
+	ITEMS.push(it);
+	ITEM[it.k] = it;
+};
+var CROPS = {
+	carotte: {
+		n: "Carotte",
+		e: "🥕",
+		seed: 20,
+		h: 6,
+		v: 45,
+		q: 2
+	},
+	fraise: {
+		n: "Fraise",
+		e: "🍓",
+		seed: 60,
+		h: 8,
+		v: 60,
+		q: 3
+	},
+	tomate: {
+		n: "Tomate",
+		e: "🍅",
+		seed: 40,
+		h: 10,
+		v: 70,
+		q: 2
+	},
+	citrouille: {
+		n: "Citrouille",
+		e: "🎃",
+		seed: 100,
+		h: 20,
+		v: 320,
+		q: 1
+	}
+};
+for (const [k, c] of Object.entries(CROPS)) add({
+	k,
+	n: c.n,
+	e: c.e,
+	v: c.v,
+	cat: "recolte"
+});
+var plotsOf = (e) => 3 + (e.hlv || 0);
+/** avancement d'une culture, de 0 à 1 (arrosée : 30 % plus vite) */
+var grown = (W, p) => Math.min(1, (nowH$1(W) - p.t) / (CROPS[p.k].h * (p.w ? .7 : 1)));
+var RECIPES = [
+	{
+		k: "tarte",
+		n: "Tarte aux pommes",
+		e: "🥧",
+		v: 90,
+		need: {
+			pomme: 2,
+			ble: 1
+		}
+	},
+	{
+		k: "grillade",
+		n: "Poisson grillé",
+		e: "🍢",
+		v: 110,
+		need: {
+			truite: 1,
+			bois: 1
+		}
+	},
+	{
+		k: "soupe",
+		n: "Soupe du potager",
+		e: "🍲",
+		v: 260,
+		need: {
+			carotte: 1,
+			tomate: 1
+		}
+	},
+	{
+		k: "confiture",
+		n: "Confiture de fraises",
+		e: "🍯",
+		v: 300,
+		need: {
+			fraise: 2,
+			pomme: 1
+		}
+	},
+	{
+		k: "tourte",
+		n: "Tourte à la citrouille",
+		e: "🥮",
+		v: 560,
+		need: {
+			citrouille: 1,
+			ble: 1
+		}
+	},
+	{
+		k: "festin",
+		n: "Festin de l'archipel",
+		e: "🍽️",
+		v: 1200,
+		need: {
+			soupe: 1,
+			grillade: 1,
+			tarte: 1
+		}
+	}
+];
+for (const r of RECIPES) add({
+	k: r.k,
+	n: r.n,
+	e: r.e,
+	v: r.v,
+	cat: "plat"
+});
+var isDish = (k) => RECIPES.some((r) => r.k === k);
+var canCook = (e, r) => Object.entries(r.need).every(([k, n]) => (e.inv?.[k] || 0) >= n);
+var fed = (W, e) => (e.fed || 0) > nowH$1(W);
+var PETS = {
+	chick: {
+		n: "Poussin",
+		e: "🐥",
+		cost: 300
+	},
+	bunny: {
+		n: "Lapin",
+		e: "🐰",
+		cost: 500
+	},
+	pig: {
+		n: "Cochon",
+		e: "🐷",
+		cost: 600
+	},
+	cat: {
+		n: "Chat",
+		e: "🐱",
+		cost: 800
+	},
+	dog: {
+		n: "Chien",
+		e: "🐶",
+		cost: 800
+	},
+	fox: {
+		n: "Renard",
+		e: "🦊",
+		cost: 1500
+	},
+	parrot: {
+		n: "Perroquet",
+		e: "🦜",
+		cost: 1500
+	},
+	penguin: {
+		n: "Manchot",
+		e: "🐧",
+		cost: 2500
+	},
+	monkey: {
+		n: "Singe",
+		e: "🐒",
+		cost: 3e3
+	}
+};
+var PET_NAMES = [
+	"Rex",
+	"Mimi",
+	"Caramel",
+	"Pixel",
+	"Biscuit",
+	"Noisette",
+	"Flocon",
+	"Plume",
+	"Gribouille",
+	"Pépin",
+	"Tornade",
+	"Câlin"
+];
+var HORSE = 2e3;
+var CART = 1500;
+var RACE_AT = [
+	"Arènes",
+	"Grand-Place",
+	"Marché",
+	"Prairie",
+	"Bazar",
+	"Chalets"
+];
+var MEDALS = [
+	{
+		t: 20,
+		n: "or",
+		e: "🥇",
+		g: 300
+	},
+	{
+		t: 30,
+		n: "argent",
+		e: "🥈",
+		g: 150
+	},
+	{
+		t: 45,
+		n: "bronze",
+		e: "🥉",
+		g: 60
+	}
+];
+var STAGES = [
+	"Arènes",
+	"Taverne",
+	"Grand-Place",
+	"Plage",
+	"Jardins",
+	"Bazar"
+];
+var BANDS = [
+	"Les Doublons Fous",
+	"Marée Haute",
+	"Les Copies Conformes",
+	"Phare Ouest",
+	"Givre & Sable",
+	"Les Sosies",
+	"Tambours de Rocnoir"
+];
+function concertOf(day, hour) {
+	if (hour < 20) return null;
+	const at = STAGES[day % STAGES.length];
+	return {
+		at,
+		band: BANDS[(day * 3 + 1) % BANDS.length],
+		place: PLACES.find((p) => p.n === at)
+	};
+}
+/** où vont les habitants un soir de concert (appelé par pickPlace) */
+function concertPull(day, hour, isl) {
+	const c = concertOf(day, hour);
+	return c && Math.random() < ((c.place.isl || 0) === isl ? .5 : .12) ? c.place : null;
+}
+setPull(concertPull);
+var TBETS = [
+	20,
+	50,
+	100
+];
+var BETS = TBETS;
+ACTIVITIES.push({
+	k: "garden",
+	l: "Potager",
+	e: "🌱",
+	cd: 0,
+	hidden: true,
+	when: (_c, e) => e.house !== void 0,
+	run: (W, e, _c, a) => {
+		e.garden ??= [];
+		if (a?.op === "plant") {
+			const c = CROPS[a.k];
+			if (!c) return no$2("Graine inconnue.");
+			if (e.garden.length >= plotsOf(e)) return no$2("Plus de place dans ton potager.");
+			if (e.gold < c.seed) return no$2(`Les graines coûtent ${money(c.seed)}.`);
+			e.gold -= c.seed;
+			e.garden.push({
+				k: a.k,
+				t: nowH$1(W)
+			});
+			return {
+				ok: true,
+				t: `🌱 ${c.n} plantée. Récolte dans ${c.h} h.`
+			};
+		}
+		if (a?.op === "water") {
+			let n = 0;
+			for (const p of e.garden) if (!p.w && grown(W, p) < 1) {
+				const g = grown(W, p);
+				p.w = true;
+				p.t = nowH$1(W) - g * CROPS[p.k].h * .7;
+				n++;
+			}
+			return n ? {
+				ok: true,
+				t: `💧 Tu arroses ${n} plant${n > 1 ? "s" : ""} : ils pousseront plus vite.`
+			} : no$2("Rien à arroser.");
+		}
+		if (a?.op === "harvest") {
+			const ripe = e.garden.filter((p) => grown(W, p) >= 1);
+			if (!ripe.length) return no$2("Rien n'est mûr.");
+			for (const p of ripe) addItem(e, p.k, CROPS[p.k].q);
+			e.garden = e.garden.filter((p) => grown(W, p) < 1);
+			return {
+				ok: true,
+				t: `🧺 Récolte : ${ripe.map((p) => CROPS[p.k].e.repeat(CROPS[p.k].q)).join(" ")}`
+			};
+		}
+		return no$2("Opération inconnue.");
+	}
+}, {
+	k: "cook",
+	l: "Cuisine",
+	e: "🍳",
+	cd: 0,
+	hidden: true,
+	when: () => true,
+	run: (W, e, _c, a) => {
+		if (a?.op === "make") {
+			const r = RECIPES.find((x) => x.k === a.k);
+			if (!r) return no$2("Recette inconnue.");
+			if (!canCook(e, r)) return no$2("Il te manque des ingrédients.");
+			for (const [k, n] of Object.entries(r.need)) addItem(e, k, -n);
+			addItem(e, r.k);
+			return {
+				ok: true,
+				t: `${r.e} Tu as préparé : ${r.n}.`
+			};
+		}
+		if (a?.op === "eat") {
+			if (!isDish(a.k) || !e.inv?.[a.k]) return no$2("Tu n'as pas ce plat.");
+			addItem(e, a.k, -1);
+			const h = Math.max(4, Math.round(ITEM[a.k].v / 40));
+			e.fed = Math.max(nowH$1(W), e.fed || 0) + h;
+			return {
+				ok: true,
+				t: `${ITEM[a.k].e} Délicieux ! En pleine forme pendant ${h} h : tes métiers rapportent 25 % de plus.`
+			};
+		}
+		if (a?.op === "sell") {
+			const it = ITEM[a.k];
+			if (!it || !["plat", "recolte"].includes(it.cat) || !e.inv?.[a.k]) return no$2("Tu n'en as pas.");
+			const n = e.inv[a.k];
+			addItem(e, a.k, -n);
+			e.gold += it.v * n;
+			return {
+				ok: true,
+				t: `${it.e} Vendu ${n > 1 ? "×" + n + " " : ""}pour ${money(it.v * n)}.`,
+				g: it.v * n
+			};
+		}
+		if (a?.op === "treat") {
+			const o = W.S.ents[a.to | 0];
+			if (!o || o.id === e.id || Math.hypot(o.x - e.x, o.z - e.z) > 8) return no$2("Approche-toi de la personne.");
+			const k = Object.keys(e.inv || {}).filter(isDish).sort((x, y) => ITEM[y].v - ITEM[x].v)[0];
+			if (!k) return no$2("Tu n'as aucun plat à offrir.");
+			addItem(e, k, -1);
+			const v = Math.min(25, 6 + Math.round(ITEM[k].v / 40));
+			W.addRel(o.id, e.id, v);
+			W.addRel(e.id, o.id, 3);
+			return {
+				ok: true,
+				t: `${ITEM[k].e} ${o.name} se régale : « Merci, c'est délicieux ! » (+${v})`,
+				ev: `a offert ${ITEM[k].n.toLowerCase()} à ${o.name}`
+			};
+		}
+		return no$2("Opération inconnue.");
+	}
+}, {
+	k: "pet",
+	l: "Refuge des animaux",
+	e: "🐾",
+	cd: 0,
+	ui: true,
+	at: [
+		"Ferme",
+		"Étable",
+		"Prairie",
+		"Bazar",
+		"Jardins"
+	],
+	run: (_W, e, _c, a) => {
+		if (a?.op === "adopt") {
+			const p = PETS[a.k];
+			if (!p) return no$2("Animal inconnu.");
+			if (e.pet) return no$2("Tu as déjà un compagnon.");
+			if (e.gold < p.cost) return no$2(`Il te faut ${money(p.cost)}.`);
+			e.gold -= p.cost;
+			e.pet = {
+				k: a.k,
+				n: pick(PET_NAMES)
+			};
+			return {
+				ok: true,
+				t: `${p.e} ${e.pet.n} t'adopte ! Il te suivra partout et te rapportera des trouvailles.`,
+				ev: `a adopté un ${p.n.toLowerCase()} nommé ${e.pet.n}`,
+				g: -p.cost
+			};
+		}
+		if (a?.op === "name") {
+			if (!e.pet) return no$2("Tu n'as pas de compagnon.");
+			const n = String(a.n || "").replace(/[^\p{L}\p{N} '-]/gu, "").trim().slice(0, 12);
+			if (!n) return no$2("Nom invalide.");
+			e.pet.n = n;
+			return {
+				ok: true,
+				t: `Ton compagnon s'appelle maintenant ${n}.`
+			};
+		}
+		if (a?.op === "free") {
+			if (!e.pet) return no$2("Tu n'as pas de compagnon.");
+			const n = e.pet.n;
+			delete e.pet;
+			return {
+				ok: true,
+				t: `${n} retourne au refuge.`
+			};
+		}
+		return no$2("Opération inconnue.");
+	}
+}, {
+	k: "stable",
+	l: "Écurie",
+	e: "🐴",
+	cd: 0,
+	ui: true,
+	at: [
+		"Étable",
+		"Ferme",
+		"Prairie"
+	],
+	run: (_W, e, _c, a) => {
+		if (a?.op === "horse") {
+			if (e.horse) return no$2("Tu as déjà un cheval.");
+			if (e.gold < 2e3) return no$2(`Un cheval coûte ${money(HORSE)}.`);
+			e.gold -= HORSE;
+			e.horse = true;
+			return {
+				ok: true,
+				t: "🐴 Tu as un cheval ! Le bouton de monture te fait galoper, plus vite qu'à vélo.",
+				ev: "a acheté un cheval",
+				g: -2e3
+			};
+		}
+		if (a?.op === "cart") {
+			if (!e.horse) return no$2("Il faut d'abord un cheval.");
+			if (e.cart) return no$2("Tu as déjà une charrette.");
+			if (e.gold < 1500) return no$2(`Une charrette coûte ${money(CART)}.`);
+			e.gold -= CART;
+			e.cart = true;
+			return {
+				ok: true,
+				t: "🛒 Charrette attelée : tu vends le contenu de ton sac 15 % plus cher.",
+				g: -1500
+			};
+		}
+		return no$2("Opération inconnue.");
+	}
+}, {
+	k: "race",
+	l: "Course contre la montre",
+	e: "🏁",
+	cd: 0,
+	ui: true,
+	at: RACE_AT,
+	run: (W, e, _c, a) => {
+		if (a?.op !== "finish") return no$2("Opération inconnue.");
+		const t = Math.round(+a.t * 10) / 10;
+		if (!isFinite(t) || t < 9 || t > 600) return no$2("Temps invalide.");
+		const S = W.S, h = Math.floor(nowH$1(W)), m = MEDALS.find((x) => t <= x.t), board = S.race ??= [];
+		const best = board.find((b) => b.id === e.id);
+		if (!best || t < best.t) {
+			if (best) best.t = t;
+			else board.push({
+				id: e.id,
+				t
+			});
+			board.sort((x, y) => x.t - y.t);
+			board.length = Math.min(board.length, 10);
+		}
+		const g = e.raceH === h ? 0 : m ? m.g : 20;
+		e.raceH = h;
+		e.gold += g;
+		const rec = board[0].id === e.id && board[0].t === t;
+		return {
+			ok: true,
+			t: `🏁 ${t.toFixed(1)} s${m ? ` : médaille ${m.e}` : ""}${g ? ` · prime de ${money(g)}` : " · prime déjà touchée cette heure-ci"}${rec ? " · RECORD de l'archipel !" : ""}`,
+			g,
+			ev: rec ? `bat le record de la course en ${t.toFixed(1)} s` : void 0
+		};
+	}
+}, {
+	k: "tavern",
+	l: "Jeux de taverne",
+	e: "🎯",
+	cd: 0,
+	ui: true,
+	at: [
+		"Taverne",
+		"Chalets",
+		"Quai",
+		"Manoir"
+	],
+	run: (W, e, _c, a) => {
+		const bet = BETS.includes(+a?.bet) ? +a.bet : 0;
+		if (!bet) return no$2("Mise inconnue.");
+		if (e.gold < bet) return no$2(`Il te faut ${money(bet)} pour jouer.`);
+		let win = 0, t = "";
+		if (a.g === "darts") {
+			e.xp ??= {};
+			const sk = Math.min(20, e.xp.darts || 0), d = [
+				0,
+				0,
+				0
+			].map(() => Math.min(60, Math.floor(Math.random() * 50 + sk * 1.2 + (Math.random() < .08 ? 30 : 0)))), s = d[0] + d[1] + d[2];
+			e.xp.darts = (e.xp.darts || 0) + 1;
+			win = s >= 110 ? bet * 3 : s >= 75 ? bet * 2 : 0;
+			t = `🎯 ${d.join(" + ")} = ${s} points.`;
+		} else if (a.g === "arm") {
+			const near = W.S.ents.filter((o) => o.id !== e.id && !isPlayer(o) && Math.hypot(o.x - e.x, o.z - e.z) < 25), o = near.length ? pick(near) : null, p = .42 + e.tr.agr * .2 - (o ? o.tr.agr * .1 : .05);
+			const ok = Math.random() < p;
+			win = ok ? bet * 2 : 0;
+			if (o) W.addRel(o.id, e.id, ok ? 2 : 1);
+			t = `💪 Bras de fer contre ${o ? o.name : "le patron"} : ${ok ? "tu plaques son poignet sur la table !" : "ton bras cède…"}`;
+		} else if (a.g === "pfc") {
+			const L = [
+				"pierre",
+				"feuille",
+				"ciseaux"
+			], E = {
+				pierre: "✊",
+				feuille: "✋",
+				ciseaux: "✌️"
+			}, me = L.includes(a.pick) ? a.pick : "pierre", o = pick(L), r = (L.indexOf(me) - L.indexOf(o) + 3) % 3;
+			win = r === 1 ? bet * 2 : r === 0 ? bet : 0;
+			t = `${E[me]} contre ${E[o]} : ${r === 1 ? "gagné" : r === 0 ? "égalité, mise rendue" : "perdu"}.`;
+		} else return no$2("Jeu inconnu.");
+		e.gold += win - bet;
+		return {
+			ok: true,
+			t: `${t} ${win > bet ? `Tu gagnes ${money(win - bet)} !` : win === bet ? "" : `Tu perds ${money(bet)}.`}`,
+			g: win - bet
+		};
+	}
+}, {
+	k: "listen",
+	l: "Écouter le concert",
+	e: "🎶",
+	cd: 40,
+	when: (c, e) => {
+		const k = concertOf(c.day, c.hour);
+		return !!k && Math.hypot(k.place.x - e.x, k.place.z - e.z) < k.place.r + 6;
+	},
+	run: (W, e) => {
+		const around = W.S.ents.filter((o) => o.id !== e.id && !isPlayer(o) && Math.hypot(o.x - e.x, o.z - e.z) < 18).slice(0, 6);
+		for (const o of around) {
+			W.addRel(o.id, e.id, 2);
+			W.addRel(e.id, o.id, 1);
+		}
+		return {
+			ok: true,
+			t: `🎶 Tu danses avec la foule${around.length ? ` : ${around.length} habitant${around.length > 1 ? "s" : ""} t'apprécie${around.length > 1 ? "nt" : ""} un peu plus` : ""}.`
+		};
+	}
+}, {
+	k: "stage",
+	l: "Monter sur scène",
+	e: "🎤",
+	cd: 90,
+	when: (c, e) => {
+		const k = concertOf(c.day, c.hour);
+		return !!k && Math.hypot(k.place.x - e.x, k.place.z - e.z) < k.place.r + 6;
+	},
+	run: (W, e) => {
+		const fans = W.S.rel.filter((r, i) => i !== e.id && r[e.id] >= 30).length, crowd = W.S.ents.filter((o) => o.id !== e.id && Math.hypot(o.x - e.x, o.z - e.z) < 20).length, g = 30 + fans * 8 + crowd * 6 + Math.floor(Math.random() * 40);
+		e.gold += g;
+		return {
+			ok: true,
+			t: `🎤 Tu chantes devant ${crowd} personne${crowd > 1 ? "s" : ""} : ${money(g)} de pourboires !`,
+			ev: "est monté·e sur scène au concert",
+			g
+		};
+	}
+});
+for (const a of ACTIVITIES) ACT[a.k] = a;
+/** bien nourri : les métiers rapportent 25 % de plus */
+function installFun(W) {
+	const work = W.work.bind(W);
+	W.work = (id, job) => {
+		let g = work(id, job);
+		const e = W.S.ents[id];
+		if (g > 0 && fed(W, e)) {
+			const x = Math.round(g * .25);
+			e.gold += x;
+			g += x;
+		}
+		return g;
+	};
+}
+var FINDS = [
+	"coquillage",
+	"pomme",
+	"fleur",
+	"bois",
+	"piece",
+	"piece",
+	"perle",
+	"bague"
+];
+/** heure par heure : trouvailles des familiers, annonce du concert, potagers des habitants */
+function funTick(W) {
+	const S = W.S, h = Math.floor(nowH$1(W)), out = [];
+	if (S.funH === void 0) S.funH = h;
+	if (h <= S.funH) return out;
+	S.funH = h;
+	const hour = h % 24;
+	for (const e of S.ents) {
+		if (e.pet && Math.random() < .1) {
+			const k = pick(FINDS);
+			addItem(e, k);
+			if (isPlayer(e)) out.push({
+				t: `${PETS[e.pet.k]?.e || "🐾"} ${e.pet.n} t'a rapporté : ${ITEM[k].e} ${ITEM[k].n.toLowerCase()} !`,
+				to: e.id
+			});
+		}
+		const ripe = (e.garden || []).filter((p) => !p.told && grown(W, p) >= 1);
+		for (const p of ripe) p.told = true;
+		if (isPlayer(e) && ripe.length) out.push({
+			t: "🧺 Ton potager est prêt à être récolté !",
+			to: e.id
+		});
+	}
+	if (hour === 20) {
+		const c = concertOf(S.day, 20);
+		out.push({
+			t: `🎶 Concert ce soir ${c.place.a} : ${c.band} jouent jusqu'à minuit !`,
+			all: true
+		});
+	}
+	return out;
 }
 // src/sim/home.ts
 var no$1 = (t) => ({
@@ -56402,7 +57049,7 @@ function arrest(W, thief, victim, hours, out) {
 		to: thief.id
 	});
 }
-var pending = [];
+var pending$1 = [];
 function installCivic(W) {
 	const act = W.act.bind(W), work = W.work.bind(W);
 	W.act = (type, ai, bi, asDouble, opt) => {
@@ -56421,7 +57068,7 @@ function installCivic(W) {
 		if (ev.type === "steal") {
 			const isl = placeOf(a.x, a.z).isl || 0, witness = W.S.ents.some((o) => o.id !== ai && o.id !== bi && !jailed(W, o) && Math.hypot(o.x - a.x, o.z - a.z) < 10);
 			const night = W.S.hour >= 20 || W.S.hour < 6;
-			if (hasLaw(W, isl, "couvrefeu") && night || witness && Math.random() < .25) arrest(W, a, b, 3, pending);
+			if (hasLaw(W, isl, "couvrefeu") && night || witness && Math.random() < .25) arrest(W, a, b, 3, pending$1);
 		}
 		return ev;
 	};
@@ -56682,7 +57329,7 @@ var popularity = (W, isl, id) => {
 	return V.length ? V.reduce((a, e) => a + W.S.rel[e.id][id], 0) / V.length : 0;
 };
 function civicTick(W) {
-	const S = W.S, C = civ(W), out = pending.splice(0), h = Math.floor(nowH(W));
+	const S = W.S, C = civ(W), out = pending$1.splice(0), h = Math.floor(nowH(W));
 	if (C.h === void 0) {
 		C.h = h;
 		C.first = h + 12;
@@ -56874,6 +57521,8 @@ var m$ = (v) => money(v, true);
 var bagItems = (e) => Object.entries(e.inv || {}).filter(([k, n]) => ITEM[k] && n > 0);
 /** état local des panneaux (onglet du casino, mise choisie…) */
 var ui = {
+	tgame: "darts",
+	tbet: 20,
 	game: "des",
 	bet: 100,
 	doors: (_) => ({
@@ -56891,7 +57540,13 @@ var TITLES = {
 	hall: "🏛️ Mairie",
 	home: "🏠 Ma maison",
 	style: "👗 Garde-robe",
-	trophies: "🏆 Trophées et titres"
+	trophies: "🏆 Trophées et titres",
+	garden: "🌱 Mon potager",
+	cook: "🍳 Ma cuisine",
+	pet: "🐾 Refuge des animaux",
+	stable: "🐴 Écurie",
+	race: "🏁 Course contre la montre",
+	tavern: "🎯 Jeux de taverne"
 };
 function panelHTML(k, W, e, _c) {
 	const S = W.S;
@@ -56938,7 +57593,7 @@ function panelHTML(k, W, e, _c) {
 			pick
 		}, cls, e.gold < bet);
 		return `<header class="seg">${tabs.map(([t, l]) => `<button class="tab ${t === g ? "on" : ""}" data-ui="game" data-v="${t}">${l}</button>`).join("")}</header>
-    <p class="note">Tu as ${m$(e.gold)}. Mise :</p><div class="acts">${BETS.map((b) => `<button class="${b === bet ? "good" : "ghost"}" data-ui="bet" data-v="${b}">${m$(b)}</button>`).join("")}</div>
+    <p class="note">Tu as ${m$(e.gold)}. Mise :</p><div class="acts">${BETS$1.map((b) => `<button class="${b === bet ? "good" : "ghost"}" data-ui="bet" data-v="${b}">${m$(b)}</button>`).join("")}</div>
     ${g === "des" ? `<p>Deux dés. Devine la somme :</p><div class="acts">${play("Moins de 7 (×2)", "bas")}${play("Pile 7 (×5)", "sept", "good")}${play("Plus de 7 (×2)", "haut")}</div>` : g === "roulette" ? `<p>Où tombera la bille ?</p><div class="acts">${play("🔴 Rouge (×2)", "rouge")}${play("⚫ Noir (×2)", "noir")}${play("Pair (×2)", "pair")}${play("Impair (×2)", "impair")}</div><p class="note">Ou un numéro plein, payé 36 fois la mise :</p><div class="acts nums">${Array.from({ length: 37 }, (_, n) => play(String(n), String(n), "ghost")).join("")}</div>` : `<p>Tire une carte. Si elle bat celle du croupier, tu doubles ta mise.</p><div class="acts">${play("🃏 Tirer une carte (×2)", "x", "good")}</div>`}
 `;
 	}
@@ -56998,6 +57653,73 @@ function panelHTML(k, W, e, _c) {
 		const o = shopNear(W, e, ui.doors);
 		if (!o) return "<p class=\"note\">Cette boutique est fermée.</p>";
 		return `<p class="note">La boutique de ${esc$1(o.name)}. Tu as ${m$(e.gold)}.</p><ul class="rows">${Object.entries(o.shop || {}).map(([key, s]) => `<li><i>${ITEM[key].e}</i><div><b>${esc$1(ITEM[key].n)} ×${s.n}</b><small>vaut ${m$(ITEM[key].v)}</small></div>${btn("Acheter " + m$(s.p), "shopbuy", { item: key }, "good", e.gold < s.p)}</li>`).join("")}</ul>`;
+	}
+	if (k === "garden") {
+		if (e.house === void 0) return "<p class=\"note\">Il te faut une maison pour avoir un potager.</p>";
+		const G = e.garden || [], free = plotsOf(e) - G.length, ripe = G.filter((p) => grown(W, p) >= 1).length, dry = G.filter((p) => !p.w && grown(W, p) < 1).length;
+		return `<p class="note">Ton potager est à côté de ta maison : ${G.length}/${plotsOf(e)} plants (une maison plus grande donne plus de place). Tu as ${m$(e.gold)}.</p>
+    <ul class="rows">${G.length ? G.map((p) => {
+			const c = CROPS[p.k], g = grown(W, p), left = Math.max(0, Math.ceil(c.h * (p.w ? .7 : 1) * (1 - g)));
+			return `<li><i>${g >= 1 ? c.e : g > .5 ? "🌿" : "🌱"}</i><div><b>${c.n}${p.w ? " 💧" : ""}</b><small>${g >= 1 ? "mûre : à récolter" : `pousse : ${Math.round(g * 100)} % · encore ${left} h`}</small></div></li>`;
+		}).join("") : "<li>Rien de planté pour le moment.</li>"}</ul>
+    <div class="acts">${btn(`🧺 Récolter${ripe ? " (" + ripe + ")" : ""}`, "garden", { op: "harvest" }, "good", !ripe)}${btn("💧 Arroser", "garden", { op: "water" }, "", !dry)}</div>
+    <h3>Planter</h3><ul class="rows">${Object.entries(CROPS).map(([key, c]) => `<li><i>${c.e}</i><div><b>${c.n}</b><small>pousse en ${c.h} h · donne ${c.q} × ${m$(c.v)}</small></div>${btn(`Graines ${m$(c.seed)}`, "garden", {
+			op: "plant",
+			k: key
+		}, "good", free <= 0 || e.gold < c.seed)}</li>`).join("")}</ul>`;
+	}
+	if (k === "cook") {
+		const mine = Object.entries(e.inv || {}).filter(([key, n]) => n > 0 && ITEM[key] && ["plat", "recolte"].includes(ITEM[key].cat)), left = fed(W, e) ? Math.ceil(e.fed - (S.day * 24 + S.hour)) : 0;
+		return `<p class="note">Cuisine avec ce que tu pêches, cueilles et fais pousser. Un plat se mange (tes métiers rapportent 25 % de plus), se vend, ou s'offre à quelqu'un près de toi.${left ? ` Tu es en pleine forme pour encore ${left} h.` : ""}</p>
+    <h3>Recettes</h3><ul class="rows">${RECIPES.map((r) => `<li><i>${r.e}</i><div><b>${r.n}</b><small>${Object.entries(r.need).map(([key, n]) => `${ITEM[key].e} ${n} ${ITEM[key].n.toLowerCase()} (${e.inv?.[key] || 0})`).join(" + ")}</small><small>vaut ${m$(r.v)}</small></div>${btn("Cuisiner", "cook", {
+			op: "make",
+			k: r.k
+		}, "good", !canCook(e, r))}</li>`).join("")}</ul>
+    <h3>Ton garde-manger</h3>${mine.length ? `<ul class="rows">${mine.map(([key, n]) => `<li><i>${ITEM[key].e}</i><div><b>${ITEM[key].n} ×${n}</b><small>vaut ${m$(ITEM[key].v)} pièce</small></div>${ITEM[key].cat === "plat" ? btn("Manger", "cook", {
+			op: "eat",
+			k: key
+		}, "good") : ""}${btn("Vendre", "cook", {
+			op: "sell",
+			k: key
+		}, "ghost")}</li>`).join("")}</ul>` : "<p class=\"note\">Rien pour le moment.</p>"}`;
+	}
+	if (k === "pet") {
+		const p = e.pet;
+		return `${p ? `<div class="stats"><div class="stat"><b>${PETS[p.k]?.e || "🐾"} ${esc$1(p.n)}</b><small>ton compagnon</small></div></div><p class="note">${esc$1(p.n)} te suit partout et te rapporte parfois une trouvaille.</p><div class="acts"><input id="petName" maxlength="12" placeholder="Nouveau nom"><button data-pet="name" class="good">Renommer</button>${btn("Rendre au refuge", "pet", { op: "free" }, "ghost")}</div>` : `<p class="note">Adopte un compagnon : il te suivra partout et te rapportera des trouvailles. Tu as ${m$(e.gold)}.</p>`}
+    <ul class="rows">${Object.entries(PETS).map(([key, a]) => `<li><i>${a.e}</i><div><b>${a.n}</b><small>${m$(a.cost)}</small></div>${btn("Adopter", "pet", {
+			op: "adopt",
+			k: key
+		}, "good", !!p || e.gold < a.cost)}</li>`).join("")}</ul>`;
+	}
+	if (k === "stable") return `<p class="note">Tu as ${m$(e.gold)}.</p><ul class="rows">
+    <li><i>🐴</i><div><b>Cheval</b><small>${e.horse ? "Il t'attend : touche le bouton de monture pour galoper." : "Plus rapide que le vélo, sur toutes les îles."}</small></div>${e.horse ? "" : btn(m$(HORSE), "stable", { op: "horse" }, "good", e.gold < HORSE)}</li>
+    <li><i>🛒</i><div><b>Charrette</b><small>${e.cart ? "Attelée : ton sac se vend 15 % plus cher." : "Attelée au cheval : ton sac se vend 15 % plus cher."}</small></div>${e.cart ? "" : btn(m$(CART), "stable", { op: "cart" }, "good", !e.horse || e.gold < 1500)}</li></ul>`;
+	if (k === "race") {
+		const B = S.race || [];
+		return `<p class="note">Cinq balises lumineuses apparaissent autour d'ici. Passe-les dans l'ordre, le plus vite possible : à pied, à vélo ou à cheval.</p>
+    <div class="acts"><button data-race="go" class="good">🏁 Départ !</button></div>
+    <ul class="rows">${MEDALS.map((m) => `<li><i>${m.e}</i><div><b>Moins de ${m.t} s</b><small>prime de ${m$(m.g)}, une fois par heure</small></div></li>`).join("")}</ul>
+    <h3>Records de l'archipel</h3>${B.length ? `<ul class="rows">${B.map((b, i) => `<li><i>${[
+			"🥇",
+			"🥈",
+			"🥉"
+		][i] || "🏁"}</i><div><b>${b.id === e.id ? "Toi" : esc$1(S.ents[b.id]?.name || "?")}</b><small>${b.t.toFixed(1)} s</small></div></li>`).join("")}</ul>` : "<p class=\"note\">Personne n'a encore couru. Sois le premier !</p>"}`;
+	}
+	if (k === "tavern") {
+		const g = ui.tgame, bet = ui.tbet, tabs = [
+			["darts", "🎯 Fléchettes"],
+			["arm", "💪 Bras de fer"],
+			["pfc", "✊ Pierre-feuille-ciseaux"]
+		], c = concertOf(S.day, S.hour);
+		const play = (l, pick = "", cls = "good") => btn(l, "tavern", {
+			g,
+			bet,
+			pick
+		}, cls, e.gold < bet);
+		return `<header class="seg">${tabs.map(([t, l]) => `<button class="tab ${t === g ? "on" : ""}" data-ui="tgame" data-v="${t}">${l}</button>`).join("")}</header>
+    <p class="note">Tu as ${m$(e.gold)}. Mise :</p><div class="acts">${TBETS.map((b) => `<button class="${b === bet ? "good" : "ghost"}" data-ui="tbet" data-v="${b}">${m$(b)}</button>`).join("")}</div>
+    ${g === "darts" ? `<p>Trois fléchettes. 75 points doublent ta mise, 110 la triplent. Tu progresses à chaque partie.</p><div class="acts">${play("🎯 Lancer")}</div>` : g === "arm" ? `<p>Défie un habitant présent. Un caractère agressif aide.</p><div class="acts">${play("💪 Défier")}</div>` : `<p>Choisis ton coup :</p><div class="acts">${play("✊ Pierre", "pierre", "")}${play("✋ Feuille", "feuille", "")}${play("✌️ Ciseaux", "ciseaux", "")}</div>`}
+    ${c ? `<p class="note">🎶 Ce soir, ${esc$1(c.band)} jouent ${esc$1(c.place.a)}.</p>` : ""}`;
 	}
 	if (k === "home") {
 		if (e.house === void 0) return "<p class=\"note\">Tu n'as pas encore de maison.</p>";
@@ -57119,6 +57841,99 @@ function civicHTML(f, W, e) {
 		return `<li class="gram ${p.by === e.id ? "you" : ""}"><i>${p.pic}</i><div><b>${p.by === e.id ? "Toi" : esc$1(by?.name || "?")}</b> ${esc$1(p.t)}<small>${ago(p.h)}</small></div><button class="${liked ? "good" : "ghost"}" data-do="like" data-arg='${JSON.stringify({ id: p.id })}'>❤️ ${p.likes.length}</button></li>`;
 	}).join("");
 }
+// src/render/pets.ts
+var pets = /* @__PURE__ */ new Map();
+var pending = /* @__PURE__ */ new Set();
+var cache = {};
+function play(p, name) {
+	const a = p.acts[name] || p.acts.idle;
+	if (!a || p.cur === name) return;
+	const prev = p.acts[p.cur];
+	a.reset().fadeIn(.2).play();
+	if (prev && prev !== a) prev.fadeOut(.2);
+	p.cur = name;
+}
+function syncPets(scene, ents) {
+	for (const [id, p] of pets) {
+		const e = ents[id];
+		if (!e?.pet || e.pet.k !== p.k) {
+			p.root.removeFromParent();
+			p.tag.remove();
+			pets.delete(id);
+		} else if (e.pet.n !== p.n) {
+			p.n = e.pet.n;
+			p.tag.textContent = p.n;
+		}
+	}
+	for (const e of ents) {
+		if (!e.pet || pets.has(e.id) || pending.has(e.id) || !KINDS[e.pet.k]) continue;
+		const k = e.pet.k, id = e.id;
+		pending.add(id);
+		(cache[k] ??= loadGLB(`cube-pets/animal-${k}.glb`)).then((src) => {
+			pending.delete(id);
+			if (pets.has(id)) return;
+			const model = clone(src.scene), box = new Box3().setFromObject(model);
+			model.scale.setScalar(KINDS[k].h / Math.max(.01, box.getSize(new Vector3()).y));
+			model.traverse((c) => {
+				if (c.isMesh) {
+					c.castShadow = true;
+					c.frustumCulled = false;
+				}
+			});
+			const root = new Group();
+			root.add(model);
+			scene.add(root);
+			const mixer = new AnimationMixer(model), acts = {};
+			for (const clip of src.animations) acts[clip.name] = mixer.clipAction(clip);
+			const tag = document.createElement("div");
+			tag.className = "tag pet";
+			tag.textContent = e.pet?.n || "";
+			const lab = new CSS2DObject(tag);
+			lab.position.y = KINDS[k].h + .35;
+			root.add(lab);
+			const p = {
+				k,
+				n: e.pet?.n || "",
+				root,
+				model,
+				mixer,
+				acts,
+				cur: "",
+				x: e.x - .8,
+				z: e.z - .8,
+				tag
+			};
+			play(p, "idle");
+			pets.set(id, p);
+		}).catch(() => pending.delete(id));
+	}
+}
+function updatePets(dt, ents, cx, cz) {
+	for (const [id, p] of pets) {
+		const e = ents[id];
+		if (!e) continue;
+		const dx = e.x - p.x, dz = e.z - p.z, d = Math.hypot(dx, dz), far = Math.hypot(e.x - cx, e.z - cz) > 60;
+		p.root.visible = !far;
+		if (far) {
+			p.x = e.x;
+			p.z = e.z;
+			continue;
+		}
+		if (d > 14) {
+			p.x = e.x - 1;
+			p.z = e.z - 1;
+		} else if (d > 1.5) {
+			const sp = Math.min(13, 1.5 + (d - 1.5) * 3.5) * dt;
+			p.x += dx / d * Math.min(sp, d - 1.4);
+			p.z += dz / d * Math.min(sp, d - 1.4);
+			p.model.rotation.y = Math.atan2(dx, dz);
+			play(p, "walk");
+		} else play(p, "idle");
+		p.root.position.set(p.x, walkY(p.x, p.z), p.z);
+		p.mixer.update(dt);
+		p.tag.style.visibility = Math.hypot(p.x - cx, p.z - cz) < 14 ? "" : "hidden";
+	}
+}
 // src/render/homes.ts
 var mats = /* @__PURE__ */ new Map();
 var mat = (c, em = 0) => {
@@ -57198,17 +58013,24 @@ var SLOTS = [
 ];
 var made = /* @__PURE__ */ new Map();
 /** met à jour le décor de chaque maison améliorée */
-function syncHomes(scene, ents, nameOf) {
+var CROP_COL = {
+	carotte: "#ff8c1a",
+	tomate: "#e53935",
+	fraise: "#ff4f7b",
+	citrouille: "#ff7a00"
+};
+function syncHomes(scene, ents, nameOf, gardenOf) {
 	const seen = /* @__PURE__ */ new Set();
 	for (const e of ents) {
-		if (e.house === void 0 || e.house >= LOTS.length || !((e.hlv || 0) > 0 || e.furn?.length || e.hcol !== void 0)) continue;
+		if (e.house === void 0 || e.house >= LOTS.length || !((e.hlv || 0) > 0 || e.furn?.length || e.hcol !== void 0 || e.garden?.length)) continue;
 		seen.add(e.id);
-		const name = nameOf(e), key = [
+		const name = nameOf(e), gk = gardenOf(e), key = [
 			e.house,
 			e.hlv,
 			(e.furn || []).join(),
 			e.hcol,
-			name
+			name,
+			gk
 		].join("|"), old = made.get(e.id);
 		if (old?.key === key) continue;
 		if (old) {
@@ -57244,6 +58066,18 @@ function syncHomes(scene, ents, nameOf) {
 			const a = new Group();
 			a.add(part(box(3, .25, .4), "#e6b422", 0, 1.95), part(sph(.22), "#e6b422", 0, 2.3));
 			put(a, 0, hd + 1.9);
+		}
+		if (gk) {
+			const plants = gk.split(","), bed = new Group();
+			bed.add(part(box(1.5, .14, plants.length * .75 + .3), "#6b4a2f", 0, .07));
+			plants.forEach((s, i) => {
+				const [k, st] = s.split(":"), z = (i - (plants.length - 1) / 2) * .75, r = st === "2" ? .26 : st === "1" ? .17 : .09;
+				for (const x of [-.35, .35]) {
+					bed.add(part(sph(r), "#4caf50", x, .14 + r * .8, z));
+					if (st === "2") bed.add(part(sph(k === "citrouille" ? .2 : .1), CROP_COL[k] || "#ff8c1a", x + .12, .2 + r, z + .1));
+				}
+			});
+			put(bed, -(hw + 1.7), 0);
 		}
 		scene.add(g);
 		const sign = document.createElement("div");
@@ -57558,6 +58392,35 @@ var Char = class Char {
 			this.model.position.y = 0;
 		}
 		if (!on) return;
+		if (this.e.horse) {
+			const g = new Group(), C = [
+				"#8b5a2b",
+				"#5a3a1c",
+				"#c9a27a",
+				"#3b3b3b"
+			][this.e.id % 4], D = "#2b1d14";
+			g.add(part(bx(.5, .5, 1.25), C, 0, .9, 0), part(bx(.26, .6, .3), C, 0, 1.3, .6), part(bx(.28, .28, .5), C, 0, 1.6, .82), part(bx(.08, .5, .5), D, 0, 1.42, .44), part(bx(.1, .5, .1), D, 0, .85, -.68));
+			for (const [x, z] of [
+				[-.17, .45],
+				[.17, .45],
+				[-.17, -.45],
+				[.17, -.45]
+			]) g.add(part(cy(.07, .06, .68, 6), C, x, .34, z));
+			g.add(part(bx(.1, .12, .06), D, -.1, 1.8, .7), part(bx(.1, .12, .06), D, .1, 1.8, .7));
+			if (this.e.cart) {
+				g.add(part(bx(.9, .35, 1.1), "#8a5a33", 0, .62, -1.75), part(bx(.06, .06, .7), "#5d4037", -.2, .7, -.95), part(bx(.06, .06, .7), "#5d4037", .2, .7, -.95));
+				for (const x of [-.5, .5]) {
+					const w = part(new TorusGeometry(.3, .05, 6, 14), D, x, .32, -1.75);
+					w.rotation.y = Math.PI / 2;
+					g.add(w);
+					this.wheels.push(w);
+				}
+			}
+			this.bike = g;
+			this.root.add(g);
+			this.model.position.y = .78;
+			return;
+		}
 		const g = new Group(), frame = bikeMat(this.e.id), dark = bikeMat(-1);
 		for (const z of [-.46, .46]) {
 			const w = new Mesh(new TorusGeometry(.3, .05, 6, 16), dark);
@@ -57790,6 +58653,10 @@ var sfx = {
 		tone(500, 200, .15, "sine", .08);
 		tone(900, 1400, .1, "sine", .05, .1);
 	},
+	note(f, bass = false) {
+		tone(f, f, .22, "triangle", .05);
+		if (bass) tone(f / 4, f / 4, .4, "sine", .07);
+	},
 	fanfare() {
 		[
 			523,
@@ -57933,6 +58800,7 @@ async function boot(data) {
 	const isNew = !S.started;
 	W = new World(S);
 	installCivic(W);
+	installFun(W);
 	showIntro(isNew);
 	const step0 = (t) => {
 		const e = document.getElementById("progT");
@@ -58162,7 +59030,7 @@ function step(dt) {
 			e.tz = z;
 		}
 		if (!e.you && e.rid && !e.route?.length && Math.hypot(e.tx - e.x, e.tz - e.z) < .3) e.rid = false;
-		const sp = e.you ? e.rid ? 10 : 5.4 : e.rid ? 4.5 : 1.9;
+		const sp = e.you ? e.rid ? e.horse ? 13 : 10 : 5.4 : e.rid ? 4.5 : 1.9;
 		if (e.you && (vx || vz)) {
 			e.detT = 0;
 			e.stuck = 0;
@@ -58234,6 +59102,8 @@ function step(dt) {
 		toastText(n.t);
 		sfx.fanfare();
 	}
+	for (const n of funTick(W)) if (n.to === W.meId) toastText(n.t);
+	else if (n.all) news(n.t);
 	const pl = placeOf(m.x, m.z);
 	if (Math.hypot(pl.x - m.x, pl.z - m.z) < pl.r + 2) W.habit(pl.n, dt);
 	W.advance(dt / 25);
@@ -58803,7 +59673,14 @@ var civKey = "";
 function civicChanged() {
 	const k = (S.civic?.mayors || []).join() + "|" + S.ents.filter((e) => jailed(W, e)).map((e) => e.id).join() + "|" + S.ents.map((e) => e.title || "").join();
 	for (const c of chars) c.setLook(c.e.look);
-	if (ready) syncHomes(stage.scene, S.ents, (e) => e.you ? S.playerName : e.name);
+	if (ready) {
+		syncHomes(stage.scene, S.ents, (e) => e.you ? S.playerName : e.name, (e) => (e.garden || []).map((p) => {
+			const g = grown(W, p);
+			return p.k + ":" + (g >= 1 ? 2 : g > .45 ? 1 : 0);
+		}).join());
+		syncPets(stage.scene, S.ents);
+		renderBike();
+	}
 	if (k !== civKey) {
 		civKey = k;
 		refreshTags();
@@ -58883,6 +59760,11 @@ function actList(id) {
 		if (albumOf(W, me, id).length) L.ami.push({
 			k: "x:album",
 			l: "📖 Notre album",
+			c: ""
+		});
+		if (Object.keys(W.me().inv || {}).some(isDish)) L.ami.push({
+			k: "x:treat",
+			l: "🍲 Offrir un plat",
 			c: ""
 		});
 		if (!player(o) && !o.guest) {
@@ -59126,6 +60008,13 @@ $("near").addEventListener("click", (e) => {
 	}
 	if (k === "x:album") {
 		openPanel("album:" + id);
+		return;
+	}
+	if (k === "x:treat") {
+		runAct("cook", {
+			op: "treat",
+			to: id
+		});
 		return;
 	}
 	if (k === "x:secret") {
@@ -59383,6 +60272,154 @@ function runAct(k, arg) {
 	did(r, k);
 	if (r.ev) news(`${S.playerName} ${r.ev}`);
 }
+var race = null;
+var raceChip = document.createElement("div");
+raceChip.id = "raceChip";
+raceChip.hidden = true;
+document.body.appendChild(raceChip);
+function endRace() {
+	if (!race) return;
+	for (const o of race.objs) {
+		stage.scene.remove(o);
+		o.material.dispose();
+		o.geometry.dispose();
+	}
+	race = null;
+	raceChip.hidden = true;
+}
+function startRace() {
+	endRace();
+	closePanel();
+	const m = W.me(), p = placeOf(m.x, m.z), pts = [], a0 = Math.atan2(m.z - p.z, m.x - p.x);
+	for (let j = 1; j <= 5; j++) {
+		const a = a0 + j / 5 * Math.PI * 2;
+		let ok = null;
+		for (let r = p.r + 14; r >= 5 && !ok; r -= 3) {
+			const [x, z] = col.free(p.x + Math.cos(a) * r, p.z + Math.sin(a) * r);
+			if (walkable(x, z) && heightAt(x, z) > .3) ok = [x, z];
+		}
+		pts.push(ok || [p.x, p.z]);
+	}
+	const objs = pts.map(([x, z]) => {
+		const b = new Mesh(new CylinderGeometry(.25, .9, 11, 10, 1, true), new MeshBasicMaterial({
+			color: "#7dff9a",
+			transparent: true,
+			opacity: .15,
+			depthWrite: false,
+			side: 2,
+			blending: 2,
+			fog: false
+		}));
+		b.position.set(x, walkY(x, z) + 5.5, z);
+		stage.scene.add(b);
+		return b;
+	});
+	race = {
+		pts,
+		i: 0,
+		t0: performance.now(),
+		objs
+	};
+	objs[0].material.opacity = .6;
+	sfx.fanfare();
+	toastText("🏁 C'est parti ! Fonce vers la balise verte.");
+}
+function raceTick() {
+	if (!race) return;
+	const m = W.me(), t = (performance.now() - race.t0) / 1e3, [x, z] = race.pts[race.i];
+	raceChip.hidden = false;
+	raceChip.textContent = `🏁 ${race.i}/5 · ${t.toFixed(1)} s`;
+	if (t > 180) {
+		endRace();
+		toastText("🏁 Course abandonnée.");
+		return;
+	}
+	if (Math.hypot(m.x - x, m.z - z) > 3) return;
+	race.objs[race.i].visible = false;
+	race.i++;
+	sfx.coin();
+	if (race.i >= 5) {
+		endRace();
+		runAct("race", {
+			op: "finish",
+			t
+		});
+		return;
+	}
+	race.objs[race.i].material.opacity = .6;
+}
+var tuneT = 0;
+var tuneI = 0;
+var noteT = 0;
+var TUNE = [
+	392,
+	494,
+	587,
+	494,
+	440,
+	523,
+	659,
+	523,
+	392,
+	494,
+	587,
+	784,
+	659,
+	587,
+	523,
+	494
+];
+function concertTick(dt) {
+	const c = concertOf(S.day, S.hour);
+	if (!c || paused) return;
+	const m = W.me();
+	if (Math.hypot(c.place.x - m.x, c.place.z - m.z) > c.place.r + 14) return;
+	tuneT += dt;
+	if (tuneT > .24) {
+		tuneT = 0;
+		sfx.note(TUNE[tuneI % TUNE.length], tuneI % 4 === 0);
+		tuneI++;
+	}
+	noteT += dt;
+	if (noteT > 1.6) {
+		noteT = 0;
+		fx.burst(pick([
+			"🎵",
+			"🎶",
+			"✨"
+		]), new Vector3(c.place.x + R(-3, 3), walkY(c.place.x, c.place.z) + 2.5, c.place.z + R(-3, 3)), 3, .6);
+	}
+}
+function shoot() {
+	stage.render();
+	const src = stage.renderer.domElement, c = document.createElement("canvas");
+	c.width = src.width;
+	c.height = src.height;
+	const x = c.getContext("2d");
+	x.drawImage(src, 0, 0);
+	const s = c.height / 40;
+	x.font = `900 ${s}px Nunito, sans-serif`;
+	x.fillStyle = "rgba(0,0,0,.35)";
+	x.fillText("DOUBLE.", s * .85, c.height - s * .75);
+	x.fillStyle = "#fff";
+	x.fillText("DOUBLE.", s * .8, c.height - s * .8);
+	c.toBlob((b) => {
+		if (!b) return;
+		const a = document.createElement("a");
+		a.href = URL.createObjectURL(b);
+		a.download = `double-jour${S.day}.png`;
+		a.click();
+		setTimeout(() => URL.revokeObjectURL(a.href), 5e3);
+		toastText("📸 Photo enregistrée !");
+	}, "image/png");
+	sfx.click();
+}
+$("photoBtn").onclick = () => {
+	openPane("");
+	document.body.classList.add("photo");
+};
+$("photoShot").onclick = shoot;
+$("photoQuit").onclick = () => document.body.classList.remove("photo");
 var panelK = "";
 var panelHtml = "";
 function albumHTML(id) {
@@ -59443,8 +60480,20 @@ $("panel").addEventListener("click", (e) => {
 		look(+t.dataset.look);
 		return;
 	}
+	if (t.dataset.race) {
+		startRace();
+		return;
+	}
+	if (t.dataset.pet) {
+		const n = $("petName")?.value.trim();
+		if (n) runAct("pet", {
+			op: "name",
+			n
+		});
+		return;
+	}
 	if (t.dataset.ui) {
-		ui[t.dataset.ui] = t.dataset.ui === "bet" ? +t.dataset.v : t.dataset.v;
+		ui[t.dataset.ui] = t.dataset.ui.endsWith("bet") ? +t.dataset.v : t.dataset.v;
 		sfx.click();
 		renderPanel();
 		return;
@@ -59584,13 +60633,15 @@ function buyBike() {
 	renderBike();
 }
 function renderBike() {
-	const m = W.me();
-	$("bikeBtn").hidden = !m.bike;
-	$("bikeBtn").classList.toggle("on", !!m.rid);
+	const m = W.me(), b = $("bikeBtn");
+	b.hidden = !m.bike && !m.horse;
+	b.classList.toggle("on", !!m.rid);
+	const ic = m.horse ? "🐴" : "🚲";
+	if (b.textContent !== ic) b.textContent = ic;
 }
 $("bikeBtn").onclick = () => {
 	const m = W.me();
-	if (!m.bike) return;
+	if (!m.bike && !m.horse) return;
 	m.rid = !m.rid;
 	unlock();
 	sfx.whoosh();
@@ -60322,7 +61373,8 @@ function applyState(src, full) {
 		"debts",
 		"album",
 		"famTies",
-		"civic"
+		"civic",
+		"race"
 	]) S[k] = src[k];
 	for (const e of S.ents) e.you = e.id === W.meId;
 	syncChars();
@@ -60515,6 +61567,9 @@ function loop(now) {
 		renderNear();
 		renderSpot();
 		updateAnimals(dt, stage.target.x, stage.target.z);
+		updatePets(dt, S.ents, stage.target.x, stage.target.z);
+		raceTick();
+		concertTick(dt);
 		skyT -= dt;
 		if (skyT < 0) {
 			skyT = 1;

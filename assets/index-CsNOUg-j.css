@@ -284,3 +284,13 @@ body.nearOn #spot{bottom:auto;top:62px;left:50%;right:auto;transform:translateX(
 .swatch.on{border-color:#fff;box-shadow:0 0 0 3px var(--acc)}
 .tag.home{background:rgba(60,40,20,.78);font-size:11px}
 #lifeBtns button{flex:1;min-height:40px;font-size:14px}
+/* loisirs : course, mode photo, familiers */
+#raceChip{position:fixed;top:150px;left:50%;transform:translateX(-50%);z-index:40;background:rgba(12,32,46,.85);color:#fff;font:900 18px Nunito,sans-serif;padding:8px 16px;border-radius:999px}
+#raceChip[hidden]{display:none}
+.tag.pet{font-size:10px;background:rgba(80,50,20,.7);padding:1px 6px}
+#photoBar{display:none;position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;gap:8px}
+body.photo #photoBar{display:flex}
+body.photo #view~*:not(#photoBar){visibility:hidden!important}
+body.photo .labels,body.photo #raceChip{visibility:hidden}
+#petName{flex:1;min-width:90px;border:0;border-radius:12px;padding:8px 10px;font:600 14px Nunito,sans-serif}
+#lifeBtns{flex-wrap:wrap}#lifeBtns button{flex:1 1 30%}
