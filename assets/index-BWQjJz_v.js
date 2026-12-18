@@ -45514,6 +45514,90 @@ function addPrimitiveAttributes(geometry, primitiveDef, parser) {
 	});
 }
 // src/sim/world.ts
+var ISLANDS = [
+	{
+		n: "Bellerive",
+		a: "à Bellerive",
+		x: 0,
+		z: 0,
+		rx: 78,
+		rz: 58,
+		biome: "meadow",
+		d: "L'île du départ : marché, taverne, château et port."
+	},
+	{
+		n: "Sableor",
+		a: "à Sableor",
+		x: 205,
+		z: 10,
+		rx: 50,
+		rz: 42,
+		biome: "sand",
+		d: "Dunes dorées, oasis et bazar."
+	},
+	{
+		n: "Givrebois",
+		a: "à Givrebois",
+		x: 200,
+		z: -150,
+		rx: 52,
+		rz: 40,
+		biome: "snow",
+		d: "Neige, chalets et sapins."
+	},
+	{
+		n: "Verdance",
+		a: "à Verdance",
+		x: -200,
+		z: 6,
+		rx: 50,
+		rz: 42,
+		biome: "farm",
+		d: "Prairies, haras et vergers."
+	},
+	{
+		n: "Rocnoir",
+		a: "à Rocnoir",
+		x: 62,
+		z: 168,
+		rx: 46,
+		rz: 38,
+		biome: "dark",
+		d: "Brumes, cimetière et vieux manoir."
+	},
+	{
+		n: "Bourg-Neuf",
+		a: "à Bourg-Neuf",
+		x: -178,
+		z: -160,
+		rx: 66,
+		rz: 52,
+		biome: "town",
+		d: "La ville des joueurs : chacun y a sa maison."
+	}
+];
+/** limites du monde (pour les positions envoyées par les joueurs) */
+var WORLD = {
+	x0: -265,
+	x1: 270,
+	z0: -230,
+	z1: 220
+};
+function money(b, short = false) {
+	b = Math.max(0, Math.round(b));
+	const o = Math.floor(b / 100), a = Math.floor(b % 100 / 10), c = b % 10;
+	if (short) return [
+		o ? o + " or" : "",
+		a ? a + " arg." : "",
+		c ? c + " br." : ""
+	].filter(Boolean).join(" ") || "0";
+	const u = [];
+	if (o) u.push(`${o} doublon${o > 1 ? "s" : ""} d'or`);
+	if (a) u.push(u.length ? `${a} d'argent` : `${a} doublon${a > 1 ? "s" : ""} d'argent`);
+	if (c) u.push(u.length ? `${c} de bronze` : `${c} doublon${c > 1 ? "s" : ""} de bronze`);
+	if (!u.length) return "rien";
+	return u.length === 1 ? u[0] : u.slice(0, -1).join(", ") + " et " + u[u.length - 1];
+}
 var PLACES = [
 	{
 		n: "Marché",
@@ -45584,8 +45668,137 @@ var PLACES = [
 		x: -58,
 		z: -12,
 		r: 4.5
+	},
+	{
+		n: "Oasis",
+		a: "à l'Oasis",
+		x: 200,
+		z: 12,
+		r: 5,
+		isl: 1
+	},
+	{
+		n: "Bazar",
+		a: "au Bazar",
+		x: 222,
+		z: -14,
+		r: 4.5,
+		isl: 1
+	},
+	{
+		n: "Crique",
+		a: "à la Crique",
+		x: 228,
+		z: 30,
+		r: 4.5,
+		isl: 1
+	},
+	{
+		n: "Chalets",
+		a: "aux Chalets",
+		x: 198,
+		z: -148,
+		r: 5,
+		isl: 2
+	},
+	{
+		n: "Scierie",
+		a: "à la Scierie",
+		x: 176,
+		z: -134,
+		r: 4,
+		isl: 2
+	},
+	{
+		n: "Sommet",
+		a: "au Sommet",
+		x: 222,
+		z: -168,
+		r: 3.5,
+		isl: 2
+	},
+	{
+		n: "Prairie",
+		a: "dans la Prairie",
+		x: -196,
+		z: 4,
+		r: 5,
+		isl: 3
+	},
+	{
+		n: "Étable",
+		a: "à l'Étable",
+		x: -218,
+		z: -16,
+		r: 4.5,
+		isl: 3
+	},
+	{
+		n: "Verger",
+		a: "au Verger",
+		x: -178,
+		z: 26,
+		r: 4.5,
+		isl: 3
+	},
+	{
+		n: "Cimetière",
+		a: "au Cimetière",
+		x: 60,
+		z: 166,
+		r: 5,
+		isl: 4
+	},
+	{
+		n: "Manoir",
+		a: "au Manoir",
+		x: 78,
+		z: 184,
+		r: 4.5,
+		isl: 4
+	},
+	{
+		n: "Grotte",
+		a: "à la Grotte",
+		x: 40,
+		z: 180,
+		r: 4,
+		isl: 4
+	},
+	{
+		n: "Grand-Place",
+		a: "sur la Grand-Place",
+		x: -178,
+		z: -158,
+		r: 6,
+		isl: 5
+	},
+	{
+		n: "Jardins",
+		a: "aux Jardins",
+		x: -146,
+		z: -146,
+		r: 4.5,
+		isl: 5
+	},
+	{
+		n: "Quai",
+		a: "au Quai",
+		x: -206,
+		z: -184,
+		r: 4.5,
+		isl: 5
+	},
+	{
+		n: "Arènes",
+		a: "aux Arènes",
+		x: -160,
+		z: -188,
+		r: 5,
+		isl: 5
 	}
 ];
+for (const p of PLACES) p.isl ??= 0;
 /** routes entre les lieux (indices dans PLACES) */
 var ROADS = [
 	[0, 1],
@@ -45599,7 +45812,160 @@ var ROADS = [
 	[1, 5],
 	[6, 9],
 	[5, 9],
-	[2, 3]
+	[2, 3],
+	[10, 11],
+	[10, 12],
+	[13, 14],
+	[13, 15],
+	[16, 17],
+	[16, 18],
+	[19, 20],
+	[19, 21],
+	[22, 23],
+	[22, 24],
+	[22, 25],
+	[25, 24]
+];
+/** les ponts : une route qui traverse la mer entre deux lieux de deux îles */
+var BRIDGES = [
+	[4, 10],
+	[9, 16],
+	[3, 19],
+	[11, 13],
+	[17, 22]
+];
+var JOBS = [
+	{
+		k: "fish",
+		l: "Pêcher",
+		e: "🎣",
+		at: [
+			"Port",
+			"Lac",
+			"Crique"
+		],
+		min: 15,
+		max: 70,
+		v: "a pêché"
+	},
+	{
+		k: "farm",
+		l: "Récolter",
+		e: "🌾",
+		at: [
+			"Ferme",
+			"Verger",
+			"Prairie"
+		],
+		min: 20,
+		max: 60,
+		v: "a récolté"
+	},
+	{
+		k: "sell",
+		l: "Vendre au marché",
+		e: "🛒",
+		at: ["Marché", "Bazar"],
+		min: 30,
+		max: 90,
+		v: "a vendu ses trouvailles"
+	},
+	{
+		k: "serve",
+		l: "Servir à la taverne",
+		e: "🍺",
+		at: ["Taverne"],
+		min: 25,
+		max: 55,
+		v: "a servi à la taverne"
+	},
+	{
+		k: "dig",
+		l: "Fouiller",
+		e: "⛏️",
+		at: [
+			"Ruines",
+			"Grotte",
+			"Sommet"
+		],
+		min: 0,
+		max: 160,
+		v: "a fouillé"
+	},
+	{
+		k: "wood",
+		l: "Couper du bois",
+		e: "🪓",
+		at: [
+			"Scierie",
+			"Forêt",
+			"Chalets"
+		],
+		min: 20,
+		max: 65,
+		v: "a coupé du bois"
+	},
+	{
+		k: "shell",
+		l: "Chercher des coquillages",
+		e: "🐚",
+		at: ["Plage", "Oasis"],
+		min: 10,
+		max: 45,
+		v: "a trouvé des coquillages"
+	},
+	{
+		k: "guard",
+		l: "Veiller les tombes",
+		e: "🕯️",
+		at: ["Cimetière", "Manoir"],
+		min: 25,
+		max: 70,
+		v: "a veillé les tombes"
+	},
+	{
+		k: "tame",
+		l: "Soigner les bêtes",
+		e: "🐄",
+		at: ["Étable"],
+		min: 30,
+		max: 60,
+		v: "a soigné les bêtes"
+	},
+	{
+		k: "guide",
+		l: "Guider les visiteurs",
+		e: "🗺️",
+		at: ["Château", "Phare"],
+		min: 20,
+		max: 60,
+		v: "a guidé des visiteurs"
+	},
+	{
+		k: "garden",
+		l: "Jardiner",
+		e: "🌷",
+		at: ["Jardins"],
+		min: 15,
+		max: 50,
+		v: "a jardiné"
+	},
+	{
+		k: "show",
+		l: "Faire un spectacle",
+		e: "🎭",
+		at: ["Arènes", "Grand-Place"],
+		min: 0,
+		max: 120,
+		v: "a fait un spectacle"
+	}
+];
+var BIKE_SHOPS = [
+	"Marché",
+	"Bazar",
+	"Chalets",
+	"Prairie",
+	"Grand-Place"
 ];
 var SLOT_LABEL = {
 	nuit: "tes nuits",
@@ -45658,6 +46024,54 @@ var NAMES = [
 	"Iris"
 ];
 var NAME_MODEL = NAMES.map((_, i) => (i % 2 ? 6 : 0) + Math.floor(i / 2) % 6);
+/** les habitants des autres îles (6 par île) */
+var NAMES2 = [
+	"Yasmine",
+	"Omar",
+	"Soline",
+	"Ilan",
+	"Maëlle",
+	"Tiago",
+	"Agathe",
+	"Basile",
+	"Capucine",
+	"Élio",
+	"Romane",
+	"Gustave",
+	"Clémence",
+	"Arthur",
+	"Margaux",
+	"Victor",
+	"Apolline",
+	"Jules",
+	"Salomé",
+	"Marius",
+	"Camille",
+	"Oscar",
+	"Héloïse",
+	"Lazare"
+];
+var newEnt = (id, n, model, p, gold) => ({
+	id,
+	name: n,
+	model,
+	x: p.x + R(-2, 2),
+	z: p.z + R(-2, 2),
+	tx: p.x,
+	tz: p.z,
+	gold,
+	partner: -1,
+	allies: [],
+	tr: {
+		gen: R(.1, .9),
+		agr: R(.1, .9),
+		ruse: R(.1, .9),
+		loy: R(.1, .9),
+		rom: R(.1, .9)
+	},
+	home: p.n,
+	mem: []
+});
 var R = (a, b) => a + Math.random() * (b - a);
 var pick = (a) => a[Math.floor(Math.random() * a.length)];
 var cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -45688,37 +46102,16 @@ function fresh(playerName = "Toi", model = 9) {
 		home: "Marché",
 		mem: []
 	}];
-	NAMES.forEach((n, i) => {
-		const p = pick(PLACES);
-		ents.push({
-			id: i + 1,
-			name: n,
-			model: NAME_MODEL[i],
-			x: p.x + R(-2, 2),
-			z: p.z + R(-2, 2),
-			tx: p.x,
-			tz: p.z,
-			gold: Math.round(R(10, 30)),
-			partner: -1,
-			allies: [],
-			tr: {
-				gen: R(.1, .9),
-				agr: R(.1, .9),
-				ruse: R(.1, .9),
-				loy: R(.1, .9),
-				rom: R(.1, .9)
-			},
-			home: p.n,
-			mem: []
-		});
-	});
+	ents[0].gold = 2e3;
+	NAMES.forEach((n, i) => ents.push(newEnt(i + 1, n, NAME_MODEL[i], pick(PLACES.slice(0, 10)), Math.round(R(1e3, 3e3)))));
 	const n = ents.length, rel = [];
 	for (let i = 0; i < n; i++) {
 		rel.push([]);
 		for (let j = 0; j < n; j++) rel[i].push(i === j ? 0 : Math.round(R(-20, 25)));
 	}
-	return {
+	const S = {
 		v: 3,
+		gen: 4,
 		ents,
 		rel,
 		acts: 0,
@@ -45740,6 +46133,17 @@ function fresh(playerName = "Toi", model = 9) {
 		social: {},
 		episode: 0
 	};
+	addIslanders(S);
+	return S;
+}
+/** peuple les autres îles de l'archipel */
+function addIslanders(S) {
+	NAMES2.forEach((n, i) => {
+		const isl = 1 + Math.floor(i / 6), ps = PLACES.filter((p) => p.isl === isl), id = S.ents.length;
+		S.ents.push(newEnt(id, n, (i % 2 ? 6 : 0) + (i * 5 + 1) % 6, ps[i % ps.length], Math.round(R(1e3, 3e3))));
+		for (const r of S.rel) r.push(Math.round(R(-20, 25)));
+		S.rel.push(S.ents.map((_, j) => j === id ? 0 : Math.round(R(-20, 25))));
+	});
 }
 function placeOf(x, z) {
 	let best = PLACES[0], bd = 1e9;
@@ -45764,6 +46168,41 @@ var World = class {
 		S.social ??= {};
 		S.episode ??= 0;
 		S.rules.nogossip ??= false;
+		if ((S.gen || 0) < 4) {
+			for (const e of S.ents) {
+				e.gold = Math.round(e.gold * 100);
+				for (const m of e.mem) if (m.g) m.g *= 100;
+				const x = e;
+				if (x.goldSeen !== void 0) x.goldSeen *= 100;
+			}
+			addIslanders(S);
+			S.gen = 4;
+		}
+		if ((S.gen || 0) < 5) {
+			for (const e of S.ents) if (!e.pid && !e.you && !e.guest) e.bike = Math.random() < .3;
+			S.gen = 5;
+		}
+	}
+	/** donne une maison à chacun (lots = emplacements constructibles de l'archipel) */
+	assignHouses(lots) {
+		const used = /* @__PURE__ */ new Set();
+		for (const e of this.S.ents) if (e.house !== void 0) used.add(e.house);
+		for (const e of this.S.ents) {
+			if (e.house !== void 0 && e.house < lots.length) continue;
+			const p = PLACES.find((q) => q.n === e.home) || PLACES[0], ref = e.pid || e.you || e.guest ? PLACES[22] : p;
+			let best = -1, bd = 1e9;
+			lots.forEach((l, i) => {
+				if (used.has(i)) return;
+				const d = Math.hypot(l.x - ref.x, l.z - ref.z);
+				if (d < bd) {
+					bd = d;
+					best = i;
+				}
+			});
+			if (best < 0) return;
+			e.house = best;
+			used.add(best);
+		}
 	}
 	E = (i) => this.S.ents[i];
 	meId = 0;
@@ -45784,7 +46223,7 @@ var World = class {
 			z: p.z + 5,
 			tx: p.x,
 			tz: p.z + 5,
-			gold: 20,
+			gold: 2e3,
 			partner: -1,
 			allies: [],
 			tr: {
@@ -45865,7 +46304,8 @@ var World = class {
 	/** le tort, raconté par un tiers (« X lui avait volé 8 pièces ») */
 	deed(m) {
 		switch (m.type) {
-			case "steal": return m.g ? `lui avait volé ${m.g} pièces` : "avait essayé de le voler";
+			case "steal": return m.g ? `lui avait volé ${money(m.g)}` : "avait essayé de le voler";
+			case "shove": return "l'avait bousculé·e";
 			case "betray": return "l'avait trahi·e";
 			case "duel":
 			case "revenge": return "l'avait humilié·e en duel";
@@ -45878,7 +46318,8 @@ var World = class {
 	/** le même tort, raconté par la victime (« il m'a volé 8 pièces ») */
 	deedFirst(m) {
 		switch (m.type) {
-			case "steal": return m.g ? `m'a volé ${m.g} pièces` : "a essayé de me voler";
+			case "steal": return m.g ? `m'a volé ${money(m.g)}` : "a essayé de me voler";
+			case "shove": return "m'a bousculé·e";
 			case "betray": return "m'a trahi·e";
 			case "duel":
 			case "revenge": return "m'a humilié·e en duel";
@@ -45888,17 +46329,23 @@ var World = class {
 			default: return "m'a fait un sale coup";
 		}
 	}
-	act(type, ai, bi, asDouble) {
+	act(type, ai, bi, asDouble, opt = {}) {
 		const S = this.S, a = this.E(ai), b = this.E(bi);
 		const A = cap(this.nm(a, asDouble)), B = this.nm(b, asDouble), at = placeOf(a.x, a.z).a;
 		let t = "", d = 1, win;
 		if (type === "give") {
-			const g = Math.min(5, a.gold);
-			if (!g) return null;
+			const g = Math.min(opt.amt ?? pick([
+				50,
+				100,
+				200,
+				500
+			]), a.gold);
+			if (g <= 0) return null;
 			a.gold -= g;
 			b.gold += g;
-			this.addRel(bi, ai, 15);
-			this.addRel(ai, bi, 5);
+			const big = g >= 500;
+			this.addRel(bi, ai, big ? 15 : g >= 100 ? 10 : 5);
+			this.addRel(ai, bi, 4);
 			this.remember(bi, {
 				who: ai,
 				type,
@@ -45906,11 +46353,11 @@ var World = class {
 				g
 			});
 			t = pick([
-				`${A} a offert ${g} pièces d'or à ${B}.`,
-				`${A} a payé la tournée de ${B} ${at}.`,
-				`${A} a glissé ${g} pièces dans la poche de ${B}, sans rien dire.`
+				`${A} a offert ${money(g)} à ${B}.`,
+				`${A} a payé la tournée de ${B} ${at} (${money(g)}).`,
+				`${A} a glissé ${money(g)} dans la poche de ${B}, sans rien dire.`
 			]);
-			d = 2;
+			d = big ? 3 : 2;
 		} else if (type === "chat") {
 			this.addRel(ai, bi, 8);
 			this.addRel(bi, ai, 8);
@@ -45968,7 +46415,7 @@ var World = class {
 			d = 5;
 		} else if (type === "steal") {
 			if (Math.random() < .35 + a.tr.ruse * .4 - b.tr.ruse * .2) {
-				const g = Math.min(8, b.gold);
+				const g = Math.min(Math.round(R(150, 800)), b.gold);
 				b.gold -= g;
 				a.gold += g;
 				this.addRel(bi, ai, -30);
@@ -45979,9 +46426,9 @@ var World = class {
 					g
 				});
 				t = pick([
-					`${A} a volé ${g} pièces à ${B}.`,
-					`${A} a fait les poches de ${B} ${at}.`,
-					`${A} a dérobé ${g} pièces à ${B} pendant son sommeil.`
+					`${A} a volé ${money(g)} à ${B}.`,
+					`${A} a fait les poches de ${B} ${at} : ${money(g)}.`,
+					`${A} a dérobé ${money(g)} à ${B} pendant son sommeil.`
 				]);
 				d = 6;
 				win = ai;
@@ -45992,7 +46439,7 @@ var World = class {
 					type,
 					v: -2
 				});
-				const g = Math.min(4, a.gold);
+				const g = Math.min(400, a.gold);
 				a.gold -= g;
 				b.gold += g;
 				t = pick([`${A} s'est fait prendre en train de voler ${B}. Humiliation publique.`, `${A} a tenté de voler ${B} et s'est fait attraper la main dans le sac.`]);
@@ -46003,7 +46450,7 @@ var World = class {
 			const g0 = type === "revenge" ? this.grudge(ai, bi) : null;
 			if (type === "revenge" && !g0) return null;
 			const pa = .4 + a.tr.agr + Math.random() + (g0 ? .35 : 0), pb = .4 + b.tr.agr + Math.random();
-			const w = pa > pb ? a : b, l = pa > pb ? b : a, g = Math.min(type === "revenge" ? 10 : 6, l.gold);
+			const w = pa > pb ? a : b, l = pa > pb ? b : a, g = Math.min(type === "revenge" ? 1e3 : 600, l.gold);
 			w.gold += g;
 			l.gold -= g;
 			this.addRel(ai, bi, -15);
@@ -46018,10 +46465,10 @@ var World = class {
 			const W = cap(this.nm(w, asDouble)), L = this.nm(l, asDouble);
 			if (g0) {
 				g0.done = true;
-				t = w === a ? `${A} s'est vengé·e de ${B}, qui ${this.deed(g0)} ${this.ago(g0)}. ${g} pièce${g > 1 ? "s" : ""} récupérée${g > 1 ? "s" : ""}.` : pick([g0.type === "duel" ? `${A} a voulu prendre sa revanche sur ${B}… et s'est encore fait battre.` : `${A} a voulu faire payer ${B}, qui ${this.deed(g0)}… mais a perdu le duel.`, `${A} est allé·e régler ses comptes avec ${B}. Mauvaise idée : nouvelle défaite.`]);
+				t = w === a ? `${A} s'est vengé·e de ${B}, qui ${this.deed(g0)} ${this.ago(g0)}. Butin : ${money(g)}.` : pick([g0.type === "duel" ? `${A} a voulu prendre sa revanche sur ${B}… et s'est encore fait battre.` : `${A} a voulu faire payer ${B}, qui ${this.deed(g0)}… mais a perdu le duel.`, `${A} est allé·e régler ses comptes avec ${B}. Mauvaise idée : nouvelle défaite.`]);
 				d = 8;
 			} else {
-				t = pick([`Duel ${at} : ${W} a battu ${L} et empoché ${g} pièces.`, `${W} a mis une raclée à ${L} ${at}.`]);
+				t = pick([`Duel ${at} : ${W} a battu ${L} et empoché ${money(g)}.`, `${W} a mis une raclée à ${L} ${at}.`]);
 				d = 5;
 			}
 			win = w.id;
@@ -46062,7 +46509,7 @@ var World = class {
 			}
 		} else if (type === "betray") {
 			if (!this.allied(ai, bi)) return null;
-			const g = Math.min(12, b.gold);
+			const g = Math.min(1200, b.gold);
 			b.gold -= g;
 			a.gold += g;
 			this.unally(ai, bi);
@@ -46073,7 +46520,7 @@ var World = class {
 				v: -3,
 				g
 			});
-			const pris = g ? ` et lui a pris ${g} pièces` : ` et l'a abandonné·e en pleine galère`;
+			const pris = g ? ` et lui a pris ${money(g)}` : ` et l'a abandonné·e en pleine galère`;
 			t = `${A} a trahi son allié·e ${B}${pris}.`;
 			d = 10;
 			if (a.partner === bi) {
@@ -46110,9 +46557,9 @@ var World = class {
 			win = r.about;
 		} else if (type === "thank") {
 			const m = this.debt(ai, bi);
-			if (!m || a.gold < 1) return null;
+			if (!m || a.gold < 10) return null;
 			m.done = true;
-			const g = Math.min(m.g || 3, a.gold);
+			const g = Math.min(m.g || 300, a.gold);
 			a.gold -= g;
 			b.gold += g;
 			this.addRel(bi, ai, 12);
@@ -46125,6 +46572,123 @@ var World = class {
 			});
 			t = `${A} a rendu la pareille à ${B}, qui l'avait aidé·e ${this.ago(m)}.`;
 			d = 3;
+		} else if (type === "hug") {
+			if (S.rel[bi][ai] > 10 || b.tr.gen > .7) {
+				this.addRel(bi, ai, 9);
+				this.addRel(ai, bi, 9);
+				t = pick([`${A} a fait un gros câlin à ${B}.`, `${A} a serré ${B} dans ses bras ${at}.`]);
+				d = 2;
+				win = ai;
+			} else {
+				this.addRel(bi, ai, -6);
+				t = `${B} a repoussé le câlin de ${A}. Malaise.`;
+				d = 3;
+				win = bi;
+			}
+		} else if (type === "highfive") {
+			this.addRel(bi, ai, 5);
+			this.addRel(ai, bi, 5);
+			t = pick([`${A} et ${B} ont tapé dans la main.`, `${A} a fait un check à ${B} ${at}.`]);
+			d = 1;
+		} else if (type === "kiss") {
+			if (a.partner === bi) {
+				this.addRel(bi, ai, 10);
+				this.addRel(ai, bi, 10);
+				t = pick([`${A} a embrassé ${B} tendrement ${at}.`, `${A} et ${B} se sont embrassés sous les regards envieux.`]);
+				d = 4;
+				win = ai;
+			} else if (b.partner !== -1) {
+				this.addRel(b.partner, ai, -35);
+				this.addRel(bi, ai, -5);
+				this.remember(b.partner, {
+					who: ai,
+					type: "flirt",
+					v: -2
+				});
+				t = `${A} a tenté d'embrasser ${B}… sous le nez de ${this.nm(this.E(b.partner), asDouble)}.`;
+				d = 8;
+				win = bi;
+			} else if (S.rel[bi][ai] > 55 && b.tr.rom > .4) {
+				this.addRel(bi, ai, 15);
+				this.addRel(ai, bi, 15);
+				t = `${A} a volé un baiser à ${B}, qui n'a pas dit non.`;
+				d = 6;
+				win = ai;
+			} else {
+				this.addRel(bi, ai, -12);
+				t = `${B} a esquivé le baiser de ${A}. La honte.`;
+				d = 4;
+				win = bi;
+			}
+		} else if (type === "date") {
+			const cost = Math.min(50, a.gold);
+			a.gold -= cost;
+			if (a.partner === bi) {
+				this.addRel(bi, ai, 12);
+				this.addRel(ai, bi, 12);
+				t = pick([`${A} a emmené ${B} en rendez-vous ${at}.`, `Dîner aux chandelles pour ${A} et ${B} ${at}.`]);
+				d = 3;
+				win = ai;
+			} else if (S.rel[bi][ai] > 30 && b.tr.rom > .35) {
+				this.addRel(bi, ai, 12);
+				this.addRel(ai, bi, 10);
+				t = `${A} a invité ${B} à un rendez-vous ${at}. Ça s'est très bien passé.`;
+				d = 4;
+				win = ai;
+				if (a.partner === -1 && b.partner === -1 && Math.random() < .3) {
+					a.partner = bi;
+					b.partner = ai;
+					t = `Après un rendez-vous ${at}, ${A} et ${B} se sont mis ensemble !`;
+					d = 9;
+				}
+			} else {
+				this.addRel(bi, ai, -3);
+				t = `${B} a décliné l'invitation de ${A}.`;
+				d = 3;
+				win = bi;
+			}
+		} else if (type === "beg") {
+			const g = Math.min(Math.round(R(20, 150)), b.gold);
+			if (g > 0 && Math.random() < .2 + S.rel[bi][ai] / 150 + b.tr.gen * .4) {
+				b.gold -= g;
+				a.gold += g;
+				this.addRel(bi, ai, -2);
+				this.remember(ai, {
+					who: bi,
+					type: "give",
+					v: 1,
+					g
+				});
+				t = `${A} a demandé de l'argent à ${B}, qui lui a prêté ${money(g)}.`;
+				d = 2;
+				win = ai;
+			} else {
+				this.addRel(bi, ai, -5);
+				t = pick([`${B} a refusé de prêter de l'argent à ${A}.`, `${A} a tendu la main à ${B}. Refus sec.`]);
+				d = 2;
+				win = bi;
+			}
+		} else if (type === "bet") {
+			const g = Math.min(100, a.gold, b.gold);
+			if (g < 10) return null;
+			const w = Math.random() < .5 ? a : b, l = w === a ? b : a;
+			w.gold += g;
+			l.gold -= g;
+			this.addRel(l.id, w.id, -3);
+			t = `${A} a parié ${money(g)} contre ${B} à pile ou face… ${w === a ? "et a gagné" : "et a perdu"}.`;
+			d = 2;
+			win = w.id;
+		} else if (type === "shove") {
+			this.addRel(bi, ai, -12);
+			this.addRel(ai, bi, -3);
+			this.remember(bi, {
+				who: ai,
+				type,
+				v: -1
+			});
+			t = pick([`${A} a bousculé ${B} sans s'excuser.`, `${A} a fait tomber ${B} ${at}. Rires dans la foule.`]);
+			d = 3;
+			win = ai;
 		}
 		if ((type === "steal" || type === "betray") && b.allies.length) for (const x of b.allies) this.addRel(x, ai, -10);
 		if (a.you) this.S.social[bi] = (this.S.social[bi] || 0) + 1;
@@ -46179,6 +46743,25 @@ var World = class {
 			nud("loy", 1);
 			nud("agr", 0);
 		}
+		if (type === "hug") {
+			nud("gen", .8);
+			nud("agr", 0);
+		}
+		if (type === "highfive") nud("loy", .7);
+		if (type === "kiss") nud("rom", 1);
+		if (type === "date") {
+			nud("rom", 1);
+			nud("loy", .8);
+		}
+		if (type === "beg") {
+			nud("gen", .3);
+			nud("ruse", .6);
+		}
+		if (type === "bet") {
+			nud("ruse", .7);
+			nud("agr", .6);
+		}
+		if (type === "shove") nud("agr", 1);
 		this.S.acts++;
 	}
 	/** le joueur passe du temps dans un lieu : son Double y retournera aux mêmes heures */
@@ -46235,7 +46818,7 @@ var World = class {
 		const r = S.rel[ai][bi], t = a.tr, ru = a.you ? S.rules : {};
 		const gr = this.grudge(ai, bi), dbt = this.debt(ai, bi);
 		const opts = [
-			["give", t.gen * (r > 0 ? 1.4 : .3) * (a.gold > 4 ? 1 : 0)],
+			["give", t.gen * (r > 0 ? 1.4 : .3) * (a.gold > 400 ? 1 : 0)],
 			["chat", (1 - t.agr) * .8 + .5 + (r > 20 ? .4 : 0)],
 			["compliment", (t.gen * .5 + t.rom * .4) * (r > 0 ? 1 : .3)],
 			["joke", (1 - t.agr) * .45],
@@ -46244,7 +46827,14 @@ var World = class {
 			["steal", ru.nosteal ? 0 : (1 - t.gen) * t.ruse * (r < 0 ? 1.2 : .25)],
 			["duel", ru.nofight ? 0 : t.agr * (r < -20 ? 2.2 : .4) * (gr ? 0 : 1)],
 			["revenge", ru.nofight || !gr ? 0 : (t.agr + .15) * (gr.v <= -2 ? 1.1 : .5)],
-			["thank", dbt && a.gold > 2 ? (t.gen + .2) * 1.2 : 0],
+			["thank", dbt && a.gold > 200 ? (t.gen + .2) * 1.2 : 0],
+			["hug", (1 - t.agr) * .4 * (r > 10 ? 1 : .2)],
+			["highfive", .35 * (r > 0 ? 1 : .3)],
+			["kiss", ru.faithful && a.partner !== -1 && a.partner !== bi ? 0 : t.rom * (a.partner === bi ? 1.2 : r > 55 ? .5 : .04)],
+			["date", a.partner === bi ? t.rom * .8 : t.rom * (r > 35 ? .4 : 0)],
+			["beg", (a.gold < 300 ? .8 : .05) * (1 - t.gen * .5)],
+			["bet", t.ruse * t.agr * .4 * (a.gold > 200 ? 1 : 0)],
+			["shove", ru.nofight ? 0 : t.agr * (r < 0 ? .8 : .1)],
 			["gossip", ru.nogossip ? 0 : (t.ruse + .2) * .55 * (r > 0 ? 1.3 : .6)],
 			["flirt", ru.faithful && a.partner !== -1 && a.partner !== bi ? 0 : t.rom * (r > 30 ? 1.6 : .25) * (a.partner === bi ? 0 : 1)],
 			["betray", ru.nobetray ? 0 : this.allied(ai, bi) ? (1 - t.loy) * t.ruse * .9 : 0],
@@ -46396,11 +46986,112 @@ var World = class {
 			teaser
 		};
 	}
+	smsReply(from, to, text) {
+		const S = this.S, b = this.E(to), r = S.rel[to][from], t = b.tr, low = text.toLowerCase();
+		const g = this.grudge(to, from), here = placeOf(b.x, b.z);
+		const has = (...w) => w.some((x) => low.includes(x));
+		const mood = r > 60 ? 3 : r > 25 ? 2 : r > -10 ? 1 : r > -50 ? 0 : -1;
+		if (g && Math.random() < .6) return pick([
+			`Tu oses m'écrire ? Tu ${this.deedFirst(g).replace(/^m'a /, "m'as ").replace(/^a /, "as ")}.`,
+			"Je ne réponds pas aux gens comme toi.",
+			"Laisse-moi tranquille."
+		]);
+		if (has("désolé", "pardon", "excuse")) return mood >= 1 ? pick(["Pas de souci, c'est oublié.", "Merci de t'excuser. Ça compte."]) : pick(["Des excuses ? Prouve-le.", "Trop tard."]);
+		if (has("je t'aime", "je t’aime", "amour", "bisou", "❤", "chéri")) return b.partner === from ? pick([
+			"Moi aussi ❤️",
+			"Tu me manques déjà 😘",
+			"Viens me voir " + here.a + " !"
+		]) : mood >= 2 && t.rom > .5 ? pick(["Oh… tu me fais rougir 😳", "On en parle autour d'un verre ?"]) : pick([
+			"Euh… on reste amis, d'accord ?",
+			"Ha ha, très drôle.",
+			"🙄"
+		]);
+		if (has("où", "ou es", "t'es où", "tu es où")) return pick([
+			`Je suis ${here.a}.`,
+			`${cap(here.a)}, passe me voir.`,
+			`Là, je traîne ${here.a}.`
+		]);
+		if (has("argent", "doublon", "prêt", "prête", "sous")) return t.gen > .6 && mood >= 2 ? "Passe me voir, je peux te dépanner un peu." : pick([
+			"Je suis fauché·e en ce moment.",
+			"Demande à quelqu'un d'autre.",
+			"Et tu me rembourses quand ?"
+		]);
+		if (has("rdv", "rendez-vous", "on se voit", "viens", "dispo", "ce soir")) return mood >= 2 ? pick([
+			`Ok ! Rejoins-moi ${here.a}.`,
+			"Carrément, je viens !",
+			"Avec plaisir 😊"
+		]) : mood >= 1 ? pick(["Peut-être, on verra.", "Je suis un peu occupé·e."]) : "Non merci.";
+		if (has("salut", "coucou", "hello", "yo", "bonjour", "cc", "wesh")) return [
+			pick(["Laisse tomber.", "Qu'est-ce que tu veux ?"]),
+			pick(["Salut.", "Hmm, salut."]),
+			pick(["Salut ! Ça va ?", "Coucou 👋"]),
+			pick(["Coucou toi !", "Hey ! Justement je pensais à toi."]),
+			pick(["Ah, te voilà ! 😄", "Coucou ! Tu me manquais."])
+		][mood + 1];
+		if (has("ça va", "ca va", "cv", "comment tu vas")) return mood >= 1 ? pick([
+			`Ça va ! Je suis ${here.a}.`,
+			"Tranquille, et toi ?",
+			"Bof, longue journée."
+		]) : "Ça t'intéresse vraiment ?";
+		if (has("ragot", "potin", "rumeur", "nouvelle")) {
+			const ru = this.rumor(to, from);
+			if (ru && mood >= 1) {
+				const C = this.E(ru.about).name;
+				return ru.m ? `Tu savais que ${C} ${this.deedFirst(ru.m)} ? Garde-le pour toi.` : `Méfie-toi de ${C}. Je dis ça, je dis rien.`;
+			}
+			return "Rien de neuf sous le soleil.";
+		}
+		if (has("?")) return pick(mood >= 1 ? [
+			"Bonne question !",
+			"Aucune idée 🤷",
+			"Je te dis ça plus tard."
+		] : ["Pourquoi tu me demandes ça ?", "Pas envie de répondre."]);
+		return [
+			pick(["…", "Hmm."]),
+			pick(["Ok.", "Si tu le dis."]),
+			pick([
+				"Ha ha, ok !",
+				"Je vois 😄",
+				"Carrément."
+			]),
+			pick([
+				"Trop bien 😄",
+				"J'adore !",
+				"Tu me fais rire."
+			]),
+			pick(["Toi alors 😍", "On se voit bientôt ?"])
+		][mood + 1];
+	}
+	/** un habitant écrit spontanément à un joueur */
+	smsFrom(npc, to) {
+		const r = this.S.rel[npc][to], here = placeOf(this.E(npc).x, this.E(npc).z);
+		if (this.grudge(npc, to)) return pick([`Je n'ai pas oublié ce que tu as fait.`, `Fais attention à toi, ${this.E(to).name}.`]);
+		if (this.E(npc).partner === to) return pick([`Tu me manques ❤️ Je suis ${here.a}.`, "On se fait un rendez-vous ce soir ?"]);
+		if (r > 40) return pick([
+			`Je suis ${here.a}, tu passes ?`,
+			"Merci encore pour l'autre jour 😊",
+			"Tu viens boire un verre à la Taverne ?",
+			`Il paraît qu'il y a du monde ${here.a} !`
+		]);
+		if (r < -30) return pick(["Ne crois pas que je ne te vois pas faire.", "Toi et moi, on va avoir une discussion."]);
+		return pick([
+			`Salut ! Il fait beau ${here.a} aujourd'hui.`,
+			"Tu as visité les autres îles ? Il paraît que Givrebois est magnifique.",
+			"Il y a une rumeur qui court sur toi… 👀",
+			"On m'a dit que tu cherchais du travail : le Port paie bien."
+		]);
+	}
+	/** une journée de travail (pêche, récolte…) : renvoie le gain en bronze */
+	work(id, job) {
+		const g = Math.round(R(job.min, job.max) * (job.k === "dig" && Math.random() < .08 ? 6 : 1));
+		this.E(id).gold += g;
+		return g;
+	}
 	/** ce dont un habitant se souvient à ton sujet (pour l'afficher) */
 	memoryOf(holder) {
 		const m = [...this.E(holder).mem].reverse().find((x) => x.who === this.meId && x.type !== "gossip");
 		if (!m) return "";
-		const what = m.v > 0 ? m.type === "give" ? `tu lui as offert ${m.g} pièces` : "vous vous êtes mis ensemble" : m.type === "steal" ? m.g ? `tu lui as volé ${m.g} pièces` : "tu as essayé de le voler" : m.type === "betray" ? "tu l'as trahi·e" : m.type === "duel" ? "tu l'as battu·e en duel" : m.type === "breakup" ? "tu l'as quitté·e" : m.type === "insult" ? "tu l'as insulté·e" : "tu as dragué son amour";
+		const what = m.v > 0 ? m.type === "give" ? `tu lui as offert ${money(m.g || 0)}` : "vous vous êtes mis ensemble" : m.type === "steal" ? m.g ? `tu lui as volé ${m.g} pièces` : "tu as essayé de le voler" : m.type === "betray" ? "tu l'as trahi·e" : m.type === "duel" ? "tu l'as battu·e en duel" : m.type === "shove" ? "tu l'as bousculé·e" : m.type === "breakup" ? "tu l'as quitté·e" : m.type === "insult" ? "tu l'as insulté·e" : "tu as dragué son amour";
 		const d = this.S.day - m.day;
 		return `se souvient que ${what} ${d <= 0 ? "aujourd'hui" : d === 1 ? "hier" : `il y a ${d} jours`}`;
 	}
@@ -46468,8 +47159,9 @@ function segDist(x, z, [ax, az, bx, bz]) {
 	const dx = bx - ax, dz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz)));
 	return Math.hypot(x - ax - dx * t, z - az - dz * t);
 }
-/** relief brut, sans aplanir les lieux */
-function rawHeight(x, z) {
+/** relief brut de Bellerive */
+function mainRaw(x, z) {
+	if (Math.abs(x) > 125 || Math.abs(z) > 100) return -6;
 	const r = rn(x, z);
 	let h = .45 + (fbm(x * .035 + 3, z * .035 - 7) - .5) * 2.4;
 	h += Math.max(0, fbm(x * .02 + 9, z * .02) - .55) * 5;
@@ -46488,6 +47180,52 @@ function rawHeight(x, z) {
 	h = MathUtils.lerp(h, -1.5 - (r - 1) * 4, coast);
 	return h;
 }
+function edgeI(i, a) {
+	return 1 + Math.sin(a * 3 + i * 1.7) * .08 + Math.cos(a * 5 + i * 2.3) * .06 + Math.sin(a * 11 + i) * .025;
+}
+/** distance normalisée au rivage de l'île i (1 = rivage) */
+function rnI(i, x, z) {
+	const I = ISLANDS[i];
+	if (!i) return rn(x, z);
+	const dx = (x - I.x) / I.rx, dz = (z - I.z) / I.rz;
+	return Math.hypot(dx, dz) / edgeI(i, Math.atan2(dz, dx));
+}
+/** l'île la plus proche d'un point */
+function isleAt(x, z) {
+	let b = 0, bd = 1e9;
+	for (let i = 0; i < ISLANDS.length; i++) {
+		const d = rnI(i, x, z);
+		if (d < bd) {
+			bd = d;
+			b = i;
+		}
+	}
+	return b;
+}
+function satRaw(i, x, z) {
+	const I = ISLANDS[i], r = rnI(i, x, z);
+	if (r > 1.6) return -6;
+	let h = .5 + (fbm(x * .04 + i * 7, z * .04 - i * 3) - .5) * 1.8;
+	const core = Math.max(0, 1 - r / .6);
+	if (I.biome === "snow") {
+		const pk = Math.max(0, 1 - Math.hypot((x - I.x - 22) / (I.rx * .5), (z - I.z + 18) / (I.rz * .5)));
+		h += pk * pk * (8 + fbm(x * .08, z * .08) * 4) + Math.max(0, fbm(x * .05 + 4, z * .05) - .55) * 3;
+	} else if (I.biome === "sand") h = .45 + Math.abs(Math.sin(x * .11 + fbm(x * .05, z * .05) * 4)) * .9 * smooth(.1, .5, r) + (fbm(x * .03, z * .03) - .5);
+	else if (I.biome === "dark") h += Math.max(0, fbm(x * .07 + 2, z * .07) - .52) * 7 + core * 1.5;
+	else if (I.biome === "town") h = .6 + (fbm(x * .03 + 5, z * .03) - .5) * .5;
+	else h = .55 + (fbm(x * .035 + 11, z * .035) - .5) * 1.1;
+	h = Math.max(h, .4 + fbm(x * .3, z * .3) * .15);
+	return MathUtils.lerp(h, -1.5 - (r - 1) * 4, smooth(.8, 1.06, r));
+}
+/** relief brut de tout l'archipel, sans aplanir les lieux */
+function rawHeight(x, z) {
+	let h = mainRaw(x, z);
+	for (let i = 1; i < ISLANDS.length; i++) {
+		const I = ISLANDS[i];
+		if (Math.abs(x - I.x) < I.rx * 1.6 && Math.abs(z - I.z) < I.rz * 1.6) h = Math.max(h, satRaw(i, x, z));
+	}
+	return Math.max(h, -6);
+}
 var placeH = PLACES.map((p) => p.n === "Port" ? .55 : p.n === "Plage" ? .35 : p.n === "Lac" ? .45 : Math.max(.45, rawHeight(p.x, p.z)));
 function heightAt(x, z) {
 	let h = rawHeight(x, z);
@@ -46503,30 +47241,91 @@ function heightAt(x, z) {
 	return h;
 }
 var roads = [];
+var decks = [];
 var CELL = 6;
 var grid = /* @__PURE__ */ new Map();
+var smoothHs = (hs) => {
+	for (let k = 0; k < 6; k++) for (let i = 1; i < hs.length - 1; i++) hs[i] = (hs[i - 1] + hs[i] * 2 + hs[i + 1]) / 4;
+	return hs;
+};
+var indexRoad = (pts, hs) => pts.forEach((p, i) => {
+	const key = Math.floor(p.x / CELL) + "," + Math.floor(p.y / CELL);
+	if (!grid.has(key)) grid.set(key, []);
+	grid.get(key).push({
+		x: p.x,
+		z: p.y,
+		h: Math.max(.3, hs[i])
+	});
+});
 for (const [a, b] of ROADS) {
 	const A = PLACES[a], B = PLACES[b], len = Math.hypot(B.x - A.x, B.z - A.z);
 	const bend = (hash(a, b) - .5) * .5;
 	const mx = (A.x + B.x) / 2 + (B.z - A.z) * bend, mz = (A.z + B.z) / 2 - (B.x - A.x) * bend;
 	const pts = new QuadraticBezierCurve(new Vector2(A.x, A.z), new Vector2(mx, mz), new Vector2(B.x, B.z)).getSpacedPoints(Math.ceil(len / .8));
-	const hs = pts.map((p) => rawHeight(p.x, p.y));
-	for (let k = 0; k < 6; k++) for (let i = 1; i < hs.length - 1; i++) hs[i] = (hs[i - 1] + hs[i] * 2 + hs[i + 1]) / 4;
+	const hs = smoothHs(pts.map((p) => rawHeight(p.x, p.y)));
 	roads.push({
 		a,
 		b,
 		pts,
 		hs
 	});
-	pts.forEach((p, i) => {
-		const key = Math.floor(p.x / CELL) + "," + Math.floor(p.y / CELL);
-		if (!grid.has(key)) grid.set(key, []);
-		grid.get(key).push({
-			x: p.x,
-			z: p.y,
-			h: Math.max(.3, hs[i])
-		});
+	indexRoad(pts, hs);
+}
+/** hauteur du tablier d'un pont en t ∈ [0,1] (il bombe au milieu) */
+var deckH = (d, t) => d.h0 + (d.h1 - d.h0) * t + Math.sin(Math.PI * t) * Math.min(2.2, d.len * .03);
+for (const [a, b] of BRIDGES) {
+	const A = PLACES[a], B = PLACES[b], L = Math.hypot(B.x - A.x, B.z - A.z), ux = (B.x - A.x) / L, uz = (B.z - A.z) / L;
+	let k0 = 0;
+	while (k0 < L && rawHeight(A.x + ux * k0, A.z + uz * k0) > .25) k0 += .5;
+	let k1 = 0;
+	while (k1 < L && rawHeight(B.x - ux * k1, B.z - uz * k1) > .25) k1 += .5;
+	k0 = Math.max(0, k0 - 2);
+	k1 = Math.max(0, k1 - 2);
+	const x0 = A.x + ux * k0, z0 = A.z + uz * k0, x1 = B.x - ux * k1, z1 = B.z - uz * k1;
+	const d = {
+		x0,
+		z0,
+		h0: Math.max(.5, rawHeight(x0, z0)),
+		x1,
+		z1,
+		h1: Math.max(.5, rawHeight(x1, z1)),
+		len: Math.hypot(x1 - x0, z1 - z0)
+	};
+	decks.push(d);
+	const seg = (ax, az, bx, bz) => new LineCurve(new Vector2(ax, az), new Vector2(bx, bz)).getSpacedPoints(Math.max(2, Math.ceil(Math.hypot(bx - ax, bz - az) / .8)));
+	const p1 = seg(A.x, A.z, x0, z0), p2 = seg(x0, z0, x1, z1).slice(1, -1), p3 = seg(x1, z1, B.x, B.z);
+	const h1 = smoothHs(p1.map((p) => rawHeight(p.x, p.y))), h3 = smoothHs(p3.map((p) => rawHeight(p.x, p.y))), h2 = p2.map((_, i) => deckH(d, (i + 1) / (p2.length + 1)));
+	indexRoad(p1, h1);
+	indexRoad(p3, h3);
+	roads.push({
+		a,
+		b,
+		pts: [
+			...p1,
+			...p2,
+			...p3
+		],
+		hs: [
+			...h1,
+			...h2,
+			...h3
+		],
+		deck: d
 	});
+}
+/** sur un pont ? renvoie la hauteur du tablier, sinon null */
+function onDeck(x, z) {
+	for (const d of decks) {
+		const dx = d.x1 - d.x0, dz = d.z1 - d.z0, t = ((x - d.x0) * dx + (z - d.z0) * dz) / (d.len * d.len);
+		if (t < -.02 || t > 1.02) continue;
+		if (Math.abs((x - d.x0) * dz - (z - d.z0) * dx) / d.len < 1.75) return deckH(d, Math.max(0, Math.min(1, t)));
+	}
+	return null;
+}
+/** hauteur où l'on marche : le sol, ou le tablier d'un pont */
+function walkY(x, z) {
+	const h = heightAt(x, z), b = onDeck(x, z);
+	return b === null ? h : Math.max(h, b);
 }
 function near(x, z) {
 	const cx = Math.floor(x / CELL), cz = Math.floor(z / CELL);
@@ -46611,8 +47410,67 @@ function inFields(x, z) {
 	return Math.abs(x - FIELDS.x) < FIELDS.w / 2 && Math.abs(z - FIELDS.z) < FIELDS.d / 2;
 }
 var tmp = new Color();
+var B = {
+	sand: new Color("#f0d49a"),
+	dune: new Color("#e2b974"),
+	oasis: new Color("#6cc25a"),
+	snow: new Color("#eef3f8"),
+	snow2: new Color("#d5e2ee"),
+	tundra: new Color("#8fae7d"),
+	ice: new Color("#cfe8f3"),
+	spath: new Color("#b9a58a"),
+	lush: new Color("#6fcf4f"),
+	lush2: new Color("#4fae3c"),
+	crop: new Color("#e0c55a"),
+	crop2: new Color("#9b7448"),
+	dark: new Color("#56644a"),
+	dark2: new Color("#3f4a39"),
+	dirt: new Color("#5d5348"),
+	drock: new Color("#5d5866")
+};
+function isleColor(i, x, z, y, out) {
+	const bi = ISLANDS[i].biome, r = rnI(i, x, z), n = fbm(x * .15, z * .15), n2 = vnoise(x * .9, z * .9);
+	const e = .6, sl = Math.hypot(heightAt(x + e, z) - heightAt(x - e, z), heightAt(x, z + e) - heightAt(x, z - e)) / (2 * e);
+	let path = C.path, beachC = C.sand;
+	if (bi === "sand") {
+		out.copy(B.sand).lerp(B.dune, n * .9);
+		const oa = PLACES.find((p) => p.n === "Oasis"), od = Math.hypot(x - oa.x, z - oa.z);
+		if (od < 16) out.lerp(B.oasis, smooth(16, 9, od + (n2 - .5) * 4));
+		path = B.dune;
+	} else if (bi === "snow") {
+		out.copy(B.snow).lerp(B.snow2, n * .7);
+		if (y < 1 && n2 > .55) out.lerp(B.tundra, .5);
+		path = B.spath;
+		beachC = new Color("#dfe3e6");
+	} else if (bi === "farm" || bi === "town") {
+		out.copy(B.lush).lerp(B.lush2, n * .8);
+		const f = fbm(x * .045 + 3, z * .045 - 5);
+		if (bi === "farm" && f > .6 && r < .7) {
+			const row = Math.sin(x * 2.2 + z * .3) > 0;
+			out.copy(row ? B.crop : B.crop2);
+		}
+	} else {
+		out.copy(B.dark).lerp(B.dark2, n * .9).lerp(B.dirt, Math.max(0, n2 - .6));
+		path = B.dirt;
+	}
+	const rk = Math.max(smooth(.55, 1.1, sl), bi === "snow" ? 0 : smooth(4.5, 6.5, y));
+	if (rk > 0) out.lerp(bi === "dark" ? B.drock : n2 > .5 ? C.rock : C.rock2, rk * (bi === "snow" ? .6 : 1));
+	out.lerp(beachC, Math.max(smooth(.8, .88, r), bi === "sand" ? 0 : smooth(.3, .12, y) * (1 - smooth(.6, .9, sl))));
+	if (y < .12) out.lerp(C.wet, smooth(.12, -.02, y));
+	const pd = pathDist(x, z);
+	if (pd < 1.5) out.lerp(path, smooth(1.5, .7, pd) * .95);
+	for (const p of PLACES) {
+		if (p.isl !== i) continue;
+		const d = Math.hypot(x - p.x, z - p.z);
+		if (d < p.r + 1) out.lerp(bi === "snow" ? B.ice : C.plaza, smooth(p.r + 1, p.r - .3, d));
+	}
+	return out;
+}
 function groundColor(x, z, out = tmp) {
 	const y = heightAt(x, z), r = rn(x, z);
+	if (y < -.05) return out.copy(C.wet).lerp(C.sea, smooth(-.05, -1.2, y));
+	const isl = isleAt(x, z);
+	if (isl) return isleColor(isl, x, z, y, out);
 	const e = .6, sl = Math.hypot(heightAt(x + e, z) - heightAt(x - e, z), heightAt(x, z + e) - heightAt(x, z - e)) / (2 * e);
 	if (y < -.05) return out.copy(C.wet).lerp(C.sea, smooth(-.05, -1.2, y));
 	const n = fbm(x * .15, z * .15), n2 = vnoise(x * .9, z * .9);
@@ -46642,9 +47500,15 @@ function groundColor(x, z, out = tmp) {
 	}
 	return out;
 }
-function buildTerrain(scene, detail = 1) {
-	const g = new PlaneGeometry(184, 140, Math.round(368 * detail), Math.round(280 * detail));
+var grounds = [];
+var groundMat = new MeshStandardMaterial({
+	vertexColors: true,
+	roughness: .93
+});
+function terrainPatch(scene, cx, cz, w, d, res) {
+	const g = new PlaneGeometry(w, d, Math.round(w * res), Math.round(d * res));
 	g.rotateX(-Math.PI / 2);
+	g.translate(cx, 0, cz);
 	const pos = g.attributes.position, col = new Float32Array(pos.count * 3);
 	for (let i = 0; i < pos.count; i++) {
 		const x = pos.getX(i), z = pos.getZ(i);
@@ -46656,13 +47520,19 @@ function buildTerrain(scene, detail = 1) {
 	}
 	g.setAttribute("color", new BufferAttribute(col, 3));
 	g.computeVertexNormals();
-	const m = new Mesh(g, new MeshStandardMaterial({
-		vertexColors: true,
-		roughness: .93
-	}));
+	const m = new Mesh(g, groundMat);
 	m.receiveShadow = true;
 	m.name = "ground";
+	grounds.push(m);
 	scene.add(m);
+	return m;
+}
+function buildTerrain(scene, detail = 1) {
+	const m = terrainPatch(scene, 0, 0, 184, 140, 2 * detail);
+	for (let i = 1; i < ISLANDS.length; i++) {
+		const I = ISLANDS[i];
+		terrainPatch(scene, I.x, I.z, I.rx * 2.5, I.rz * 2.5, 1.5 * detail);
+	}
 	const sea = new Mesh(new PlaneGeometry(1200, 1200).rotateX(-Math.PI / 2), new MeshStandardMaterial({
 		color: "#0f5d78",
 		roughness: 1
@@ -46687,6 +47557,171 @@ function heightTexture(res = 2) {
 	t.minFilter = LinearFilter;
 	t.needsUpdate = true;
 	return t;
+}
+/** la même chose pour tout l'archipel, en plus grossier */
+var FAR = {
+	x: (WORLD.x0 + WORLD.x1) / 2,
+	z: (WORLD.z0 + WORLD.z1) / 2,
+	w: WORLD.x1 - WORLD.x0,
+	d: WORLD.z1 - WORLD.z0
+};
+function farHeightTexture(res = .5) {
+	const w = Math.round(FAR.w * res), h = Math.round(FAR.d * res), data = new Uint8Array(w * h * 4);
+	for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) {
+		const x = FAR.x + ((i + .5) / w - .5) * FAR.w, z = FAR.z + ((j + .5) / h - .5) * FAR.d;
+		const y = isleAt(x, z) ? heightAt(x, z) : -3, v = Math.max(0, Math.min(255, Math.round((y + 3) / 4 * 255)));
+		const k = (j * w + i) * 4;
+		data[k] = v;
+		data[k + 1] = v;
+		data[k + 2] = v;
+		data[k + 3] = 255;
+	}
+	const t = new DataTexture(data, w, h);
+	t.magFilter = LinearFilter;
+	t.minFilter = LinearFilter;
+	t.needsUpdate = true;
+	return t;
+}
+var LOTS = [];
+function nearestRoadPt(x, z) {
+	let bx = x, bz = z + 1, bd = 1e9;
+	for (const r of roads) for (let i = 0; i < r.pts.length; i += 2) {
+		const p = r.pts[i], d = (p.x - x) ** 2 + (p.y - z) ** 2;
+		if (d < bd) {
+			bd = d;
+			bx = p.x;
+			bz = p.y;
+		}
+	}
+	return [bx, bz];
+}
+{
+	const P = (n) => PLACES.find((p) => p.n === n);
+	const Fe = P("Ferme"), Ta = P("Taverne"), Po = P("Port");
+	const excl = [
+		[
+			LAKE.x,
+			LAKE.z,
+			LAKE.r + 7
+		],
+		[
+			CASTLE.x,
+			CASTLE.z,
+			18
+		],
+		[
+			65.5,
+			-1,
+			9
+		],
+		[
+			Fe.x - 9,
+			Fe.z + 4,
+			7
+		],
+		[
+			Fe.x + 10,
+			Fe.z + 2,
+			8
+		],
+		[
+			Ta.x - 1,
+			Ta.z - 6.5,
+			9
+		]
+	];
+	const slope = (x, z, r) => {
+		const h = [
+			heightAt(x - r, z),
+			heightAt(x + r, z),
+			heightAt(x, z - r),
+			heightAt(x, z + r)
+		];
+		return Math.max(...h) - Math.min(...h);
+	};
+	const ok = (x, z) => {
+		const isl = isleAt(x, z), h = heightAt(x, z), no = (_k) => false;
+		if (h < .35) return no("low");
+		if (h > 7.5) return no("high");
+		if (rnI(isl, x, z) > (isl ? .76 : .74)) return no("rn");
+		if (pathDist(x, z) < 4.4) return no("road");
+		if (onDeck(x, z) !== null) return no("deck");
+		if (PLACES.some((p) => Math.hypot(p.x - x, p.z - z) < p.r + 6)) return no("place");
+		if (excl.some(([ex, ez, er]) => Math.hypot(ex - x, ez - z) < er)) return no("excl");
+		if (inFields(x, z) || Math.abs(x - FIELDS.x) < FIELDS.w / 2 + 4 && Math.abs(z - FIELDS.z) < FIELDS.d / 2 + 4) return no("field");
+		if (x > Po.x - 9 && x < Po.x + 17 && z > Po.z - 3) return no("port");
+		if (LOTS.some((l) => Math.hypot(l.x - x, l.z - z) < 7.4)) return no("lot");
+		return slope(x, z, 2.6) < 1.05 || no("slope");
+	};
+	const add = (x, z, fx, fz, k) => {
+		if (!ok(x, z)) return;
+		const h1 = hash(x * .37, z * .73), h2 = hash(z * .51, x * .29), h3 = hash(x + z, k);
+		LOTS.push({
+			x,
+			z,
+			rot: Math.atan2(fx - x, fz - z),
+			w: 2 + (h1 > .5 ? 1 : 0),
+			d: 2 + (h2 > .65 ? 1 : 0),
+			floors: h3 < .4 ? 2 : 1,
+			roof: Math.floor(h1 * 6),
+			stone: h2 < .45,
+			isl: isleAt(x, z)
+		});
+	};
+	roads.forEach((r, ri) => {
+		for (let i = 6; i < r.pts.length - 6; i += 7) {
+			const p = r.pts[i], q = r.pts[i + 1], dx = q.x - p.x, dz = q.y - p.y, l = Math.hypot(dx, dz) || 1;
+			if (r.deck && onDeck(p.x, p.y) !== null) continue;
+			for (const sd of [1, -1]) add(p.x - dz / l * 6.2 * sd, p.y + dx / l * 6.2 * sd, p.x, p.y, ri);
+		}
+	});
+	for (let i = 0; i < ISLANDS.length; i++) {
+		const I = ISLANDS[i];
+		for (let gx = -I.rx; gx <= I.rx; gx += 5.5) for (let gz = -I.rz; gz <= I.rz; gz += 5.5) {
+			const x = I.x + gx + (hash(gx, gz + i) - .5) * 3, z = I.z + gz + (hash(gz, gx - i) - .5) * 3;
+			if (isleAt(x, z) !== i || pathDist(x, z) > 30) continue;
+			const f = nearestRoadPt(x, z);
+			add(x, z, f[0], f[1], i);
+		}
+	}
+	PLACES.forEach((p, k) => {
+		if (!p.isl) return;
+		for (let a = 0; a < 12; a++) {
+			const ang = a / 12 * Math.PI * 2 + k, R = p.r + 11 + a % 2 * 5;
+			add(p.x + Math.cos(ang) * R, p.z + Math.sin(ang) * R, p.x, p.z, k);
+		}
+	});
+}
+/** devant la porte d'une maison */
+function doorOf(i) {
+	const l = LOTS[i], dd = l.d / 2 * 2.3 + 1.6;
+	return {
+		x: l.x + Math.sin(l.rot) * dd,
+		z: l.z + Math.cos(l.rot) * dd
+	};
+}
+/** le lieu le plus proche sur la même île */
+function placeOn(x, z) {
+	const isl = isleAt(x, z);
+	let b = PLACES[0], bd = 1e9;
+	for (const p of PLACES) if ((p.isl || 0) === isl) {
+		const d = (p.x - x) ** 2 + (p.z - z) ** 2;
+		if (d < bd) {
+			bd = d;
+			b = p;
+		}
+	}
+	return b;
+}
+/** itinéraire : rejoindre le lieu le plus proche, suivre les routes et les ponts, finir à pied */
+function routeTo(x, z, tx, tz) {
+	const A = placeOn(x, z), B = placeOn(tx, tz), a = PLACES.indexOf(A), b = PLACES.indexOf(B), out = [];
+	if (a !== b) {
+		if (Math.hypot(A.x - x, A.z - z) > A.r + 3) out.push([A.x, A.z]);
+		out.push(...routeBetween(a, b));
+	}
+	out.push([tx, tz]);
+	return out;
 }
 // src/render/houses.ts
 var EDGE = {
@@ -46820,7 +47855,7 @@ async function buildHouse(o) {
 	shape.lineTo(S, 0);
 	shape.lineTo(-S, 0);
 	const slope = Math.hypot(S, rise), ang = Math.atan2(rise, S);
-	const mat = roofMat(ROOFS[o.roof % ROOFS.length]);
+	const mat = roofMat(o.roofCol || ROOFS[o.roof % ROOFS.length]);
 	for (const sgn of [-1, 1]) {
 		const bg = new BoxGeometry(L, .09, slope + .08);
 		const uv = bg.attributes.uv;
@@ -47008,6 +48043,8 @@ function loadGLB(path) {
 	return cache.get(path);
 }
 var colliders = [];
+/** emplacements réservés (terrains à bâtir) : la végétation les évite, mais on peut y marcher */
+var reserve = [];
 var lamps = [];
 var cullables = [];
 function cullable(o, far) {
@@ -47117,18 +48154,9 @@ var rnd = () => {
 	seed = seed * 16807 % 0x7fffffff;
 	return (seed - 1) / 0x7ffffffe;
 };
-var P = (n) => PLACES.find((p) => p.n === n);
+var P$1 = (n) => PLACES.find((p) => p.n === n);
 var nearPlace = (x, z, pad) => PLACES.some((p) => Math.hypot(p.x - x, p.z - z) < p.r + pad);
-var blocked = (x, z, r) => colliders.some((c) => Math.hypot(c.x - x, c.z - z) < c.r + r);
-var slope = (x, z, r) => {
-	const h = [
-		heightAt(x - r, z),
-		heightAt(x + r, z),
-		heightAt(x, z - r),
-		heightAt(x, z + r)
-	];
-	return Math.max(...h) - Math.min(...h);
-};
+var blocked = (x, z, r) => colliders.some((c) => Math.hypot(c.x - x, c.z - z) < c.r + r) || reserve.some((c) => Math.hypot(c.x - x, c.z - z) < c.r + r);
 var inLake = (x, z, pad = 0) => Math.hypot((x - LAKE.x) / 1.25, z - LAKE.z) < LAKE.r + 3 + pad;
 /** sort au large : premier point d'eau dans la direction donnée */
 function shoreFrom(x, z, dx, dz) {
@@ -47173,7 +48201,7 @@ async function buildProps(world) {
 			y: heightAt(x, z) + h - .25
 		});
 	};
-	const Ma = P("Marché");
+	const Ma = P$1("Marché");
 	add("fantasy-town/fountain-round-detail.glb", Ma.x, Ma.z, {
 		w: 3.6,
 		col: 1.9
@@ -47243,7 +48271,7 @@ async function buildProps(world) {
 		w: .7,
 		col: .35
 	});
-	const Fe0 = P("Ferme");
+	const Fe0 = P$1("Ferme");
 	colliders.push({
 		x: Fe0.x - 9,
 		z: Fe0.z + 4,
@@ -47255,29 +48283,12 @@ async function buildProps(world) {
 	});
 	const houses = [];
 	const HS = 2.3;
-	const tryHouse = (x, z, w, d, floors, roof, face, stone = false) => {
-		const R = Math.hypot(w, d) / 2 * HS + .4;
-		if (rn(x, z) > .74 || heightAt(x, z) < .3 || pathDist(x, z) < R + 1.2 || nearPlace(x, z, R + .8) || inLake(x, z, R) || inFields(x, z)) return false;
-		if (slope(x, z, R * .8) > 1.1 || blocked(x, z, R) || houses.some((h) => Math.hypot(h.x - x, h.z - z) < R + Math.hypot(h.w, h.d) / 2 * HS + 1)) return false;
-		const f = face ?? nearestRoad(x, z);
-		houses.push({
-			x,
-			z,
-			w,
-			d,
-			floors,
-			roof,
-			rot: Math.atan2(f.x - x, f.z - z),
-			stone
-		});
-		colliders.push({
-			x,
-			z,
-			r: R - .5
-		});
-		return true;
-	};
-	const Ta = P("Taverne");
+	for (const l of LOTS) reserve.push({
+		x: l.x,
+		z: l.z,
+		r: Math.hypot(l.w, l.d) / 2 * HS + .3
+	});
+	const Ta = P$1("Taverne");
 	houses.push({
 		x: Ta.x - 1,
 		z: Ta.z - 6.5,
@@ -47297,53 +48308,7 @@ async function buildProps(world) {
 		z: Ta.z - 6.5,
 		r: 3.2
 	});
-	for (let i = 0, n = 0; i < 900 && n < 30; i++) {
-		const a = rnd() * Math.PI * 2, r = 10 + rnd() * 22;
-		if (tryHouse(Ma.x + Math.cos(a) * r * 1.15, Ma.z + Math.sin(a) * r * .85, 2 + Math.floor(rnd() * 2), 2 + Math.floor(rnd() * 2), rnd() < .45 ? 2 : 1, Math.floor(rnd() * 6), void 0, rnd() < .5)) n++;
-	}
-	for (const [x, z, w, d, f, r] of [
-		[
-			14,
-			32,
-			2,
-			2,
-			1,
-			1
-		],
-		[
-			-4,
-			33,
-			3,
-			2,
-			1,
-			3
-		],
-		[
-			56,
-			-6,
-			2,
-			2,
-			1,
-			5
-		],
-		[
-			-38,
-			2,
-			2,
-			2,
-			1,
-			4
-		],
-		[
-			-54,
-			24,
-			2,
-			2,
-			1,
-			2
-		]
-	]) tryHouse(x, z, w, d, f, r);
-	const Fe = P("Ferme");
+	const Fe = P$1("Ferme");
 	houses.push({
 		x: Fe.x + 10,
 		z: Fe.z + 2,
@@ -47523,7 +48488,7 @@ async function buildProps(world) {
 		});
 	}
 	{
-		const Ph = P("Phare"), lx = LIGHT_HILL.x + 1.5, lz = LIGHT_HILL.z - 2, hy = heightAt(lx, lz) - .05, K = 1.45;
+		const Ph = P$1("Phare"), lx = LIGHT_HILL.x + 1.5, lz = LIGHT_HILL.z - 2, hy = heightAt(lx, lz) - .05, K = 1.45;
 		const lh = new Group();
 		const white = M_("#fbfbf7", { roughness: .6 }), red = M_("#e0383e", { roughness: .6 });
 		for (let k = 0; k < 6; k++) {
@@ -47611,7 +48576,7 @@ async function buildProps(world) {
 		});
 	}
 	{
-		const Po = P("Port"), s0 = shoreFrom(Po.x, Po.z, 0, 1), pier = new Group();
+		const Po = P$1("Port"), s0 = shoreFrom(Po.x, Po.z, 0, 1), pier = new Group();
 		const len = 30, z0 = s0.z - 3;
 		for (let k = 0; k < len; k++) {
 			const pl = new Mesh(new BoxGeometry(2.6, .14, .46), k % 3 ? wood : wood2);
@@ -47711,7 +48676,7 @@ async function buildProps(world) {
 		lamp(Po.x + 3.8, endZ);
 	}
 	{
-		const Pl = P("Plage");
+		const Pl = P$1("Plage");
 		add("survival/tent-canvas.glb", Pl.x + 3, Pl.z - 2, {
 			w: 2.6,
 			rot: -2.2,
@@ -47748,7 +48713,7 @@ async function buildProps(world) {
 		lamp(Pl.x - 4.2, Pl.z - .5);
 	}
 	{
-		const Fo = P("Forêt");
+		const Fo = P$1("Forêt");
 		add("survival/campfire-pit.glb", Fo.x, Fo.z, {
 			w: 1.4,
 			col: .7
@@ -47794,7 +48759,7 @@ async function buildProps(world) {
 		});
 	}
 	{
-		const La = P("Lac"), dx = LAKE.x - La.x, dz = LAKE.z - La.z, dl = Math.hypot(dx, dz), ux = dx / dl, uz = dz / dl;
+		const La = P$1("Lac"), dx = LAKE.x - La.x, dz = LAKE.z - La.z, dl = Math.hypot(dx, dz), ux = dx / dl, uz = dz / dl;
 		const s0 = shoreFrom(La.x, La.z, ux, uz), dock = new Group();
 		for (let k = 0; k < 14; k++) {
 			const pl = new Mesh(new BoxGeometry(1.6, .12, .42), k % 3 ? wood : wood2);
@@ -47910,7 +48875,7 @@ async function buildProps(world) {
 		})));
 	}
 	{
-		const Ru = P("Ruines");
+		const Ru = P$1("Ruines");
 		for (let i = 0; i < 9; i++) {
 			const a = i / 9 * Math.PI * 2, x = Ru.x + Math.cos(a) * 5.2, z = Ru.z + Math.sin(a) * 5.2;
 			if (pathDist(x, z) < 1.2) continue;
@@ -47952,33 +48917,48 @@ async function buildProps(world) {
 		const x = p.x - dz / l * 2, z = p.y + dx / l * 2;
 		if (heightAt(x, z) > .2 && !blocked(x, z, .3)) lamp(x, z);
 	}
-	for (const [path, R, sp, ph, w] of [
+	for (const [path, R, sp, ph, w, cx, cz] of [
 		[
 			"pirate/ship-pirate-large.glb",
-			108,
-			.012,
+			26,
+			.03,
 			0,
-			14
+			14,
+			120,
+			-80
 		],
 		[
 			"pirate/ship-medium.glb",
-			96,
-			-.016,
+			24,
+			-.035,
 			2.2,
-			10
+			10,
+			-110,
+			95
 		],
 		[
 			"watercraft/boat-sail-a.glb",
-			90,
-			.025,
+			26,
+			.05,
 			4,
-			5
+			5,
+			140,
+			100
+		],
+		[
+			"pirate/ship-medium.glb",
+			22,
+			.04,
+			1,
+			9,
+			-60,
+			-110
 		]
 	]) jobs.push(place(world, path, 0, 0, {
 		w,
 		y: -.5
 	}).then((s) => anim.push((t) => {
-		const a = ph + t * sp, x = Math.cos(a) * R, z = Math.sin(a) * R * .8;
+		const a = ph + t * sp, x = cx + Math.cos(a) * R, z = cz + Math.sin(a) * R * .8;
 		s.position.set(x, -.5 + Math.sin(t * .8 + ph) * .1, z);
 		s.rotation.y = Math.atan2(-Math.sin(a) * sp, Math.cos(a) * .8 * sp);
 		s.rotation.z = Math.sin(t * .6 + ph) * .03;
@@ -48000,6 +48980,507 @@ async function buildProps(world) {
 		b.position.y = -.3 + Math.sin(t * 1.4 + x) * .1;
 		b.rotation.z = Math.sin(t + z) * .08;
 	})));
+	for (const d of decks) {
+		const ux = (d.x1 - d.x0) / d.len, uz = (d.z1 - d.z0) / d.len, px = uz, pz = -ux, yaw = Math.atan2(ux, uz);
+		const N = Math.ceil(d.len / .5), at = (t) => ({
+			x: d.x0 + (d.x1 - d.x0) * t,
+			z: d.z0 + (d.z1 - d.z0) * t,
+			y: deckH(d, t)
+		});
+		const box = (w, h, l, mat, x, y, z, pitch = 0) => {
+			const m = new Mesh(new BoxGeometry(w, h, l), mat);
+			m.position.set(x, y, z);
+			m.rotation.set(pitch, yaw, 0, "YXZ");
+			m.castShadow = m.receiveShadow = true;
+			scene.add(m);
+			return m;
+		};
+		for (let k = 0; k <= N; k++) {
+			const t = k / N, p0 = at(t), p1 = at(Math.min(1, t + .01)), pitch = -Math.atan2(p1.y - p0.y, d.len * .01);
+			box(3.4, .14, .46, k % 4 ? wood : wood2, p0.x, p0.y - .07, p0.z, pitch);
+			if (k % 4 === 0) for (const sd of [-1, 1]) {
+				box(.16, 1.05, .16, wood2, p0.x + px * 1.65 * sd, p0.y + .45, p0.z + pz * 1.65 * sd);
+				if (k + 4 <= N) {
+					const q = at((k + 2) / N), q2 = at(Math.min(1, (k + 4) / N));
+					box(.1, .1, 2.02, wood, q.x + px * 1.65 * sd, q.y + .92, q.z + pz * 1.65 * sd, -Math.atan2(q2.y - p0.y, 2));
+				}
+			}
+			if (k % 24 === 12 && t > .05 && t < .95) for (const sd of [-1, 1]) {
+				const h = p0.y + 3;
+				const pier = new Mesh(new CylinderGeometry(.42, .55, h, 8), stone);
+				pier.position.set(p0.x + px * 1.3 * sd, p0.y - .15 - h / 2, p0.z + pz * 1.3 * sd);
+				pier.castShadow = true;
+				scene.add(pier);
+			}
+			if (k % 36 === 18) {
+				const sd = k / 36 % 2 ? 1 : -1, lx = p0.x + px * 1.65 * sd, lz = p0.z + pz * 1.65 * sd;
+				add("fantasy-town/lantern.glb", lx, lz, {
+					h: 2,
+					y: p0.y
+				});
+				lamps.push({
+					x: lx,
+					z: lz,
+					y: p0.y + 1.75
+				});
+			}
+		}
+	}
+	const ring = (c, n, r, f, ph = 0) => {
+		for (let i = 0; i < n; i++) {
+			const a = ph + i / n * Math.PI * 2;
+			const x = c.x + Math.cos(a) * r, z = c.z + Math.sin(a) * r;
+			if (pathDist(x, z) > 1.3) f(x, z, a, i);
+		}
+	};
+	{
+		const Oa = P$1("Oasis"), Bz = P$1("Bazar"), Cr = P$1("Crique");
+		add("fantasy-town/fountain-round.glb", Oa.x, Oa.z, {
+			w: 3.4,
+			col: 1.8
+		});
+		ring(Oa, 7, 7, (x, z, a) => add(a % 2 > 1 ? "pirate/palm-detailed-bend.glb" : "pirate/palm-detailed-straight.glb", x, z, {
+			h: 5 + a % 1.3,
+			rot: a * 3,
+			col: .5,
+			sway: .018
+		}), .4);
+		add("survival/tent-canvas.glb", Oa.x - 5, Oa.z + 4, {
+			w: 2.8,
+			rot: 2.2,
+			col: 1.3
+		});
+		add("pirate/crate.glb", Oa.x + 4, Oa.z - 3.5, {
+			h: .8,
+			col: .5
+		});
+		lamp(Oa.x + 3, Oa.z + 3);
+		lamp(Oa.x - 3, Oa.z - 3);
+		ring(Bz, 6, 6, (x, z, a, i) => add(`fantasy-town/stall-${i % 2 ? "green" : "red"}.glb`, x, z, {
+			h: 2.7,
+			rot: Math.atan2(Bz.x - x, Bz.z - z),
+			col: 1.2
+		}), .5);
+		add("fantasy-town/cart-high.glb", Bz.x + 3, Bz.z + 2.5, {
+			h: 1.6,
+			rot: .6,
+			col: 1
+		});
+		add("survival/barrel.glb", Bz.x - 2.5, Bz.z + 2, {
+			h: .8,
+			col: .45
+		});
+		add("fantasy-town/banner-red.glb", Bz.x, Bz.z - 3.4, { h: 2.6 });
+		lamp(Bz.x + 3.5, Bz.z - 3.5);
+		lamp(Bz.x - 3.5, Bz.z + 3.5);
+		add("survival/chest.glb", Cr.x + 2, Cr.z + 1, {
+			h: .7,
+			rot: .4,
+			col: .4
+		});
+		add("pirate/flag-pirate-high.glb", Cr.x - 3, Cr.z - 2, {
+			h: 3.6,
+			col: .3
+		});
+		add("nature/campfire_stones.glb", Cr.x, Cr.z, {
+			w: 1.3,
+			col: .6
+		});
+		lamps.push({
+			x: Cr.x,
+			z: Cr.z,
+			y: heightAt(Cr.x, Cr.z) + .8,
+			warm: true
+		});
+		const sh = shoreFrom(Cr.x, Cr.z, 1, .3);
+		jobs.push(place(world, "watercraft/boat-row-small.glb", sh.x + 2, sh.z, {
+			w: 2.6,
+			y: -.05,
+			rot: 1.2
+		}).then((b) => anim.push((t) => {
+			b.position.y = -.08 + Math.sin(t * 1.4) * .06;
+		})));
+	}
+	{
+		const Ch = P$1("Chalets"), Sc = P$1("Scierie"), So = P$1("Sommet");
+		add("holiday/tree-decorated-snow.glb", Ch.x, Ch.z, {
+			h: 5,
+			col: 1.2
+		});
+		lamps.push({
+			x: Ch.x,
+			z: Ch.z,
+			y: heightAt(Ch.x, Ch.z) + 3,
+			warm: true
+		});
+		add("holiday/snowman.glb", Ch.x + 4, Ch.z + 2, {
+			h: 1.6,
+			rot: -.6,
+			col: .6
+		});
+		add("holiday/sled.glb", Ch.x - 3.5, Ch.z + 3, {
+			w: 1.6,
+			rot: .8,
+			col: .5
+		});
+		add("holiday/bench.glb", Ch.x + 2.5, Ch.z - 3.5, {
+			w: 1.6,
+			col: .6
+		});
+		lamp(Ch.x + 4, Ch.z - 4);
+		lamp(Ch.x - 4, Ch.z + 4);
+		add("nature/log_stackLarge.glb", Sc.x + 2.5, Sc.z, {
+			w: 2.2,
+			col: 1
+		});
+		add("nature/log_stack.glb", Sc.x - 2.5, Sc.z + 1.5, {
+			w: 1.6,
+			col: .8
+		});
+		add("survival/workbench.glb", Sc.x, Sc.z - 2.5, {
+			w: 1.4,
+			col: .6
+		});
+		add("survival/resource-wood.glb", Sc.x + 1, Sc.z + 2.6, {
+			w: .9,
+			cast: false
+		});
+		add("nature/stump_roundDetailed.glb", Sc.x - 1.5, Sc.z - 1, {
+			h: .5,
+			col: .4
+		});
+		lamp(Sc.x + 3, Sc.z + 3);
+		add("castle/flag.glb", So.x, So.z, {
+			h: 3.4,
+			col: .3
+		});
+		add("nature/campfire_stones.glb", So.x + 1.8, So.z + 1.5, {
+			w: 1.2,
+			col: .5
+		});
+		lamps.push({
+			x: So.x + 1.8,
+			z: So.z + 1.5,
+			y: heightAt(So.x, So.z) + .8,
+			warm: true
+		});
+		for (const [dx, dz, h] of [
+			[
+				3,
+				-2,
+				1.6
+			],
+			[
+				-3,
+				2,
+				1.2
+			],
+			[
+				-2.5,
+				-3,
+				2
+			]
+		]) add("nature/rock_tallB.glb", So.x + dx, So.z + dz, {
+			h,
+			rot: dx,
+			col: .8
+		});
+	}
+	{
+		const Pr = P$1("Prairie"), Et = P$1("Étable"), Ve = P$1("Verger");
+		add("fantasy-town/cart.glb", Pr.x + 3, Pr.z + 2, {
+			h: 1.3,
+			rot: .9,
+			col: .9
+		});
+		add("nature/pot_large.glb", Pr.x - 2, Pr.z - 2.5, {
+			w: .8,
+			col: .4
+		});
+		lamp(Pr.x + 3.5, Pr.z - 3.5);
+		lamp(Pr.x - 3.5, Pr.z + 3.5);
+		const hay = [];
+		for (let i = 0; i < 10; i++) {
+			const a = rnd() * 6.3, r = 6 + rnd() * 5, x = Pr.x + Math.cos(a) * r, z = Pr.z + Math.sin(a) * r;
+			if (pathDist(x, z) > 1.6 && !blocked(x, z, .6)) hay.push({
+				x,
+				z,
+				h: .9,
+				rot: rnd() * 3
+			});
+		}
+		jobs.push(scatter(world, "graveyard/hay-bale.glb", hay, { col: .6 }));
+		houses.push({
+			x: Et.x - 7,
+			z: Et.z - 2,
+			w: 4,
+			d: 3,
+			floors: 1,
+			roof: 5,
+			rot: Math.PI / 2
+		});
+		colliders.push({
+			x: Et.x - 7,
+			z: Et.z - 2,
+			r: 4.5
+		});
+		const fence = [];
+		for (let k = 0; k < 9; k++) fence.push({
+			x: Et.x + 2 + k * 2,
+			z: Et.z + 4,
+			s: 2,
+			rot: 0
+		}, {
+			x: Et.x + 2 + k * 2,
+			z: Et.z + 14,
+			s: 2,
+			rot: 0
+		});
+		for (let k = 0; k < 5; k++) fence.push({
+			x: Et.x + 19,
+			z: Et.z + 5 + k * 2,
+			s: 2,
+			rot: Math.PI / 2
+		}, {
+			x: Et.x + 1,
+			z: Et.z + 5 + k * 2,
+			s: 2,
+			rot: Math.PI / 2
+		});
+		jobs.push(scatter(world, "nature/fence_simple.glb", fence.filter((f) => pathDist(f.x, f.z) > 1.8)));
+		lamp(Et.x + 2, Et.z - 3);
+		const fruit = [];
+		for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) {
+			const x = Ve.x + i * 4.5 + 9, z = Ve.z + j * 4.5;
+			if (pathDist(x, z) > 2 && Math.hypot(x - Ve.x, z - Ve.z) > Ve.r + 1) fruit.push({
+				x,
+				z,
+				h: 3.4 + rnd(),
+				rot: rnd() * 6
+			});
+		}
+		jobs.push(scatter(world, "nature/tree_fat.glb", fruit, {
+			col: .5,
+			sway: .03
+		}));
+		for (const f of fruit) reserve.push({
+			x: f.x,
+			z: f.z,
+			r: 1
+		});
+		add("nature/crop_pumpkin.glb", Ve.x - 3, Ve.z + 2, { h: .6 });
+		add("nature/crop_melon.glb", Ve.x - 2, Ve.z + 3, { h: .5 });
+		add("survival/bucket.glb", Ve.x + 2, Ve.z - 2, { h: .4 });
+		lamp(Ve.x - 3, Ve.z - 3);
+	}
+	{
+		const Ci = P$1("Cimetière"), Mn = P$1("Manoir"), Gr = P$1("Grotte");
+		const graves = {};
+		const kinds = [
+			"graveyard/gravestone-cross.glb",
+			"graveyard/gravestone-bevel.glb",
+			"graveyard/gravestone-broken.glb",
+			"graveyard/gravestone-decorative.glb",
+			"graveyard/gravestone-round.glb"
+		];
+		for (let i = -3; i <= 3; i++) for (let j = -2; j <= 2; j++) {
+			const x = Ci.x + i * 2.4 + (rnd() - .5) * .5, z = Ci.z + 9 + j * 2.4;
+			if (pathDist(x, z) < 1.6) continue;
+			const k = kinds[Math.floor(rnd() * kinds.length)];
+			(graves[k] ??= []).push({
+				x,
+				z,
+				h: .9 + rnd() * .4,
+				rot: Math.PI + (rnd() - .5) * .4,
+				tilt: (rnd() - .5) * .15
+			});
+			reserve.push({
+				x,
+				z,
+				r: .8
+			});
+		}
+		for (const [k, l] of Object.entries(graves)) jobs.push(scatter(world, k, l, { col: .35 }));
+		add("graveyard/crypt.glb", Ci.x - 6, Ci.z - 4, {
+			h: 3.4,
+			rot: .6,
+			col: 2
+		});
+		add("graveyard/lantern-candle.glb", Ci.x + 2, Ci.z - 2, { h: .9 });
+		add("graveyard/pumpkin-carved.glb", Ci.x - 2, Ci.z + 2, { h: .6 });
+		lamps.push({
+			x: Ci.x + 2,
+			z: Ci.z - 2,
+			y: heightAt(Ci.x, Ci.z) + .8,
+			warm: true
+		});
+		lamp(Ci.x + 4, Ci.z + 4);
+		houses.push({
+			x: Mn.x + 6,
+			z: Mn.z + 4,
+			w: 4,
+			d: 3,
+			floors: 3,
+			roof: 5,
+			rot: Math.atan2(Mn.x - Mn.x - 6, Mn.z - Mn.z - 4),
+			stone: true
+		});
+		colliders.push({
+			x: Mn.x + 6,
+			z: Mn.z + 4,
+			r: 4.6
+		});
+		for (const sd of [-1, 1]) {
+			add("graveyard/fire-basket.glb", Mn.x + sd * 3, Mn.z - 2, {
+				h: 1.2,
+				col: .4
+			});
+			lamps.push({
+				x: Mn.x + sd * 3,
+				z: Mn.z - 2,
+				y: heightAt(Mn.x, Mn.z) + 1.2,
+				warm: true
+			});
+		}
+		jobs.push(place(world, "graveyard/character-ghost.glb", Mn.x - 2, Mn.z + 3, { h: 1.6 }).then((g) => {
+			g.traverse((c) => {
+				if (c.isMesh) {
+					c.material = c.material.clone();
+					c.material.transparent = true;
+					c.material.opacity = .6;
+				}
+			});
+			anim.push((t, night) => {
+				g.visible = night > .3;
+				g.position.set(Mn.x - 2 + Math.sin(t * .4) * 4, heightAt(Mn.x, Mn.z) + .6 + Math.sin(t * 1.3) * .3, Mn.z + 3 + Math.cos(t * .3) * 3);
+				g.rotation.y = t * .4;
+			});
+		}));
+		for (const [dx, dz, h] of [
+			[
+				4,
+				-3,
+				3.2
+			],
+			[
+				-4,
+				-2,
+				2.6
+			],
+			[
+				3,
+				4,
+				2.2
+			],
+			[
+				-3,
+				4,
+				3.6
+			],
+			[
+				0,
+				-5,
+				4
+			]
+		]) add("nature/rock_tallA.glb", Gr.x + dx, Gr.z + dz, {
+			h,
+			rot: dx * dz,
+			col: 1.1
+		});
+		add("survival/campfire-pit.glb", Gr.x, Gr.z, {
+			w: 1.3,
+			col: .6
+		});
+		add("survival/chest.glb", Gr.x + 1.5, Gr.z + 1.5, {
+			h: .7,
+			rot: 1,
+			col: .4
+		});
+		lamps.push({
+			x: Gr.x,
+			z: Gr.z,
+			y: heightAt(Gr.x, Gr.z) + .9,
+			warm: true
+		});
+	}
+	{
+		const Gp = P$1("Grand-Place"), Ja = P$1("Jardins"), Qu = P$1("Quai"), Ar = P$1("Arènes");
+		add("fantasy-town/fountain-round-detail.glb", Gp.x, Gp.z, {
+			w: 4,
+			col: 2.1
+		});
+		ring(Gp, 4, 4.6, (x, z) => lamp(x, z), .78);
+		ring(Gp, 4, 3.4, (x, z, a) => add("holiday/bench.glb", x, z, {
+			w: 1.6,
+			rot: -a + Math.PI / 2,
+			col: .6
+		}), 0);
+		add("fantasy-town/banner-green.glb", Gp.x - 2, Gp.z - 6, { h: 2.6 });
+		add("fantasy-town/banner-red.glb", Gp.x + 2, Gp.z - 6, { h: 2.6 });
+		const fl = {};
+		const fk = [
+			"nature/flower_redA.glb",
+			"nature/flower_yellowA.glb",
+			"nature/flower_purpleA.glb",
+			"nature/flower_redB.glb",
+			"nature/flower_yellowB.glb",
+			"nature/plant_bushDetailed.glb"
+		];
+		for (let i = 0; i < 160; i++) {
+			const a = rnd() * 6.3, r = Ja.r + 1 + rnd() * 7, x = Ja.x + Math.cos(a) * r, z = Ja.z + Math.sin(a) * r;
+			if (pathDist(x, z) < 1.2) continue;
+			const k = fk[Math.floor(rnd() * fk.length)];
+			(fl[k] ??= []).push({
+				x,
+				z,
+				h: .5 + rnd() * .3,
+				rot: rnd() * 6
+			});
+		}
+		for (const [k, l] of Object.entries(fl)) jobs.push(scatter(world, k, l, {
+			cast: false,
+			sway: .12
+		}));
+		add("holiday/bench.glb", Ja.x + 2, Ja.z + 2, {
+			w: 1.6,
+			rot: 2.3,
+			col: .6
+		});
+		add("nature/pot_large.glb", Ja.x - 2, Ja.z - 2, {
+			w: .8,
+			col: .4
+		});
+		lamp(Ja.x + 3, Ja.z - 3);
+		const sq = shoreFrom(Qu.x, Qu.z, -.7, -.7), pier = new Group();
+		for (let k = 0; k < 18; k++) {
+			const pl = new Mesh(new BoxGeometry(2.4, .14, .46), k % 3 ? wood : wood2);
+			pl.position.set(0, .55, k * .5);
+			pl.castShadow = pl.receiveShadow = true;
+			pier.add(pl);
+		}
+		pier.position.set(sq.x + 1.4, 0, sq.z + 1.4);
+		pier.rotation.y = Math.atan2(-.7, -.7);
+		scene.add(pier);
+		jobs.push(place(world, "watercraft/boat-sail-a.glb", sq.x - 6, sq.z - 6, {
+			w: 5,
+			y: -.4,
+			rot: .8
+		}).then((b) => anim.push((t) => {
+			b.position.y = -.45 + Math.sin(t * .9) * .08;
+		})));
+		add("pirate/crate.glb", Qu.x + 2, Qu.z + 1, {
+			h: .8,
+			col: .5
+		});
+		lamp(Qu.x - 2, Qu.z + 2);
+		ring(Ar, 12, Ar.r + 2.5, (x, z, a, i) => add(i % 3 ? "nature/statue_column.glb" : "fantasy-town/banner-red.glb", x, z, {
+			h: i % 3 ? 3 : 2.8,
+			rot: a,
+			col: .55
+		}), .26);
+		lamp(Ar.x + 2, Ar.z + 2);
+		lamp(Ar.x - 2, Ar.z - 2);
+	}
 	await Promise.all(jobs);
 	const lists = {};
 	const put = (k, it) => {
@@ -48156,6 +49637,185 @@ async function buildProps(world) {
 			rot: rnd() * 6.3
 		});
 	}
+	const VEG = {
+		sand: {
+			trees: [
+				[
+					"pirate/palm-detailed-bend.glb",
+					4.5,
+					2
+				],
+				[
+					"pirate/palm-detailed-straight.glb",
+					4.5,
+					2
+				],
+				[
+					"nature/cactus_tall.glb",
+					2.2,
+					1
+				],
+				[
+					"nature/cactus_short.glb",
+					1.1,
+					.6
+				]
+			],
+			small: [
+				["nature/rock_smallA.glb", .4],
+				["nature/rock_smallB.glb", .4],
+				["nature/plant_bush.glb", .6]
+			],
+			n: 150,
+			dens: 160
+		},
+		snow: {
+			trees: [
+				[
+					"holiday/tree-snow-a.glb",
+					4,
+					2.5
+				],
+				[
+					"holiday/tree-snow-b.glb",
+					3.6,
+					2
+				],
+				[
+					"holiday/tree-snow-c.glb",
+					4.4,
+					2.5
+				],
+				[
+					"nature/tree_pineDefaultA.glb",
+					3.4,
+					2
+				]
+			],
+			small: [
+				["holiday/snow-pile.glb", .6],
+				["nature/rock_smallA.glb", .4],
+				["nature/rock_tallE.glb", 1.2]
+			],
+			n: 420,
+			dens: 150
+		},
+		farm: {
+			trees: [
+				[
+					"nature/tree_default.glb",
+					3.4,
+					1.6
+				],
+				[
+					"nature/tree_oak.glb",
+					3.6,
+					1.6
+				],
+				[
+					"nature/tree_fat.glb",
+					3.2,
+					1.2
+				],
+				[
+					"nature/tree_detailed.glb",
+					3.4,
+					1.4
+				]
+			],
+			small: [
+				["nature/flower_redA.glb", .5],
+				["nature/flower_yellowA.glb", .5],
+				["nature/plant_bushLarge.glb", 1],
+				["nature/flower_purpleB.glb", .5]
+			],
+			n: 150,
+			dens: 320
+		},
+		dark: {
+			trees: [
+				[
+					"graveyard/pine-crooked.glb",
+					4.2,
+					2
+				],
+				[
+					"nature/tree_detailed_dark.glb",
+					4,
+					2
+				],
+				[
+					"nature/tree_pineTallA_detailed.glb",
+					4.5,
+					2
+				]
+			],
+			small: [
+				["nature/mushroom_red.glb", .35],
+				["nature/mushroom_tanGroup.glb", .4],
+				["nature/rock_tallA.glb", 1.4],
+				["nature/stump_roundDetailed.glb", .45]
+			],
+			n: 300,
+			dens: 220
+		},
+		town: {
+			trees: [
+				[
+					"nature/tree_default.glb",
+					3.6,
+					1.4
+				],
+				[
+					"nature/tree_oak.glb",
+					3.8,
+					1.4
+				],
+				[
+					"fantasy-town/tree-high-round.glb",
+					3.6,
+					1.2
+				],
+				[
+					"nature/tree_oak_fall.glb",
+					3.4,
+					1.2
+				]
+			],
+			small: [
+				["nature/plant_bushDetailed.glb", .9],
+				["nature/flower_redB.glb", .5],
+				["nature/flower_yellowB.glb", .5]
+			],
+			n: 110,
+			dens: 260
+		}
+	};
+	for (let i = 1; i < ISLANDS.length; i++) {
+		const I = ISLANDS[i], v = VEG[I.biome];
+		if (!v) continue;
+		const ok = (x, z, r, pad) => isleAt(x, z) === i && rnI(i, x, z) < .86 && heightAt(x, z) > .2 && pathDist(x, z) > pad && !nearPlace(x, z, 1.5) && !blocked(x, z, r);
+		for (let k = 0, n = 0; k < v.n * 12 && n < v.n; k++) {
+			const x = I.x + (rnd() - .5) * I.rx * 2, z = I.z + (rnd() - .5) * I.rz * 2;
+			if (fbm(x * .06 + i, z * .06) < (I.biome === "sand" ? .35 : .45) || !ok(x, z, 1, 2)) continue;
+			const [k2, h, dh] = v.trees[Math.floor(rnd() * v.trees.length)];
+			if (I.biome === "sand" && k2.includes("palm") && rnI(i, x, z) < .55 && Math.hypot(x - P$1("Oasis").x, z - P$1("Oasis").z) > 18) continue;
+			tree(k2, x, z, h + rnd() * dh);
+			n++;
+		}
+		for (let k = 0, n = 0; k < v.dens * 8 && n < v.dens; k++) {
+			const x = I.x + (rnd() - .5) * I.rx * 2, z = I.z + (rnd() - .5) * I.rz * 2;
+			if (!ok(x, z, .2, 1)) continue;
+			const [k2, h] = v.small[Math.floor(rnd() * v.small.length)];
+			put(k2, {
+				x,
+				z,
+				h: h * (.8 + rnd() * .5),
+				rot: rnd() * 6.3
+			});
+			n++;
+		}
+	}
 	const jobs2 = [];
 	for (const [k, l] of Object.entries(lists)) {
 		const big = k.includes("tree") || k.includes("palm");
@@ -48175,22 +49835,68 @@ async function buildProps(world) {
 }
 var RXs = 78;
 var RZs = 58;
-function nearestRoad(x, z) {
-	let best = {
-		x: 0,
-		z: 0
-	}, bd = 1e9;
-	for (const r of roads) for (const p of r.pts) {
-		const d = (p.x - x) ** 2 + (p.y - z) ** 2;
-		if (d < bd) {
-			bd = d;
-			best = {
-				x: p.x,
-				z: p.y
-			};
+var built = /* @__PURE__ */ new Set();
+var ROOF_BY_BIOME = {
+	snow: ["#f4f7fb", "#e9eef4"],
+	sand: [
+		"#d9a35c",
+		"#c98a4a",
+		"#e0b070"
+	],
+	dark: [
+		"#3b3346",
+		"#4a3b3b",
+		"#2f3a40"
+	]
+};
+async function buildLotHouses(world, ids) {
+	const todo = ids.filter((i) => i >= 0 && i < LOTS.length && !built.has(i));
+	if (!todo.length) return;
+	todo.forEach((i) => built.add(i));
+	const grp = new Group(), HS = 2.3;
+	await Promise.all(todo.map(async (i) => {
+		const l = LOTS[i], bio = ISLANDS[l.isl].biome, rc = ROOF_BY_BIOME[bio];
+		const g = await buildHouse({
+			w: l.w,
+			d: l.d,
+			floors: l.floors,
+			roof: l.roof,
+			seed: i * 31 + 7,
+			stone: l.stone || bio === "dark",
+			roofCol: rc ? rc[l.roof % rc.length] : void 0
+		});
+		g.scale.setScalar(HS);
+		g.rotation.y = l.rot;
+		const R = Math.hypot(l.w, l.d) / 2 * HS;
+		let lo = 1e9, hi = -1e9;
+		for (let k = 0; k < 8; k++) {
+			const a = k / 8 * Math.PI * 2, y = heightAt(l.x + Math.cos(a) * R * .7, l.z + Math.sin(a) * R * .7);
+			lo = Math.min(lo, y);
+			hi = Math.max(hi, y);
 		}
-	}
-	return best;
+		g.position.set(l.x, hi - .05, l.z);
+		grp.add(g);
+		const base = new Mesh(new BoxGeometry(l.w * HS + .3, hi - lo + .6, l.d * HS + .3), stone2);
+		base.position.set(l.x, (hi + lo) / 2 - .3, l.z);
+		base.rotation.y = l.rot;
+		base.receiveShadow = base.castShadow = true;
+		grp.add(base);
+		const fx = Math.sin(l.rot), fz = Math.cos(l.rot), dd = l.d / 2 * HS + .35;
+		lamps.push({
+			x: l.x + fx * dd,
+			z: l.z + fz * dd,
+			y: hi + 2,
+			warm: true
+		});
+		colliders.push({
+			x: l.x,
+			z: l.z,
+			r: R - .6
+		});
+	}));
+	world.add(grp);
+	mergeStatics(grp, world);
+	grp.removeFromParent();
 }
 // src/render/stage.ts
 /** téléphone ou petit écran : on allège */
@@ -48339,18 +50045,23 @@ var Stage = class {
 		this.resize();
 	}
 	/** lampes : un halo pour chacune, et de vraies lumières pour les 10 plus proches de la caméra */
+	glowN = 0;
 	addLampLights() {
-		for (const l of lamps) {
-			const s = new Sprite(this.glowMat);
-			s.position.set(l.x, l.y, l.z);
-			s.scale.setScalar(l.warm ? 1.6 : 2.2);
-			this.scene.add(s);
-			this.glows.push(s);
-		}
+		this.addGlows();
 		for (let i = 0; i < (LOW ? 6 : 10); i++) {
 			const p = new PointLight("#ffb35c", 0, 11, 1.6);
 			this.scene.add(p);
 			this.pool.push(p);
+		}
+	}
+	/** halos des lampes ajoutées depuis le dernier appel */
+	addGlows() {
+		for (; this.glowN < lamps.length; this.glowN++) {
+			const l = lamps[this.glowN], s = new Sprite(this.glowMat);
+			s.position.set(l.x, l.y, l.z);
+			s.scale.setScalar(l.warm ? 1.6 : 2.2);
+			this.scene.add(s);
+			this.glows.push(s);
 		}
 	}
 	resize() {
@@ -48465,6 +50176,9 @@ function buildWater(scene) {
 		uTime: { value: 0 },
 		uHeight: { value: null },
 		uSize: { value: new Vector2(184, 140) },
+		uFar: { value: null },
+		uFarC: { value: new Vector2(FAR.x, FAR.z) },
+		uFarS: { value: new Vector2(FAR.w, FAR.d) },
 		uShallow: { value: new Color("#5fe3d4") },
 		uDeep: { value: new Color("#0d6a93") },
 		uSky: { value: new Color("#bdf0ff") },
@@ -48473,6 +50187,7 @@ function buildWater(scene) {
 		uDay: { value: 1 }
 	}]);
 	uniforms.uHeight.value = heightTexture(2);
+	uniforms.uFar.value = farHeightTexture(.5);
 	const mat = new ShaderMaterial({
 		uniforms,
 		transparent: true,
@@ -48490,7 +50205,7 @@ function buildWater(scene) {
       }`,
 		fragmentShader: `
       #include <fog_pars_fragment>
-      uniform float uTime, uDay; uniform sampler2D uHeight; uniform vec2 uSize;
+      uniform float uTime, uDay; uniform sampler2D uHeight, uFar; uniform vec2 uSize, uFarC, uFarS;
       uniform vec3 uShallow, uDeep, uSky, uSunDir, uSunCol;
       varying vec3 vW;
       float h21(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }
@@ -48499,7 +50214,9 @@ function buildWater(scene) {
       void main() {
         vec2 uv = vW.xz / uSize + .5;
         float inside = step(0., uv.x) * step(uv.x, 1.) * step(0., uv.y) * step(uv.y, 1.);
-        float ground = mix(-3., texture2D(uHeight, uv).r * 4. - 3., inside);
+        vec2 fuv = (vW.xz - uFarC) / uFarS + .5;
+        float farG = texture2D(uFar, fuv).r * 4. - 3.;
+        float ground = mix(farG, texture2D(uHeight, uv).r * 4. - 3., inside);
         float depth = max(0., vW.y - ground);
         // ondulations : normale perturbée par deux couches de bruit qui glissent
         vec2 p = vW.xz * .35;
@@ -48575,15 +50292,22 @@ function buildGrass(scene, density = 1) {
 	};
 	mat.customProgramCacheKey = () => "grass";
 	const items = [];
-	const N = Math.round(26e3 * density), tmp = new Color();
+	const N = Math.round(46e3 * density), tmp = new Color();
+	const grassy = ISLANDS.map((I, i) => i === 0 || I.biome === "farm" || I.biome === "town" || I.biome === "dark");
+	const area = ISLANDS.map((I) => grassy[ISLANDS.indexOf(I)] ? I.rx * I.rz : 0), tot = area.reduce((a, b) => a + b, 0);
 	for (let i = 0; i < N * 3 && items.length < N; i++) {
-		const x = (Math.random() - .5) * 156, z = (Math.random() - .5) * 116, y = heightAt(x, z);
-		if (y < .25 || y > 5.5 || rn(x, z) > .8 || pathDist(x, z) < 1.3 || inFields(x, z)) continue;
+		let r = Math.random() * tot, k = 0;
+		while (r > area[k]) {
+			r -= area[k];
+			k++;
+		}
+		const I = ISLANDS[k], x = I.x + (Math.random() - .5) * I.rx * 2, z = I.z + (Math.random() - .5) * I.rz * 2, y = heightAt(x, z);
+		if (isleAt(x, z) !== k || y < .25 || y > 5.5 || rnI(k, x, z) > .8 || pathDist(x, z) < 1.3 || inFields(x, z)) continue;
 		if (PLACES.some((p) => Math.hypot(p.x - x, p.z - z) < p.r + .8)) continue;
 		if (Math.hypot((x - LAKE.x) / 1.25, z - LAKE.z) < LAKE.r + 2) continue;
 		groundColor(x, z, tmp);
 		if (tmp.g < tmp.r * 1.05) continue;
-		if (colliders.some((c) => c.r > 1 && Math.hypot(c.x - x, c.z - z) < c.r)) continue;
+		if (colliders.some((c) => c.r > 1 && Math.hypot(c.x - x, c.z - z) < c.r) || reserve.some((c) => Math.hypot(c.x - x, c.z - z) < c.r)) continue;
 		items.push({
 			x,
 			z,
@@ -48788,24 +50512,45 @@ function buildFireflies(scene) {
 	} };
 }
 // src/minimap.ts
-var VW = 160;
-var VD = 120;
-var Minimap = class {
-	cv;
+var RES = 1.3;
+var W0 = WORLD.x0;
+var Z0 = WORLD.z0;
+var WW = WORLD.x1 - WORLD.x0;
+var WD = WORLD.z1 - WORLD.z0;
+var WorldMap = class {
+	mini;
+	box;
+	h;
 	bg;
-	ctx;
+	mctx;
 	t = 0;
-	constructor(cv, onGo) {
-		this.cv = cv;
-		const W = cv.width, H = cv.height;
-		this.ctx = cv.getContext("2d");
+	big;
+	bctx;
+	open = false;
+	cx = 0;
+	cz = 0;
+	sc = 2;
+	S;
+	sel = -1;
+	constructor(mini, box, h) {
+		this.mini = mini;
+		this.box = box;
+		this.h = h;
+		this.mctx = mini.getContext("2d");
+		this.big = box.querySelector("canvas");
+		this.bctx = this.big.getContext("2d");
 		this.bg = document.createElement("canvas");
-		this.bg.width = W;
-		this.bg.height = H;
-		const b = this.bg.getContext("2d"), img = b.createImageData(W, H), c = new Color(), sea = new Color("#2b9fbf"), deep = new Color("#14627f");
-		const step = 2;
+		this.bg.width = Math.round(WW * RES);
+		this.bg.height = Math.round(WD * RES);
+		this.paintBg();
+		mini.addEventListener("click", () => this.show(true));
+		this.bindBig();
+	}
+	paintBg() {
+		const W = this.bg.width, H = this.bg.height, b = this.bg.getContext("2d"), img = b.createImageData(W, H);
+		const c = new Color(), sea = new Color("#2b9fbf"), deep = new Color("#14627f"), step = 2;
 		for (let j = 0; j < H; j += step) for (let i = 0; i < W; i += step) {
-			const [x, z] = this.toWorld(i + step / 2, j + step / 2), y = Math.abs(x) < 92 && Math.abs(z) < 70 ? heightAt(x, z) : -3;
+			const x = W0 + (i + 1) / RES, z = Z0 + (j + 1) / RES, y = heightAt(x, z);
 			if (y < 0) c.copy(sea).lerp(deep, Math.min(1, -y / 2.5));
 			else {
 				groundColor(x, z, c);
@@ -48821,78 +50566,674 @@ var Minimap = class {
 			}
 		}
 		b.putImageData(img, 0, 0);
-		b.strokeStyle = "rgba(120,80,40,.8)";
-		b.lineWidth = 1.6;
 		b.lineCap = "round";
 		for (const r of roads) {
+			b.strokeStyle = r.deck ? "rgba(90,55,25,.95)" : "rgba(120,80,40,.8)";
+			b.lineWidth = r.deck ? 3 : 1.8;
 			b.beginPath();
 			r.pts.forEach((p, i) => {
-				const [u, v] = this.toMap(p.x, p.y);
+				const u = (p.x - W0) * RES, v = (p.y - Z0) * RES;
 				i ? b.lineTo(u, v) : b.moveTo(u, v);
 			});
 			b.stroke();
 		}
-		b.font = "800 11px Nunito, sans-serif";
-		b.textAlign = "center";
-		for (const p of PLACES) {
-			const [u, v] = this.toMap(p.x, p.z);
-			b.lineWidth = 3;
-			b.strokeStyle = "rgba(10,20,40,.75)";
-			b.strokeText(p.n, u, v - 6);
-			b.fillStyle = "#fff";
-			b.fillText(p.n, u, v - 6);
-		}
-		cv.addEventListener("click", (e) => {
-			const r = cv.getBoundingClientRect(), [x, z] = this.toWorld((e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H);
-			if (heightAt(x, z) > .05) onGo(x, z);
-		});
-	}
-	toMap(x, z) {
-		return [(x / VW + .5) * this.cv.width, (z / VD + .5) * this.cv.height];
-	}
-	toWorld(u, v) {
-		return [(u / this.cv.width - .5) * VW, (v / this.cv.height - .5) * VD];
 	}
 	update(S, dt) {
+		this.S = S;
+		if (this.open) {
+			this.drawBig();
+			return;
+		}
 		this.t -= dt;
 		if (this.t > 0) return;
 		this.t = .2;
-		const x = this.ctx;
-		x.drawImage(this.bg, 0, 0);
-		const me = S.ents[0];
-		for (const e of S.ents) {
-			if (e.you) continue;
-			const [u, v] = this.toMap(e.x, e.z);
-			x.fillStyle = e.partner === 0 ? "#ff6fa8" : S.rel[e.id][0] < -25 ? "#ff5a4e" : S.rel[e.id][0] > 40 ? "#4fd1a5" : "#f6f1e7";
-			x.beginPath();
-			x.arc(u, v, 2.6, 0, 7);
-			x.fill();
+		const x = this.mctx, W = this.mini.width, H = this.mini.height, me = S.ents[this.h.meId()];
+		if (!me) return;
+		const vw = 150, vh = vw * H / W, k = W / vw, x0 = me.x - vw / 2, z0 = me.z - vh / 2;
+		x.fillStyle = "#14627f";
+		x.fillRect(0, 0, W, H);
+		x.drawImage(this.bg, (x0 - W0) * RES, (z0 - Z0) * RES, vw * RES, vh * RES, 0, 0, W, H);
+		x.font = "800 10px Nunito, sans-serif";
+		x.textAlign = "center";
+		for (const p of PLACES) {
+			const u = (p.x - x0) * k, v = (p.z - z0) * k;
+			if (u < -20 || v < -10 || u > W + 20 || v > H + 10) continue;
+			x.lineWidth = 3;
+			x.strokeStyle = "rgba(10,20,40,.75)";
+			x.strokeText(p.n, u, v - 6);
+			x.fillStyle = "#fff";
+			x.fillText(p.n, u, v - 6);
 		}
-		const [u, v] = this.toMap(me.x, me.z);
-		if (me.route?.length || Math.hypot(me.tx - me.x, me.tz - me.z) > 2) {
-			x.strokeStyle = "rgba(255,255,255,.85)";
-			x.setLineDash([3, 3]);
-			x.lineWidth = 1.5;
+		for (const e of S.ents) {
+			if (e.id === me.id) continue;
+			const u = (e.x - x0) * k, v = (e.z - z0) * k;
+			if (u < 0 || v < 0 || u > W || v > H) continue;
+			x.fillStyle = this.h.color(e.id);
 			x.beginPath();
-			x.moveTo(u, v);
-			const [a, b] = this.toMap(me.tx, me.tz);
-			x.lineTo(a, b);
-			for (const [rx, rz] of me.route || []) {
-				const [c, d] = this.toMap(rx, rz);
-				x.lineTo(c, d);
-			}
-			x.stroke();
-			x.setLineDash([]);
+			x.arc(u, v, this.h.isPlayer(e.id) ? 3.4 : 2.4, 0, 7);
+			x.fill();
 		}
 		x.fillStyle = "#ff5a4e";
 		x.strokeStyle = "#fff";
 		x.lineWidth = 2;
 		x.beginPath();
-		x.arc(u, v, 4.5, 0, 7);
+		x.arc(W / 2, H / 2, 4.5, 0, 7);
 		x.fill();
 		x.stroke();
+		x.textAlign = "left";
+		x.font = "800 10px Nunito, sans-serif";
+		x.fillStyle = "rgba(0,0,0,.45)";
+		x.fillRect(0, H - 16, W, 16);
+		x.fillStyle = "#fff";
+		x.fillText("📍 " + ISLANDS[isleAt(me.x, me.z)].n + " · toucher pour agrandir", 6, H - 5);
+	}
+	show(on) {
+		this.open = on;
+		this.box.hidden = !on;
+		this.h.onOpen(on);
+		if (on) {
+			const me = this.S?.ents[this.h.meId()];
+			this.resize();
+			if (me) {
+				this.cx = me.x;
+				this.cz = me.z;
+			}
+			this.sc = Math.max(this.fit() * 1.6, 2.2);
+			this.sel = -1;
+			this.drawBig();
+		}
+	}
+	fit() {
+		return Math.min(this.big.width / WW, this.big.height / WD);
+	}
+	resize() {
+		const r = this.big.getBoundingClientRect(), d = Math.min(2, devicePixelRatio || 1);
+		this.big.width = Math.round(r.width * d);
+		this.big.height = Math.round(r.height * d);
+	}
+	w2s(x, z) {
+		return [(x - this.cx) * this.sc + this.big.width / 2, (z - this.cz) * this.sc + this.big.height / 2];
+	}
+	s2w(u, v) {
+		return [(u - this.big.width / 2) / this.sc + this.cx, (v - this.big.height / 2) / this.sc + this.cz];
+	}
+	zoom(f, u = this.big.width / 2, v = this.big.height / 2) {
+		const [wx, wz] = this.s2w(u, v);
+		this.sc = MathUtils.clamp(this.sc * f, this.fit() * .9, 12);
+		const [nx, nz] = this.s2w(u, v);
+		this.cx += wx - nx;
+		this.cz += wz - nz;
+		this.clamp();
+	}
+	clamp() {
+		this.cx = MathUtils.clamp(this.cx, W0, W0 + WW);
+		this.cz = MathUtils.clamp(this.cz, Z0, Z0 + WD);
+	}
+	center(x, z) {
+		this.cx = x;
+		this.cz = z;
+		this.clamp();
+	}
+	bindBig() {
+		const cv = this.big, pts = /* @__PURE__ */ new Map();
+		let pinch = 0, sc0 = 1;
+		const dpr = () => cv.width / cv.getBoundingClientRect().width;
+		cv.addEventListener("pointerdown", (e) => {
+			cv.setPointerCapture(e.pointerId);
+			pts.set(e.pointerId, {
+				x: e.clientX,
+				y: e.clientY,
+				sx: e.clientX,
+				sy: e.clientY
+			});
+			if (pts.size === 2) {
+				const [a, b] = [...pts.values()];
+				pinch = Math.hypot(a.x - b.x, a.y - b.y);
+				sc0 = this.sc;
+			}
+		});
+		cv.addEventListener("pointermove", (e) => {
+			const p = pts.get(e.pointerId);
+			if (!p) return;
+			if (pts.size === 2 && pinch) {
+				p.x = e.clientX;
+				p.y = e.clientY;
+				const [a, b] = [...pts.values()];
+				const k = Math.hypot(a.x - b.x, a.y - b.y) / pinch;
+				this.sc = sc0;
+				this.zoom(k);
+				return;
+			}
+			const d = dpr();
+			this.cx -= (e.clientX - p.x) * d / this.sc;
+			this.cz -= (e.clientY - p.y) * d / this.sc;
+			p.x = e.clientX;
+			p.y = e.clientY;
+			this.clamp();
+		});
+		cv.addEventListener("pointerup", (e) => {
+			const p = pts.get(e.pointerId);
+			pts.delete(e.pointerId);
+			if (pts.size < 2) pinch = 0;
+			if (!p) return;
+			if (Math.hypot(e.clientX - p.sx, e.clientY - p.sy) > 8) return;
+			const r = cv.getBoundingClientRect(), d = dpr(), u = (e.clientX - r.left) * d, v = (e.clientY - r.top) * d;
+			let best = -1, bd = 16 * d;
+			for (const en of this.S.ents) {
+				const [a, b] = this.w2s(en.x, en.z), dd = Math.hypot(a - u, b - v);
+				if (dd < bd) {
+					bd = dd;
+					best = en.id;
+				}
+			}
+			if (best >= 0) {
+				this.sel = best;
+				this.h.onPick(best);
+				return;
+			}
+			const [x, z] = this.s2w(u, v);
+			this.sel = -1;
+			if (heightAt(x, z) > .05) this.h.onGo(x, z);
+		});
+		cv.addEventListener("wheel", (e) => {
+			e.preventDefault();
+			const r = cv.getBoundingClientRect(), d = dpr();
+			this.zoom(e.deltaY < 0 ? 1.15 : 1 / 1.15, (e.clientX - r.left) * d, (e.clientY - r.top) * d);
+		}, { passive: false });
+		addEventListener("resize", () => {
+			if (this.open) this.resize();
+		});
+	}
+	drawBig() {
+		const x = this.bctx, W = this.big.width, H = this.big.height, S = this.S;
+		if (!S) return;
+		const d = Math.min(2, devicePixelRatio || 1);
+		x.fillStyle = "#10566f";
+		x.fillRect(0, 0, W, H);
+		const [u0, v0] = this.w2s(W0, Z0);
+		x.imageSmoothingEnabled = this.sc < 4;
+		x.drawImage(this.bg, u0, v0, WW * this.sc, WD * this.sc);
+		const owner = /* @__PURE__ */ new Map();
+		for (const e of S.ents) if (e.house !== void 0) owner.set(e.house, e.id);
+		if (this.sc > 1.4) LOTS.forEach((l, i) => {
+			const o = owner.get(i);
+			if (o === void 0) return;
+			const [a, b] = this.w2s(l.x, l.z), s = Math.max(3, 4.6 * this.sc * .5);
+			const mine = o === this.h.meId();
+			x.fillStyle = mine ? "#ff5a4e" : this.h.isPlayer(o) ? "#7ab8ff" : "rgba(250,240,220,.85)";
+			x.save();
+			x.translate(a, b);
+			x.rotate(-l.rot);
+			x.fillRect(-s / 2, -s / 2, s, s);
+			x.restore();
+			if (mine) {
+				x.font = `${Math.round(14 * d)}px sans-serif`;
+				x.textAlign = "center";
+				x.fillText("🏠", a, b - s);
+			}
+		});
+		x.textAlign = "center";
+		for (const I of ISLANDS) {
+			const [a, b] = this.w2s(I.x, I.z - I.rz * 1.12);
+			x.font = `900 ${Math.round(Math.min(26, 8 + this.sc * 4) * d)}px Nunito, sans-serif`;
+			x.lineWidth = 4 * d;
+			x.strokeStyle = "rgba(6,20,40,.7)";
+			x.strokeText(I.n, a, b);
+			x.fillStyle = "#ffe9a8";
+			x.fillText(I.n, a, b);
+		}
+		if (this.sc > 1.2) {
+			x.font = `800 ${Math.round(11 * d)}px Nunito, sans-serif`;
+			for (const p of PLACES) {
+				const [a, b] = this.w2s(p.x, p.z);
+				x.lineWidth = 3 * d;
+				x.strokeStyle = "rgba(10,20,40,.75)";
+				x.strokeText(p.n, a, b - 7 * d);
+				x.fillStyle = "#fff";
+				x.fillText(p.n, a, b - 7 * d);
+			}
+		}
+		const me = this.h.meId(), names = this.sc > 3.2;
+		x.font = `800 ${Math.round(10 * d)}px Nunito, sans-serif`;
+		for (const e of S.ents) {
+			if (e.id === me) continue;
+			const [a, b] = this.w2s(e.x, e.z);
+			if (a < -20 || b < -20 || a > W + 20 || b > H + 20) continue;
+			const pl = this.h.isPlayer(e.id), r = (pl ? 4.5 : 3.2) * d * (e.id === this.sel ? 1.6 : 1);
+			x.fillStyle = this.h.color(e.id);
+			x.strokeStyle = e.id === this.sel ? "#fff" : "rgba(0,0,0,.5)";
+			x.lineWidth = 1.5 * d;
+			x.beginPath();
+			x.arc(a, b, r, 0, 7);
+			x.fill();
+			x.stroke();
+			if (names || pl || e.id === this.sel) {
+				x.lineWidth = 3 * d;
+				x.strokeStyle = "rgba(10,20,40,.8)";
+				x.strokeText((pl ? "🎮 " : "") + e.name, a, b - r - 3 * d);
+				x.fillStyle = pl ? "#bfe0ff" : "#fff";
+				x.fillText((pl ? "🎮 " : "") + e.name, a, b - r - 3 * d);
+			}
+		}
+		const m = S.ents[me];
+		if (m) {
+			const [a, b] = this.w2s(m.x, m.z);
+			x.fillStyle = "#ff5a4e";
+			x.strokeStyle = "#fff";
+			x.lineWidth = 2.5 * d;
+			x.beginPath();
+			x.arc(a, b, 6.5 * d, 0, 7);
+			x.fill();
+			x.stroke();
+		}
 	}
 };
+// src/render/animals.ts
+var KINDS = {
+	cow: {
+		n: "Vache",
+		e: "🐄",
+		h: 1.25,
+		sp: .7
+	},
+	pig: {
+		n: "Cochon",
+		e: "🐷",
+		h: .75,
+		sp: .9
+	},
+	chick: {
+		n: "Poussin",
+		e: "🐥",
+		h: .38,
+		sp: 1.1
+	},
+	dog: {
+		n: "Chien",
+		e: "🐶",
+		h: .7,
+		sp: 1.6
+	},
+	cat: {
+		n: "Chat",
+		e: "🐱",
+		h: .5,
+		sp: 1.2
+	},
+	bunny: {
+		n: "Lapin",
+		e: "🐰",
+		h: .5,
+		sp: 1.5
+	},
+	deer: {
+		n: "Cerf",
+		e: "🦌",
+		h: 1.3,
+		sp: 1.3
+	},
+	fox: {
+		n: "Renard",
+		e: "🦊",
+		h: .6,
+		sp: 1.5
+	},
+	penguin: {
+		n: "Manchot",
+		e: "🐧",
+		h: .7,
+		sp: .7
+	},
+	polar: {
+		n: "Ours polaire",
+		e: "🐻‍❄️",
+		h: 1.2,
+		sp: .9
+	},
+	parrot: {
+		n: "Perroquet",
+		e: "🦜",
+		h: .45,
+		sp: 1
+	},
+	crab: {
+		n: "Crabe",
+		e: "🦀",
+		h: .32,
+		sp: .8
+	},
+	hog: {
+		n: "Sanglier",
+		e: "🐗",
+		h: .8,
+		sp: 1.2
+	},
+	monkey: {
+		n: "Singe",
+		e: "🐒",
+		h: .7,
+		sp: 1.4
+	}
+};
+var P = (n) => PLACES.find((p) => p.n === n);
+/** où vit chaque troupeau : [espèce, lieu, décalage x, décalage z, rayon, nombre] */
+var HERDS = [
+	[
+		"chick",
+		"Ferme",
+		4,
+		6,
+		7,
+		5
+	],
+	[
+		"dog",
+		"Marché",
+		0,
+		0,
+		12,
+		3
+	],
+	[
+		"cat",
+		"Taverne",
+		0,
+		3,
+		9,
+		2
+	],
+	[
+		"bunny",
+		"Forêt",
+		0,
+		0,
+		14,
+		4
+	],
+	[
+		"deer",
+		"Forêt",
+		-6,
+		6,
+		16,
+		3
+	],
+	[
+		"fox",
+		"Ruines",
+		0,
+		6,
+		10,
+		1
+	],
+	[
+		"cat",
+		"Port",
+		0,
+		-4,
+		8,
+		1
+	],
+	[
+		"crab",
+		"Crique",
+		0,
+		4,
+		9,
+		5
+	],
+	[
+		"parrot",
+		"Oasis",
+		0,
+		0,
+		7,
+		3
+	],
+	[
+		"monkey",
+		"Oasis",
+		0,
+		0,
+		9,
+		2
+	],
+	[
+		"penguin",
+		"Chalets",
+		-12,
+		16,
+		9,
+		5
+	],
+	[
+		"polar",
+		"Sommet",
+		-6,
+		8,
+		10,
+		2
+	],
+	[
+		"fox",
+		"Scierie",
+		0,
+		0,
+		10,
+		2
+	],
+	[
+		"cow",
+		"Étable",
+		10,
+		9,
+		6,
+		4
+	],
+	[
+		"pig",
+		"Prairie",
+		0,
+		0,
+		10,
+		3
+	],
+	[
+		"chick",
+		"Verger",
+		0,
+		0,
+		8,
+		4
+	],
+	[
+		"hog",
+		"Verger",
+		8,
+		-8,
+		9,
+		2
+	],
+	[
+		"bunny",
+		"Prairie",
+		6,
+		6,
+		10,
+		2
+	],
+	[
+		"cat",
+		"Cimetière",
+		0,
+		0,
+		10,
+		3
+	],
+	[
+		"fox",
+		"Grotte",
+		0,
+		0,
+		10,
+		2
+	],
+	[
+		"dog",
+		"Grand-Place",
+		0,
+		0,
+		12,
+		3
+	],
+	[
+		"cat",
+		"Jardins",
+		0,
+		0,
+		9,
+		2
+	],
+	[
+		"bunny",
+		"Jardins",
+		0,
+		0,
+		9,
+		2
+	]
+];
+var animals = [];
+async function buildAnimals(scene) {
+	const kinds = [...new Set(HERDS.map((h) => h[0]))];
+	const g = {};
+	await Promise.all(kinds.map(async (k) => {
+		g[k] = await loadGLB(`cube-pets/animal-${k}.glb`);
+	}));
+	let seed = 3;
+	const rnd = () => {
+		seed = seed * 16807 % 0x7fffffff;
+		return (seed - 1) / 0x7ffffffe;
+	};
+	for (const [k, place, dx, dz, r, n] of HERDS) {
+		const p = P(place);
+		if (!p) continue;
+		const hx = p.x + dx, hz = p.z + dz;
+		for (let i = 0; i < n; i++) {
+			const src = g[k];
+			if (!src) continue;
+			const model = clone(src.scene), box = new Box3().setFromObject(model);
+			model.scale.setScalar(KINDS[k].h / Math.max(.01, box.getSize(new Vector3()).y));
+			model.traverse((c) => {
+				if (c.isMesh) {
+					c.castShadow = true;
+					c.frustumCulled = false;
+				}
+			});
+			const root = new Group();
+			root.add(model);
+			scene.add(root);
+			const mixer = new AnimationMixer(model), acts = {};
+			for (const clip of src.animations) {
+				const a = mixer.clipAction(clip);
+				acts[clip.name] = a;
+				if (/gesture|dance/.test(clip.name)) {
+					a.setLoop(LoopOnce, 1);
+					a.clampWhenFinished = true;
+				}
+			}
+			const a = rnd() * 6.3, d = rnd() * r * .8, x = hx + Math.cos(a) * d, z = hz + Math.sin(a) * d;
+			const an = {
+				id: animals.length,
+				kind: k,
+				root,
+				model,
+				mixer,
+				acts,
+				cur: "",
+				x,
+				z,
+				tx: x,
+				tz: z,
+				hx,
+				hz,
+				hr: r,
+				wait: rnd() * 5,
+				lock: 0,
+				facing: rnd() * 6.3,
+				isl: isleAt(hx, hz)
+			};
+			root.position.set(x, heightAt(x, z), z);
+			play(an, "idle");
+			animals.push(an);
+		}
+	}
+}
+function play(a, name) {
+	const act = a.acts[name] || a.acts.idle;
+	if (!act || a.cur === name) return;
+	const prev = a.acts[a.cur];
+	act.reset().fadeIn(.2).play();
+	if (prev && prev !== act) prev.fadeOut(.2);
+	a.cur = name;
+	if (/gesture|dance/.test(name)) a.lock = act.getClip().duration;
+}
+/** un geste (caresse : contente, on la nourrit : danse) */
+function cheer(a, how) {
+	play(a, how === "feed" ? "dance" : "gesture-positive");
+	a.tx = a.x;
+	a.tz = a.z;
+	a.wait = 4;
+}
+function nearestAnimal(x, z, r = 2.2) {
+	let b = null, bd = r;
+	for (const a of animals) {
+		const d = Math.hypot(a.x - x, a.z - z);
+		if (d < bd) {
+			bd = d;
+			b = a;
+		}
+	}
+	return b;
+}
+function updateAnimals(dt, cx, cz) {
+	for (const a of animals) {
+		const far = Math.hypot(a.x - cx, a.z - cz) > 70;
+		a.root.visible = !far;
+		if (far) continue;
+		if (a.lock > 0) {
+			a.lock -= dt;
+			if (a.lock <= 0) a.cur = "";
+		}
+		const dx = a.tx - a.x, dz = a.tz - a.z, d = Math.hypot(dx, dz);
+		if (d > .08) {
+			const sp = KINDS[a.kind].sp * dt;
+			a.x += dx / d * Math.min(sp, d);
+			a.z += dz / d * Math.min(sp, d);
+			a.facing = Math.atan2(dx, dz);
+			if (a.lock <= 0) play(a, "walk");
+		} else {
+			a.wait -= dt;
+			if (a.lock <= 0) play(a, a.kind === "cow" || a.kind === "pig" || a.kind === "chick" ? a.wait % 6 < 3 ? "eat" : "idle" : "idle");
+			if (a.wait < 0) {
+				a.wait = 3 + Math.random() * 7;
+				for (let k = 0; k < 6; k++) {
+					const ang = Math.random() * 6.3, r = Math.random() * a.hr, x = a.hx + Math.cos(ang) * r, z = a.hz + Math.sin(ang) * r;
+					if (heightAt(x, z) > .15) {
+						a.tx = x;
+						a.tz = z;
+						break;
+					}
+				}
+			}
+		}
+		let df = a.facing - a.model.rotation.y;
+		df = Math.atan2(Math.sin(df), Math.cos(df));
+		a.model.rotation.y += df * Math.min(1, dt * 8);
+		a.root.position.set(a.x, heightAt(a.x, a.z), a.z);
+		a.mixer.update(dt);
+	}
+}
 // src/render/chars.ts
 var MODELS = [
 	"female-a",
@@ -48909,6 +51250,24 @@ var MODELS = [
 	"male-f"
 ];
 var HEIGHT = 1.5;
+var bikeMats = /* @__PURE__ */ new Map();
+var BIKE_COL = [
+	"#e63946",
+	"#2a9d8f",
+	"#f4a261",
+	"#457b9d",
+	"#8e44ad",
+	"#2ecc71"
+];
+function bikeMat(id) {
+	const k = id < 0 ? -1 : id % BIKE_COL.length;
+	if (!bikeMats.has(k)) bikeMats.set(k, new MeshStandardMaterial({
+		color: k < 0 ? "#22252b" : BIKE_COL[k],
+		roughness: .5,
+		metalness: .2
+	}));
+	return bikeMats.get(k);
+}
 var loaded = {};
 async function loadModels() {
 	await Promise.all(MODELS.map(async (m, i) => {
@@ -48952,7 +51311,7 @@ var Char = class {
 		bo.position.y = 2.55;
 		this.root.add(bo);
 		this.setYou(!!e.you);
-		this.root.position.set(e.x, heightAt(e.x, e.z), e.z);
+		this.root.position.set(e.x, walkY(e.x, e.z), e.z);
 		this.refreshTag();
 	}
 	setModel(i) {
@@ -49031,20 +51390,69 @@ var Char = class {
 	}
 	refreshTag(name, partnerHeart = false, player = false) {
 		this.tag.classList.toggle("pl", player);
-		this.tag.textContent = (player ? "🎮 " : "") + (name ?? this.e.name) + (partnerHeart ? " ♥" : "");
+		this.tag.textContent = (player ? "🎮 " : "") + (name ?? this.e.name) + (partnerHeart ? " ♥" : "") + ((this.e.dnd || 0) > Date.now() ? " 🔕" : "");
+	}
+	bike;
+	wheels = [];
+	setBike(on) {
+		if (this.bike) {
+			this.root.remove(this.bike);
+			this.bike = void 0;
+			this.wheels = [];
+			this.model.position.y = 0;
+		}
+		if (!on) return;
+		const g = new Group(), frame = bikeMat(this.e.id), dark = bikeMat(-1);
+		for (const z of [-.46, .46]) {
+			const w = new Mesh(new TorusGeometry(.3, .05, 6, 16), dark);
+			w.rotation.y = Math.PI / 2;
+			w.position.set(0, .34, z);
+			const hub = new Mesh(new CylinderGeometry(.05, .05, .08, 6), frame);
+			hub.rotation.z = Math.PI / 2;
+			w.add(hub);
+			g.add(w);
+			this.wheels.push(w);
+		}
+		const bar = (len, x, y, z, rx) => {
+			const m = new Mesh(new CylinderGeometry(.03, .03, len, 6), frame);
+			m.position.set(x, y, z);
+			m.rotation.x = rx;
+			g.add(m);
+		};
+		bar(.95, 0, .6, 0, Math.PI / 2);
+		bar(.5, 0, .55, -.25, .6);
+		bar(.45, 0, .62, .38, -.3);
+		const seat = new Mesh(new BoxGeometry(.14, .05, .24), dark);
+		seat.position.set(0, .82, -.22);
+		g.add(seat);
+		const hb = new Mesh(new CylinderGeometry(.025, .025, .5, 6), dark);
+		hb.rotation.z = Math.PI / 2;
+		hb.position.set(0, .86, .42);
+		g.add(hb);
+		g.traverse((c) => {
+			if (c.isMesh) c.castShadow = true;
+		});
+		this.bike = g;
+		this.root.add(g);
+		this.model.position.y = .32;
 	}
 	update(dt, t) {
 		const e = this.e, p = this.root.position;
 		const dx = e.x - p.x, dz = e.z - p.z, sp = Math.hypot(dx, dz) / Math.max(dt, .001);
 		p.x = e.x;
 		p.z = e.z;
-		p.y = heightAt(e.x, e.z);
+		p.y = walkY(e.x, e.z);
+		if (!!e.rid !== !!this.bike) this.setBike(!!e.rid);
+		if (this.bike) {
+			this.bike.rotation.y = this.model.rotation.y;
+			for (const w of this.wheels) w.rotation.x += sp * dt / .32;
+		}
 		if (sp > 12) {} else if (sp > .3) this.facing = Math.atan2(dx, dz);
 		let d = this.facing - this.model.rotation.y;
 		d = Math.atan2(Math.sin(d), Math.cos(d));
 		this.model.rotation.y += d * Math.min(1, dt * 12);
 		if (this.lock > 0) this.lock -= dt;
-		else this.play(sp > 3.6 ? "sprint" : sp > .3 ? "walk" : "idle");
+		else this.play(this.bike ? "drive" : sp > 3.6 ? "sprint" : sp > .3 ? "walk" : "idle");
 		this.skip += dt;
 		if (this.near || this.skip > .1) {
 			this.mixer.update(this.skip);
@@ -49319,7 +51727,7 @@ function save() {
 var over = $("over");
 function showIntro(isNew) {
 	over.innerHTML = `<div class="card"><h1>DOUBLE<span>.</span></h1>
-  <p style="font-size:18px;margin:0">Sur cette grande île vivent 39 habitants. Chacun est le Double d'un joueur.</p>
+  <p style="font-size:18px;margin:0">Un archipel de six îles reliées par des ponts, une soixantaine d'habitants. Chacun est le Double d'un joueur, et chacun a sa maison.</p>
   <div class="steps">
     <div><b>1. Vis ta vie.</b> Discute, offre, drague, vole, trahis. Chaque geste apprend à ton Double qui tu es.</div>
     <div><b>2. Pars.</b> Ton Double prend le relais et vit ta vie à ta place.</div>
@@ -49328,7 +51736,7 @@ function showIntro(isNew) {
   ${isNew ? `<label for="pname"><b>Ton prénom</b></label><input type="text" id="pname" maxlength="16" placeholder="Ton prénom" autocomplete="off">` : `<p>Bon retour, <b>${esc(S.playerName)}</b>.</p>`}
   <div class="prog"><u id="prog"></u></div><p class="note" id="progT">Chargement de l'île…</p>
   <button class="big" id="go" disabled>Entrer sur l'île</button>
-  <p class="note">Prototype : les 39 autres habitants sont simulés. Modèles 3D : Kenney (CC0).</p></div>`;
+  <p class="note">Monnaie : les Doublons (or, argent, bronze). Modèles 3D : Kenney (CC0).</p></div>`;
 	over.style.display = "block";
 }
 manager.onProgress = (_u, done, total) => {
@@ -49353,12 +51761,26 @@ async function boot(data) {
 	await step0("Remplissage de l'océan…");
 	water = buildWater(stage.scene);
 	[props] = await Promise.all([buildProps(stage.scene), loadModels()]);
+	await step0("Les animaux arrivent…");
+	await buildAnimals(stage.scene);
 	await step0("Pousse de l'herbe…");
 	buildGrass(stage.scene, LOW ? .45 : 1);
 	clouds = buildClouds(stage.scene);
 	birds = buildBirds(stage.scene);
 	flies = buildFireflies(stage.scene);
-	map = new Minimap($("map"), (x, z) => goTo(x, z));
+	await step0("Dessin de la carte…");
+	map = new WorldMap($("map"), $("bigmap"), {
+		onGo: (x, z) => {
+			goTo(x, z);
+			map.show(false);
+			sfx.click();
+		},
+		onPick: (id) => mapPick(id),
+		onOpen: (o) => document.body.classList.toggle("mapOn", o),
+		meId: () => W.meId,
+		color: (id) => dotColor(id),
+		isPlayer: (id) => player(S.ents[id]) || !!S.ents[id]?.guest
+	});
 	stage.addLampLights();
 	for (const e of S.ents) chars.push(new Char(e, stage.scene));
 	refreshTags();
@@ -49384,6 +51806,8 @@ async function boot(data) {
 			startOnline();
 			return;
 		}
+		W.assignHouses(LOTS);
+		ensureHouses();
 		if (S.rec) showRec();
 	};
 	hot?.snapshot?.(() => S);
@@ -49456,8 +51880,7 @@ cvs.addEventListener("pointerup", (e) => {
 			hitChar = c;
 		}
 	}
-	const g = stage.scene.getObjectByName("ground");
-	const hit = ray.intersectObject(g)[0];
+	const hit = ray.intersectObjects(grounds)[0];
 	const m = W.me();
 	m.route = [];
 	if (hitChar) {
@@ -49477,26 +51900,37 @@ cvs.addEventListener("wheel", (e) => {
 var npcT = 0;
 var saveT = 0;
 var pend = null;
+var night = () => S.hour >= 22 || S.hour < 6;
 function wander(i) {
-	const e = W.E(i), p = Math.random() < .5 ? PLACES.find((q) => q.n === e.home) : pick(PLACES);
-	const from = PLACES.indexOf(placeOf(e.x, e.z)), to = PLACES.indexOf(p);
-	e.route = Math.hypot(PLACES[from].x - e.x, PLACES[from].z - e.z) < PLACES[from].r + 6 ? routeBetween(from, to) : [];
-	e.route.push([p.x + R(-p.r, p.r), p.z + R(-p.r, p.r)]);
+	const e = W.E(i);
+	let tx, tz;
+	if (night() && e.house !== void 0 && Math.random() < .8) {
+		const d = doorOf(e.house);
+		tx = d.x + R(-1, 1);
+		tz = d.z + R(-1, 1);
+	} else {
+		const p = Math.random() < .55 ? PLACES.find((q) => q.n === e.home) || pick(PLACES) : Math.random() < .7 ? pick(PLACES.filter((q) => q.isl === isleAt(e.x, e.z))) : pick(PLACES);
+		tx = p.x + R(-p.r, p.r);
+		tz = p.z + R(-p.r, p.r);
+	}
+	e.route = routeTo(e.x, e.z, tx, tz);
+	e.rid = !!e.bike && Math.hypot(tx - e.x, tz - e.z) > 35;
 	const [x, z] = e.route.shift();
 	e.tx = x;
 	e.tz = z;
 }
 /** le joueur : clic loin sur la carte = on suit les routes */
 function goTo(x, z) {
-	const m = W.me(), a = PLACES.indexOf(placeOf(m.x, m.z)), b = PLACES.indexOf(placeOf(x, z));
-	const nearA = Math.hypot(PLACES[a].x - m.x, PLACES[a].z - m.z) < PLACES[a].r + 10, nearB = Math.hypot(PLACES[b].x - x, PLACES[b].z - z) < PLACES[b].r + 10;
-	m.route = nearA && nearB && a !== b ? routeBetween(a, b) : [];
-	m.route.push([x, z]);
+	const m = W.me();
+	m.route = routeTo(m.x, m.z, x, z);
 	const [tx, tz] = m.route.shift();
 	m.tx = tx;
 	m.tz = tz;
 }
-var walkable = (x, z) => heightAt(x, z) > .05 && rn(x, z) < .97;
+/** interpellé : l'habitant s'arrête et attend (jusqu'à l'heure indiquée, en ms) */
+var held = /* @__PURE__ */ new Map();
+var isHeld = (id) => (held.get(id) || 0) > performance.now();
+var walkable = (x, z) => heightAt(x, z) > .05 || onDeck(x, z) !== null;
 function resolve(x, z, ox, oz) {
 	for (const c of colliders) {
 		const dx = x - c.x, dz = z - c.z;
@@ -49534,13 +51968,19 @@ function step(dt) {
 			}
 			continue;
 		}
-		if (!e.you && !(pend && (pend.ai === e.id || pend.bi === e.id)) && Math.hypot(e.tx - e.x, e.tz - e.z) < .1 && Math.random() < dt * .2) wander(e.id);
+		if (!e.you && isHeld(e.id)) {
+			e.route = [];
+			e.tx = e.x;
+			e.tz = e.z;
+			e.rid = false;
+		} else if (!e.you && !(pend && (pend.ai === e.id || pend.bi === e.id)) && Math.hypot(e.tx - e.x, e.tz - e.z) < .1 && Math.random() < dt * .2 && Math.hypot(e.x - m.x, e.z - m.z) > 3) wander(e.id);
 		if (e.route?.length && Math.hypot(e.tx - e.x, e.tz - e.z) < (e.route.length > 1 ? 1.2 : .3)) {
 			const [x, z] = e.route.shift();
 			e.tx = x;
 			e.tz = z;
 		}
-		const dx = e.tx - e.x, dz = e.tz - e.z, d = Math.hypot(dx, dz), sp = (e.you ? 5.4 : 1.9) * dt, ox = e.x, oz = e.z;
+		if (!e.you && e.rid && !e.route?.length && Math.hypot(e.tx - e.x, e.tz - e.z) < .3) e.rid = false;
+		const dx = e.tx - e.x, dz = e.tz - e.z, d = Math.hypot(dx, dz), sp = (e.you ? e.rid ? 10 : 5.4 : e.rid ? 4.5 : 1.9) * dt, ox = e.x, oz = e.z;
 		if (d > .05) {
 			e.x += dx / d * Math.min(sp, d);
 			e.z += dz / d * Math.min(sp, d);
@@ -49557,6 +51997,7 @@ function step(dt) {
 		} else e.stuck = 0;
 	}
 	netTick(dt);
+	smsTick(dt);
 	if (G) {
 		saveT += dt;
 		if (saveT > 1) {
@@ -49569,10 +52010,10 @@ function step(dt) {
 	npcT += dt;
 	if (!pend && npcT > 2.4) {
 		npcT = 0;
-		const nearMe = S.ents.filter((e) => !player(e) && Math.hypot(e.x - m.x, e.z - m.z) < 30);
+		const nearMe = S.ents.filter((e) => !player(e) && !isHeld(e.id) && Math.hypot(e.x - m.x, e.z - m.z) < 30);
 		const ai = nearMe.length && Math.random() < .75 ? pick(nearMe).id : 1 + Math.floor(Math.random() * (S.ents.length - 1));
 		const [ty, bi] = W.choose(ai);
-		if (!player(W.E(ai)) && !player(W.E(bi)) && Math.hypot(W.E(ai).x - W.E(bi).x, W.E(ai).z - W.E(bi).z) < 16) {
+		if (!player(W.E(ai)) && !player(W.E(bi)) && !isHeld(ai) && !isHeld(bi) && Math.hypot(W.E(ai).x - W.E(bi).x, W.E(ai).z - W.E(bi).z) < 16) {
 			pend = {
 				ai,
 				bi,
@@ -49790,6 +52231,85 @@ function show(ev) {
 			B.say("🥲");
 			fx.burst("🤍", mid, 6, .4);
 			s(sfx.fanfare);
+			break;
+		case "hug":
+			A.play("interact-right");
+			if (ev.win === ev.ai) {
+				A.say("🤗");
+				B.say("🥰");
+				fx.burst("💛", mid, 5, .4);
+				s(sfx.love);
+			} else {
+				A.say("😳");
+				B.play("emote-no");
+				B.say("🙅");
+				s(sfx.bad);
+			}
+			break;
+		case "highfive":
+			A.play("jump");
+			B.play("jump");
+			A.say("🙌");
+			B.say("🙌");
+			fx.burst("✨", mid, 6, .35);
+			s(sfx.chat);
+			break;
+		case "kiss":
+			if (ev.win === ev.ai) {
+				A.say("💋");
+				B.say("😍");
+				fx.burst("💋", mid, 6, .45);
+				s(sfx.love);
+			} else {
+				A.say("😗");
+				B.play("emote-no");
+				B.say(ev.d >= 8 ? "😡" : "🙅");
+				s(sfx.bad);
+			}
+			break;
+		case "date":
+			A.say("🍷");
+			B.say(ev.win === ev.ai ? "🥰" : "🙄");
+			if (ev.win === ev.ai) fx.burst("🌹", mid, 6, .45);
+			if (ev.d >= 9) {
+				fx.burst("❤️", head(A), 10);
+				fx.burst("❤️", head(B), 10);
+				s(sfx.fanfare);
+			}
+			s(sfx.love);
+			break;
+		case "beg":
+			A.play("interact-right");
+			A.say("🤲");
+			if (ev.win === ev.ai) {
+				B.say("😮‍💨");
+				fx.fly("🪙", head(B), head(A), 2);
+				s(sfx.coin);
+			} else {
+				B.play("emote-no");
+				B.say("🙅");
+				s(sfx.bad);
+			}
+			break;
+		case "bet":
+			A.say("🪙");
+			B.say("🤞");
+			setTimeout(() => {
+				const w = chars[ev.win], l = w === A ? B : A;
+				w.play("jump");
+				w.say("🤑");
+				l.say("😩");
+				fx.fly("🪙", head(l), head(w), 2);
+			}, 700);
+			s(sfx.coin);
+			break;
+		case "shove":
+			A.play("attack-melee-right");
+			B.play("emote-no");
+			A.say("😤");
+			B.say("😵");
+			fx.burst("💨", head(B), 4, .4);
+			s(sfx.hit);
 	}
 	refreshTags();
 	save();
@@ -49869,7 +52389,7 @@ $("rels").addEventListener("click", (e) => {
 var reactT = null;
 function offerReaction(ev) {
 	W.E(ev.ai);
-	const hostile = /steal|duel|insult|betray|gossip|revenge|breakup/.test(ev.type), nice = /give|compliment|thank|flirt|joke|forgive/.test(ev.type);
+	const hostile = /steal|duel|insult|betray|gossip|revenge|breakup|shove/.test(ev.type), nice = /give|compliment|thank|flirt|joke|forgive|hug|highfive|kiss|date/.test(ev.type);
 	if (!hostile && !nice) return;
 	const opts = hostile ? [
 		[
@@ -49915,11 +52435,43 @@ function offerReaction(ev) {
 $("react").addEventListener("click", (e) => {
 	const t = e.target;
 	if (t.tagName !== "BUTTON") return;
+	if (t.dataset.h !== void 0) {
+		$("react").hidden = true;
+		const from = +($("react").dataset.from || -1);
+		if (t.dataset.h === "d") setDnd(true);
+		net?.send("hailans", {
+			from,
+			ok: t.dataset.h === "1"
+		});
+		if (t.dataset.h === "1") {
+			const m = W.me(), f = S.ents[from];
+			m.route = [];
+			m.tx = m.x;
+			m.tz = m.z;
+			chars[W.meId].face(f.x, f.z);
+		}
+		return;
+	}
 	$("react").hidden = true;
 	const k = t.dataset.a, id = +(t.dataset.who || -1);
 	if (!k || id < 0) return;
 	doAct(k, id);
 });
+/** un joueur t'interpelle : tu acceptes (tu t'arrêtes) ou tu refuses */
+function offerHail(from) {
+	const e = S.ents[from];
+	if (!e) return;
+	const box = $("react");
+	box.innerHTML = `<p>🙋 ${esc(e.name)} t'interpelle et veut te parler.</p><div class="acts"><button data-h="1" class="good">✋ J'arrive</button><button data-h="0" class="ghost">Pas maintenant</button><button data-h="d" class="ghost">🔕 Ne pas déranger</button></div><div class="bar"></div>`;
+	box.dataset.from = String(from);
+	box.hidden = false;
+	sfx.chat();
+	chars[from]?.say("✋", 3);
+	if (reactT) clearTimeout(reactT);
+	reactT = setTimeout(() => {
+		box.hidden = true;
+	}, 1e4);
+}
 var EMOTES = [
 	[
 		"👋",
@@ -50000,9 +52552,11 @@ function relWord(v) {
 	return v > 60 ? "t'adore" : v > 25 ? "t'apprécie" : v > -10 ? "neutre" : v > -50 ? "se méfie de toi" : "te déteste";
 }
 var nearKey = "";
+var moreOpen = false;
+var cat = "ami";
 function nearest() {
 	const m = W.me();
-	let b = -1, bd = 2.3;
+	let b = -1, bd = 2.6;
 	for (const e of S.ents) if (!e.you) {
 		const d = Math.hypot(e.x - m.x, e.z - m.z);
 		if (d < bd) {
@@ -50012,75 +52566,623 @@ function nearest() {
 	}
 	return b;
 }
+var nearAnimal = null;
+var CATS = [
+	["ami", "😊 Amical"],
+	["amour", "❤️ Amour"],
+	["argent", "💰 Argent"],
+	["hostile", "😈 Hostile"]
+];
+function actList(id) {
+	const me = W.meId, m = W.me(), L = {
+		ami: [],
+		amour: [],
+		argent: [],
+		hostile: []
+	};
+	L.ami.push({
+		k: "chat",
+		l: "💬 Discuter",
+		c: ""
+	}, {
+		k: "joke",
+		l: "🤪 Blague",
+		c: ""
+	}, {
+		k: "compliment",
+		l: "🌹 Compliment",
+		c: "good"
+	}, {
+		k: "hug",
+		l: "🤗 Câlin",
+		c: "good"
+	}, {
+		k: "highfive",
+		l: "🙌 Check",
+		c: ""
+	});
+	if (W.debt(me, id) && m.gold > 0) L.ami.push({
+		k: "thank",
+		l: "🙏 Rendre la pareille",
+		c: "good"
+	});
+	if (W.grudge(me, id)) L.ami.push({
+		k: "forgive",
+		l: "🕊️ Pardonner",
+		c: "good"
+	});
+	L.amour.push({
+		k: "flirt",
+		l: "😘 Draguer",
+		c: ""
+	}, {
+		k: "kiss",
+		l: "💋 Embrasser",
+		c: ""
+	}, {
+		k: "date",
+		l: "🍷 Rendez-vous (5 br.)",
+		c: "good"
+	});
+	if (m.partner === id) L.amour.push({
+		k: "breakup",
+		l: "💔 Rompre",
+		c: "bad"
+	});
+	for (const [amt, l] of [
+		[5, "5 bronze"],
+		[10, "1 argent"],
+		[100, "1 or"],
+		[500, "5 or"]
+	]) if (m.gold >= amt) L.argent.push({
+		k: "give",
+		l: "🎁 Offrir " + l,
+		c: "good",
+		amt
+	});
+	L.argent.push({
+		k: "beg",
+		l: "🤲 Demander de l'argent",
+		c: ""
+	}, {
+		k: "bet",
+		l: "🪙 Parier 1 or (pile ou face)",
+		c: ""
+	});
+	if (W.rumor(me, id)) L.hostile.push({
+		k: "gossip",
+		l: "🤫 Ragot",
+		c: "bad"
+	});
+	L.hostile.push({
+		k: "insult",
+		l: "🤬 Insulter",
+		c: "bad"
+	}, {
+		k: "shove",
+		l: "🫸 Bousculer",
+		c: "bad"
+	}, {
+		k: "duel",
+		l: "⚔️ Défier en duel",
+		c: "bad"
+	}, {
+		k: "steal",
+		l: "🫳 Voler",
+		c: "bad"
+	});
+	if (W.grudge(me, id)) L.hostile.push({
+		k: "revenge",
+		l: "🔥 Se venger",
+		c: "bad"
+	});
+	if (W.allied(me, id)) L.hostile.push({
+		k: "betray",
+		l: "🗡️ Trahir",
+		c: "bad"
+	});
+	return L;
+}
+var hailed = /* @__PURE__ */ new Set();
 function renderNear() {
-	const id = paused ? -1 : nearest(), box = $("near");
-	const me = W.meId, key = id < 0 ? "" : [
+	const id = paused || map?.open ? -1 : nearest(), box = $("near");
+	const an = id < 0 && !paused ? nearestAnimal(W.me().x, W.me().z) : null;
+	const me = W.meId, key = id >= 0 ? [
 		id,
 		S.rel[id][me],
 		W.allied(me, id),
 		W.me().partner,
 		W.E(id).partner,
 		W.E(id).gold,
+		W.me().gold,
 		W.E(id).mem.length,
 		W.me().mem.length,
-		S.day
-	].join();
+		S.day,
+		moreOpen,
+		cat,
+		hailed.has(id),
+		isHeld(id),
+		W.E(id).dnd
+	].join() : an ? "a" + an.id : "";
 	if (key === nearKey) return;
 	nearKey = key;
-	if (id < 0) {
+	if (id < 0 && !an) {
 		box.hidden = true;
 		document.body.classList.remove("nearOn");
+		moreOpen = false;
+		nearAnimal = null;
+		renderSpot();
 		return;
 	}
-	const n = W.E(id), m = W.me();
 	box.hidden = false;
 	document.body.classList.add("nearOn");
-	$("nName").textContent = n.name;
-	const st = [`${relWord(S.rel[id][me])} (${S.rel[id][me]})`, `${n.gold} or`];
+	$("spot").hidden = true;
+	if (an) {
+		nearAnimal = an;
+		const K = KINDS[an.kind];
+		$("nName").textContent = K.e + " " + K.n;
+		$("nInfo").textContent = `Il vit ${ISLANDS[an.isl].a}.`;
+		$("nBtns").innerHTML = `<button data-an="pet" class="good">🤚 Caresser</button><button data-an="feed">🥕 Nourrir</button><button data-an="photo">📸 Photo souvenir</button>`;
+		$("nMore").hidden = true;
+		return;
+	}
+	nearAnimal = null;
+	const n = W.E(id), m = W.me();
+	$("nName").textContent = (player(n) ? "🎮 " : "") + n.name + ((n.dnd || 0) > Date.now() ? " 🔕" : "");
+	const st = [`${relWord(S.rel[id][me])} (${S.rel[id][me]})`, money(n.gold, true)];
 	if (W.allied(me, id)) st.push("allié");
 	if (m.partner === id) st.push("ton amour");
 	else if (n.partner >= 0) st.push("en couple avec " + (n.partner === me ? "toi" : W.E(n.partner).name));
+	if (isHeld(id) || hailed.has(id)) st.push("t'écoute");
 	const mem = W.memoryOf(id);
 	if (mem) st.push(mem);
 	$("nInfo").textContent = st.join(" · ");
-	const b = [
-		["chat", "💬 Discuter"],
-		["joke", "🤪 Blague"],
-		["compliment", "🌹 Compliment"],
-		["give", "🎁 Offrir 5 or"],
-		["flirt", "😘 Draguer"]
-	];
-	if (W.debt(me, id) && m.gold > 0) b.push(["thank", "🙏 Rendre la pareille"]);
-	if (W.grudge(me, id)) b.push(["forgive", "🕊️ Pardonner"]);
-	if (W.rumor(me, id)) b.push(["gossip", "🤫 Ragot"]);
-	b.push(["insult", "🤬 Insulter"], ["duel", "⚔️ Défier"], ["steal", "🫳 Voler"]);
-	if (W.grudge(me, id)) b.push(["revenge", "🔥 Se venger"]);
-	if (W.allied(me, id)) b.push(["betray", "🗡️ Trahir"]);
-	if (m.partner === id) b.push(["breakup", "💔 Rompre"]);
-	$("nBtns").innerHTML = b.map(([k, l]) => `<button data-a="${k}" class="${/steal|duel|betray|breakup|revenge|gossip|insult/.test(k) ? "bad" : /forgive|thank|compliment/.test(k) ? "good" : ""}">${l}</button>`).join("");
+	const L = actList(id), quick = [];
+	if (!isHeld(id) && !hailed.has(id)) quick.push({
+		k: "hail",
+		l: "✋ Interpeller",
+		c: "hl"
+	});
+	quick.push({
+		k: "chat",
+		l: "💬 Discuter",
+		c: ""
+	}, {
+		k: "sms",
+		l: "📱 SMS",
+		c: ""
+	});
+	for (const k of [
+		"forgive",
+		"revenge",
+		"thank"
+	]) {
+		const b = [...L.ami, ...L.hostile].find((x) => x.k === k);
+		if (b) quick.push(b);
+	}
+	quick.push({
+		k: "more",
+		l: moreOpen ? "▾ Moins" : "⋯ Toutes les actions",
+		c: "more"
+	});
+	const btn = (b) => `<button data-a="${b.k}" ${b.amt ? `data-amt="${b.amt}"` : ""} class="${b.c}">${b.l}</button>`;
+	$("nBtns").innerHTML = quick.map(btn).join("");
+	$("nMore").hidden = !moreOpen;
+	if (moreOpen) {
+		$("nCats").innerHTML = CATS.map(([k, l]) => `<button class="tab ${k === cat ? "on" : ""}" data-cat="${k}">${l}</button>`).join("");
+		$("nList").innerHTML = L[cat].map(btn).join("");
+	}
 }
-$("nBtns").addEventListener("click", (e) => {
-	const k = e.target.closest("button")?.dataset?.a;
+$("near").addEventListener("click", (e) => {
+	const t = e.target.closest("button");
+	if (!t) return;
+	if (t.dataset.cat) {
+		cat = t.dataset.cat;
+		sfx.click();
+		renderNear();
+		return;
+	}
+	if (t.dataset.an && nearAnimal) {
+		animalAct(nearAnimal, t.dataset.an);
+		return;
+	}
+	const k = t.dataset.a;
 	const id = nearest();
 	if (!k || id < 0) return;
-	doAct(k, id);
+	if (k === "more") {
+		moreOpen = !moreOpen;
+		sfx.click();
+		renderNear();
+		return;
+	}
+	if (k === "hail") {
+		hail(id);
+		return;
+	}
+	if (k === "sms") {
+		openThread(id);
+		return;
+	}
+	doAct(k, id, t.dataset.amt ? +t.dataset.amt : void 0);
 });
-function doAct(k, id) {
+function animalAct(a, how) {
 	unlock();
+	const K = KINDS[a.kind], pos = a.root.position.clone().setY(a.root.position.y + KINDS[a.kind].h + .4);
+	if (how === "photo") {
+		const t = `📸 Souvenir : ${S.playerName} avec un ${K.n.toLowerCase()} ${ISLANDS[a.isl].a}. #DOUBLE`;
+		navigator.clipboard?.writeText(t).catch(() => {});
+		toastText("Photo souvenir copiée : partage-la !");
+		W.me() && chars[W.meId].play("emote-yes");
+		return;
+	}
+	cheer(a, how === "feed" ? "feed" : "pet");
+	fx.burst(how === "feed" ? "🥕" : "❤️", pos, 6, .4);
+	chars[W.meId].play("interact-right");
+	sfx.love();
+	W.me().tr.gen = Math.min(1, W.me().tr.gen + .01);
+}
+/** interpeller : la personne s'arrête pour t'écouter (un joueur peut refuser) */
+function hail(id) {
+	unlock();
+	sfx.click();
+	const e = W.E(id);
+	if ((e.dnd || 0) > Date.now()) {
+		toastText(`${e.name} ne veut pas être dérangé·e.`);
+		return;
+	}
+	chars[W.meId].say("✋", 2);
+	if (guest()) {
+		net.send("hail", { bi: id });
+		hailed.add(id);
+		setTimeout(() => {
+			hailed.delete(id);
+			nearKey = "";
+		}, 45e3);
+		nearKey = "";
+		return;
+	}
+	held.set(id, performance.now() + 45e3);
+	chars[id].face(W.me().x, W.me().z);
+	chars[id].say("👂", 2);
+	toastText(`${e.name} s'arrête pour t'écouter.`);
+	nearKey = "";
+}
+function doAct(k, id, amt) {
+	unlock();
+	const e = W.E(id);
+	if ((e.dnd || 0) > Date.now() && player(e)) {
+		toastText(`${e.name} ne veut pas être dérangé·e.`);
+		return;
+	}
 	if (guest()) {
 		net.send("act", {
 			k,
-			bi: id
+			bi: id,
+			amt
 		});
 		sfx.click();
 		return;
 	}
-	const ev = W.act(k, W.meId, id, false);
-	if (!ev) return;
+	const ev = W.act(k, W.meId, id, false, { amt });
+	if (!ev) {
+		toastText("Impossible pour le moment.");
+		return;
+	}
+	held.set(id, performance.now() + 2e4);
 	W.learn(k);
 	show(ev);
 	nearKey = "";
 	renderAll();
+}
+var workT = 0;
+var working = false;
+var spotKey = "";
+function renderSpot() {
+	const m = W.me(), p = placeOf(m.x, m.z), at = Math.hypot(p.x - m.x, p.z - m.z) < p.r + 4 && !paused;
+	const jobs = at ? JOBS.filter((j) => j.at.includes(p.n)) : [], shop = at && BIKE_SHOPS.includes(p.n) && !m.bike;
+	const cd = Math.max(0, Math.ceil((workT - performance.now()) / 1e3)), key = [
+		p.n,
+		at,
+		cd,
+		working,
+		shop,
+		m.gold >= 300
+	].join();
+	if (key === spotKey) return;
+	spotKey = key;
+	const box = $("spot");
+	if (!at || !jobs.length && !shop) {
+		box.hidden = true;
+		return;
+	}
+	box.hidden = false;
+	box.innerHTML = `<b>📍 ${esc(p.n)}</b><small>${esc(ISLANDS[p.isl || 0].n)}</small>` + jobs.map((j) => `<button data-job="${j.k}" ${cd || working ? "disabled" : ""}>${j.e} ${working ? "Au travail…" : cd ? `Repos ${cd} s` : esc(j.l)}</button>`).join("") + (shop ? `<button data-buy="bike" class="good" ${m.gold < 300 ? "disabled" : ""}>🚲 Acheter un vélo (${money(300, true)})</button>` : "") + (working ? "<div class=\"bar work\"></div>" : "");
+}
+$("spot").addEventListener("click", (e) => {
+	const t = e.target.closest("button");
+	if (!t || t.disabled) return;
+	unlock();
+	if (t.dataset.buy) {
+		buyBike();
+		return;
+	}
+	const job = JOBS.find((j) => j.k === t.dataset.job);
+	if (!job || working) return;
+	working = true;
+	spotKey = "";
+	renderSpot();
+	chars[W.meId].play("interact-right");
+	sfx.click();
+	setTimeout(() => {
+		working = false;
+		workT = performance.now() + 12e3;
+		spotKey = "";
+		if (guest()) net.send("work", { k: job.k });
+		else gain(job, W.work(W.meId, job));
+		renderSpot();
+		renderHud();
+	}, 2500);
+});
+function gain(job, g, label) {
+	toastText(label || (g > 0 ? `${job.e} Tu ${job.v.replace(/^a /, "as ")} : +${money(g)}.` : `${job.e} Rien trouvé cette fois. Retente ta chance !`));
+	if (g > 0) {
+		sfx.coin();
+		fx.burst("🪙", chars[W.meId].root.position.clone().setY(chars[W.meId].root.position.y + 1.8), Math.min(8, 2 + Math.round(g / 30)), .4);
+	}
+	renderHud();
+	save();
+}
+function buyBike() {
+	const m = W.me();
+	if (m.bike || m.gold < 300) return;
+	if (guest()) {
+		net.send("buy", { item: "bike" });
+		return;
+	}
+	m.gold -= 300;
+	m.bike = true;
+	gain(null, 0, `🚲 Tu as acheté un vélo pour ${money(300)} ! Touche le bouton 🚲 pour monter dessus.`);
+	sfx.fanfare();
+	spotKey = "";
+	renderSpot();
+	renderBike();
+}
+function renderBike() {
+	const m = W.me();
+	$("bikeBtn").hidden = !m.bike;
+	$("bikeBtn").classList.toggle("on", !!m.rid);
+}
+$("bikeBtn").onclick = () => {
+	const m = W.me();
+	if (!m.bike) return;
+	m.rid = !m.rid;
+	unlock();
+	sfx.whoosh();
+	renderBike();
+	if (guest()) net.send("ride", { on: m.rid });
+	save();
+};
+function setDnd(on) {
+	const m = W.me();
+	m.dnd = on ? Date.now() + 6e5 : 0;
+	unlock();
+	sfx.click();
+	if (guest()) net.send("dnd", { on });
+	toastText(on ? "🔕 Mode « ne pas déranger » activé pour 10 minutes." : "🔔 Tu peux de nouveau être interpellé·e.");
+	renderDnd();
+	refreshTags();
+}
+function renderDnd() {
+	const left = Math.max(0, (W.me().dnd || 0) - Date.now());
+	$("hDnd").hidden = !left;
+	$("hDnd").textContent = `🔕 ${Math.ceil(left / 6e4)} min`;
+	$("dndBtn").textContent = left ? "🔔 Me rendre disponible" : "🔕 Ne pas déranger (10 min)";
+}
+$("dndBtn").onclick = () => setDnd(!((W.me().dnd || 0) > Date.now()));
+$("hDnd").onclick = () => setDnd(false);
+$("homeBtn").onclick = () => {
+	const h = W.me().house;
+	if (h === void 0) {
+		toastText("Tu n'as pas encore de maison.");
+		return;
+	}
+	const d = doorOf(h);
+	goTo(d.x, d.z);
+	sfx.click();
+	if (small()) openPane("");
+	toastText("🏠 En route vers ta maison.");
+};
+var housing = Promise.resolve();
+function ensureHouses() {
+	const ids = S.ents.map((e) => e.house).filter((h) => h !== void 0);
+	housing = housing.then(() => buildLotHouses(stage.scene, ids)).then(() => stage.addGlows()).catch((err) => console.error(err));
+	return housing;
+}
+function dotColor(id) {
+	const e = S.ents[id], me = W.meId;
+	if (!e) return "#fff";
+	if (W.me().partner === id) return "#ff6fa8";
+	if (player(e) || e.guest) return "#7ab8ff";
+	const r = S.rel[id][me];
+	return r < -25 ? "#ff8a80" : r > 40 ? "#4fd1a5" : "#f6f1e7";
+}
+function mapPick(id) {
+	const e = S.ents[id], me = W.meId, box = $("bmInfo");
+	if (!e) return;
+	const p = placeOf(e.x, e.z), isl = ISLANDS[isleAt(e.x, e.z)], home = e.house !== void 0 ? ISLANDS[LOTS[e.house].isl].n : "";
+	const tags = [
+		player(e) ? "🎮 joueur en ligne" : e.guest ? "🎮 joueur (son Double joue)" : "habitant",
+		e.id === me ? "" : relWord(S.rel[id][me]),
+		e.partner >= 0 ? "❤️ " + (e.partner === me ? "toi" : S.ents[e.partner].name) : "",
+		home ? "🏠 vit à " + home : ""
+	].filter(Boolean);
+	box.innerHTML = `<b>${esc(e.name)}</b><small>${esc(p.a)} · ${esc(isl.n)}</small><p>${esc(tags.join(" · "))}</p>
+    <div class="acts">${id === me ? "" : `<button data-bm="go" data-id="${id}" class="good">📍 Y aller</button><button data-bm="sms" data-id="${id}">📱 SMS</button>`}<button data-bm="x" class="ghost">Fermer</button></div>`;
+	box.hidden = false;
+	sfx.click();
+}
+$("bmInfo").addEventListener("click", (e) => {
+	const t = e.target.closest("button");
+	if (!t) return;
+	const id = +(t.dataset.id || -1);
+	if (t.dataset.bm === "go" && id >= 0) {
+		const en = S.ents[id];
+		goTo(en.x + 1, en.z);
+		map.show(false);
+	}
+	if (t.dataset.bm === "sms" && id >= 0) {
+		map.show(false);
+		openThread(id);
+	}
+	$("bmInfo").hidden = true;
+	map.sel = -1;
+});
+$("bmClose").onclick = () => {
+	map.show(false);
+	$("bmInfo").hidden = true;
+};
+$("bmIn").onclick = () => map.zoom(1.4);
+$("bmOut").onclick = () => map.zoom(1 / 1.4);
+$("bmMe").onclick = () => {
+	const m = W.me();
+	map.center(m.x, m.z);
+	map.sc = Math.max(map.sc, 4);
+};
+$("bmHome").onclick = () => {
+	const h = W.me().house;
+	if (h === void 0) return;
+	map.center(LOTS[h].x, LOTS[h].z);
+	map.sc = Math.max(map.sc, 4);
+};
+addEventListener("keydown", (e) => {
+	if (e.key === "Escape" && map?.open) map.show(false);
+	if ((e.key === "m" || e.key === "M") && ready && document.activeElement?.tagName !== "INPUT") map.show(!map.open);
+});
+var sms = [];
+var thread = -1;
+var smsUnread = 0;
+try {
+	if (!window.claude?.hot) sms = JSON.parse(localStorage.getItem("double-sms") || "[]");
+} catch {}
+var saveSms = () => {
+	if (guest()) return;
+	try {
+		localStorage.setItem("double-sms", JSON.stringify(sms.slice(-300)));
+	} catch {}
+};
+function renderContacts() {
+	const me = W.meId, q = $("telSearch").value.trim().toLowerCase(), last = /* @__PURE__ */ new Map();
+	for (const s of sms) {
+		const o = s.f === me ? s.t : s.f;
+		if (s.f === me || s.t === me) last.set(o, s);
+	}
+	let L = S.ents.filter((e) => e.id !== me);
+	if (q) L = L.filter((e) => e.name.toLowerCase().includes(q));
+	else L = L.filter((e) => last.has(e.id) || player(e) || W.me().partner === e.id || S.rel[e.id][me] > 30 || W.allied(me, e.id)).slice(0, 60);
+	L.sort((a, b) => (last.get(b.id)?.ts || 0) - (last.get(a.id)?.ts || 0) || +player(b) - +player(a));
+	$("contacts").innerHTML = L.map((e) => {
+		const s = last.get(e.id);
+		return `<li data-c="${e.id}"><b>${player(e) ? "🎮 " : ""}${esc(e.name)}</b><small>${s ? esc((s.f === me ? "Toi : " : "") + s.m) : esc(placeOf(e.x, e.z).a)}</small></li>`;
+	}).join("") || `<li class="sys">${q ? "Personne à ce nom." : "Pas encore de contacts. Cherche un prénom, ou parle aux habitants !"}</li>`;
+}
+$("telSearch").addEventListener("input", renderContacts);
+$("telSearch").addEventListener("keydown", (e) => e.stopPropagation());
+$("contacts").addEventListener("click", (e) => {
+	const li = e.target.closest("li");
+	if (li?.dataset.c) openThread(+li.dataset.c);
+});
+function openThread(id) {
+	thread = id;
+	openPane("tel");
+	$("telList").hidden = true;
+	$("telThread").hidden = false;
+	const e = S.ents[id];
+	$("telWho").textContent = (player(e) ? "🎮 " : "") + e.name;
+	$("telSub").textContent = player(e) ? "en ligne" : e.guest ? "hors ligne : son Double répond" : "habitant · " + placeOf(e.x, e.z).a;
+	renderThread();
+	if (!small()) $("smsIn").focus();
+}
+$("telBack").onclick = () => {
+	thread = -1;
+	$("telThread").hidden = true;
+	$("telList").hidden = false;
+	renderContacts();
+};
+function renderThread() {
+	const me = W.meId, L = sms.filter((s) => s.f === me && s.t === thread || s.t === me && s.f === thread).slice(-80);
+	const log = $("smsLog");
+	log.innerHTML = L.map((s) => `<li class="${s.f === me ? "me" : ""}">${esc(s.m)}${s.dbl ? "<small>réponse de son Double</small>" : ""}</li>`).join("") || "<li class=\"sys\">Aucun message. Dis bonjour !</li>";
+	log.scrollTop = log.scrollHeight;
+}
+$("smsForm").addEventListener("submit", (e) => {
+	e.preventDefault();
+	const inp = $("smsIn"), m = inp.value.trim().slice(0, 200);
+	if (!m || thread < 0) return;
+	const to = thread, me = W.meId, te = S.ents[to];
+	if ((te.dnd || 0) > Date.now() && player(te)) {
+		toastText(`${te.name} ne veut pas être dérangé·e.`);
+		return;
+	}
+	inp.value = "";
+	sfx.click();
+	if (guest()) {
+		net.send("sms", {
+			to,
+			m
+		});
+		return;
+	}
+	sms.push({
+		f: me,
+		t: to,
+		m,
+		ts: Date.now()
+	});
+	renderThread();
+	saveSms();
+	setTimeout(() => recvSms({
+		f: to,
+		t: me,
+		m: W.smsReply(me, to, m),
+		ts: Date.now()
+	}), 1500 + Math.random() * 3500);
+});
+$("smsIn").addEventListener("keydown", (e) => e.stopPropagation());
+function recvSms(s) {
+	if (sms.some((x) => x.ts === s.ts && x.f === s.f && x.m === s.m)) return;
+	sms.push(s);
+	if (sms.length > 400) sms.shift();
+	saveSms();
+	const me = W.meId;
+	if (s.t !== me) {
+		if (pane === "tel" && thread === s.t) renderThread();
+		return;
+	}
+	if (pane === "tel" && thread === s.f) renderThread();
+	else {
+		smsUnread++;
+		$("smsBadge").textContent = String(smsUnread);
+		$("smsBadge").hidden = false;
+		toastText(`📱 ${S.ents[s.f]?.name} : ${s.m.length > 60 ? s.m.slice(0, 58) + "…" : s.m}`);
+		sfx.chat();
+	}
+	if (pane === "tel" && thread < 0) renderContacts();
+}
+var spontT = 60;
+function smsTick(dt) {
+	if (guest() || paused) return;
+	spontT -= dt;
+	if (spontT > 0) return;
+	spontT = 70 + Math.random() * 90;
+	if ((W.me().dnd || 0) > Date.now() || Math.random() > .5) return;
+	const me = W.meId, cands = S.ents.filter((e) => !e.you && Math.abs(S.rel[e.id][me]) > 25);
+	const n = cands.length ? pick(cands) : pick(S.ents.filter((e) => !e.you));
+	recvSms({
+		f: n.id,
+		t: me,
+		m: W.smsFrom(n.id, me),
+		ts: Date.now()
+	});
 }
 function renderProf() {
 	const t = W.me().tr, L = [
@@ -50095,14 +53197,21 @@ function renderProf() {
 	$("conf").textContent = c < 100 ? `Ton Double te connaît à ${c} %. Encore ${Math.max(0, 12 - S.acts)} actions pour qu'il te ressemble vraiment.` : "Ton Double te connaît par cœur.";
 	const tot = Object.values(S.habits).reduce((a, b) => a + b, 0);
 	$("fav").textContent = tot > 15 ? W.habitsText() || `Il sait que tu traînes surtout ${W.favPlace().a}.` : "";
+	const m = W.me(), h = m.house;
+	$("wallet").innerHTML = `<p class="wal"><b>🪙 ${money(m.gold)}</b><small>Les Doublons : 1 or = 10 argent = 100 bronze. Gagne-les en travaillant (pêche, récolte, marché…) sur chaque île.</small></p>
+    <p class="wal"><b>🏠 ${h !== void 0 ? "Ta maison est " + ISLANDS[LOTS[h].isl].a : "Pas encore de maison"}</b>${m.bike ? "<small>🚲 Tu as un vélo : touche le bouton 🚲 pour rouler deux fois plus vite.</small>" : `<small>🚲 Un vélo coûte ${money(300)} au Marché, au Bazar, aux Chalets, à la Prairie ou sur la Grand-Place.</small>`}</p>`;
 }
 function renderHud() {
 	const m = W.me();
-	$("hGold").textContent = "🪙 " + m.gold;
+	const o = Math.floor(m.gold / 100), a = Math.floor(m.gold % 100 / 10), c = m.gold % 10;
+	$("hGold").innerHTML = `<i class="coin o"></i>${o} <i class="coin a"></i>${a} <i class="coin b"></i>${c}`;
+	renderBike();
+	renderDnd();
 	$("hLove").textContent = m.partner >= 0 ? "❤️ " + W.E(m.partner).name : "💔";
 	$("hTime").textContent = `J${S.day} · ${String(Math.floor(S.hour)).padStart(2, "0")} h`;
 	if (pane === "rel") renderRels();
 	if (pane === "moi") renderProf();
+	if (pane === "tel" && thread < 0) renderContacts();
 }
 function renderAll() {
 	renderProf();
@@ -50138,6 +53247,12 @@ function openPane(p) {
 	}
 	if (p === "rel") renderRels();
 	if (p === "moi") renderProf();
+	if (p === "tel") {
+		smsUnread = 0;
+		$("smsBadge").hidden = true;
+		if (thread >= 0) renderThread();
+		else renderContacts();
+	}
 	if (!small()) try {
 		localStorage.setItem("double-ui-pane", p);
 	} catch {}
@@ -50155,6 +53270,10 @@ var mapState = (closed) => {
 	document.body.classList.toggle("mapClosed", closed);
 };
 $("mapBtn").onclick = () => {
+	if (small() && ready) {
+		map.show(true);
+		return;
+	}
 	const c = !left.classList.contains("closed");
 	mapState(c);
 	pref("map", !c);
@@ -50179,7 +53298,6 @@ $("leave").onclick = () => {
 	unlock();
 	sfx.whoosh();
 	paused = true;
-	$("panel").classList.remove("open");
 	const hrs = +$("dur").value, h0 = S.hour, d0 = S.day;
 	over.innerHTML = `<div class="lapse"><div><div class="clock" id="clk"></div><p>Ton Double prend le relais…</p></div></div>`;
 	over.style.display = "block";
@@ -50193,6 +53311,8 @@ $("leave").onclick = () => {
 		S.day = d0;
 		W.simulateAbsence(hrs);
 		for (const c of chars) c.root.position.set(c.e.x, 0, c.e.z);
+		W.assignHouses(LOTS);
+		ensureHouses();
 		stage.target.set(W.me().x, 0, W.me().z);
 		save();
 		refreshTags();
@@ -50210,7 +53330,7 @@ function showRec() {
 	const dur = r.hrs >= 72 ? "ce week-end" : r.hrs >= 24 ? "ces 24 heures" : r.hrs >= 8 ? "cette nuit" : "ces 2 heures";
 	over.innerHTML = `<div class="card"><p class="note" style="margin:0 0 6px">Bon retour, ${esc(S.playerName)}. Voici ce que tu as fait ${dur}, sans le savoir.</p>
   <h2>Pendant ton absence</h2>${ep ? `<p class="note">${esc(W.habitsText())}</p>` : ""}
-  <div class="stats"><div class="stat"><b style="color:${r.gold < 0 ? "#ff8a80" : "#4fd1a5"}">${r.gold > 0 ? "+" : ""}${r.gold}</b><small>pièces d'or</small></div>
+  <div class="stats"><div class="stat"><b style="color:${r.gold < 0 ? "#ff8a80" : "#4fd1a5"}">${r.gold < 0 ? "−" : "+"}${money(Math.abs(r.gold), true)}</b><small>Doublons</small></div>
   <div class="stat"><b>${r.count}</b><small>actions de ton Double</small></div>
   <div class="stat"><b style="color:#4fd1a5">${r.fr}</b><small>nouveaux amis</small></div>
   <div class="stat"><b style="color:#ff8a80">${r.foe}</b><small>nouveaux ennemis</small></div></div>
@@ -50299,6 +53419,7 @@ function syncChars() {
 		}
 	});
 	refreshTags();
+	ensureHouses();
 }
 function netTick(dt) {
 	if (!net || !joined) return;
@@ -50309,7 +53430,8 @@ function netTick(dt) {
 	net.send("me", [
 		Math.round(m.x * 100) / 100,
 		Math.round(m.z * 100) / 100,
-		m.model
+		m.model,
+		m.rid ? 1 : 0
 	]);
 }
 function connecting(msg, offline = false) {
@@ -50360,6 +53482,8 @@ function startOnline() {
 		renderInvite();
 		chatLog.innerHTML = "";
 		(d.chat || []).forEach((c) => chatLine(c));
+		sms = Array.isArray(d.sms) ? d.sms : [];
+		smsUnread = 0;
 		chatLine({ sys: "Bienvenue ! « Monde » parle à toute l'île, « Proximité » aux joueurs autour de toi." });
 		showChat();
 		if (d.away && d.away.evs?.length) showAway(d.away);
@@ -50367,6 +53491,46 @@ function startOnline() {
 	});
 	n.on("chat", (c) => {
 		if (joined) onChat(c);
+	});
+	n.on("sms", (m) => {
+		if (!joined || !m) return;
+		if (m.f === W.meId) {
+			sms.push(m);
+			if (pane === "tel" && thread === m.t) renderThread();
+		} else recvSms(m);
+	});
+	n.on("hailed", (d) => {
+		if (joined && d) offerHail(d.from | 0);
+	});
+	n.on("hailok", (d) => {
+		if (!joined || !d) return;
+		const e = S.ents[d.bi];
+		hailed.add(d.bi);
+		nearKey = "";
+		if (e) {
+			toastText(`${e.name} s'arrête pour t'écouter.`);
+			chars[d.bi]?.say("👂", 2);
+		}
+	});
+	n.on("hailno", (d) => {
+		if (!joined || !d) return;
+		const e = S.ents[d.bi];
+		hailed.delete(d.bi);
+		nearKey = "";
+		if (e) toastText(d.why === "dnd" ? `${e.name} ne veut pas être dérangé·e.` : `${e.name} n'a pas le temps de te parler.`);
+	});
+	n.on("gain", (d) => {
+		if (!joined || !d) return;
+		if (d.k === "bike") {
+			W.me().bike = true;
+			W.me().gold -= 300;
+			spotKey = "";
+			sfx.fanfare();
+		} else W.me().gold += d.g | 0;
+		gain(JOBS.find((j) => j.k === d.k) || null, d.g | 0, d.t);
+	});
+	n.on("no", (d) => {
+		if (joined && d?.t) toastText(String(d.t));
 	});
 	n.on("emote", (d) => {
 		if (joined && d && d.id !== W.meId) playEmote(d.id | 0, d.e | 0);
@@ -50414,7 +53578,7 @@ function showAway(a) {
 	over.innerHTML = `<div class="card"><p class="note" style="margin:0 0 6px">Bon retour, ${esc(S.playerName)}. L'île a continué de tourner sans toi.</p>
   <h2>Pendant ton absence</h2>
   <div class="stats"><div class="stat"><b>${a.hrs}</b><small>heures sur l'île</small></div>
-  <div class="stat"><b style="color:${a.gold < 0 ? "#ff8a80" : "#4fd1a5"}">${a.gold > 0 ? "+" : ""}${a.gold}</b><small>pièces d'or</small></div>
+  <div class="stat"><b style="color:${a.gold < 0 ? "#ff8a80" : "#4fd1a5"}">${a.gold < 0 ? "−" : "+"}${money(Math.abs(a.gold), true)}</b><small>Doublons</small></div>
   <div class="stat"><b>${a.evs.length}</b><small>moments marquants</small></div></div>
   <h3>Ce que ton Double a vécu</h3>
   ${a.evs.slice().reverse().map((e) => `<div class="clip ${e.d >= 8 ? "hot" : ""}"><p>${esc(e.t)}</p></div>`).join("")}
@@ -50586,6 +53750,8 @@ over.addEventListener("click", (e) => {
 		net = null;
 		over.style.display = "none";
 		paused = false;
+		W.assignHouses(LOTS);
+		ensureHouses();
 		renderAll();
 		renderInvite();
 	}
@@ -50629,6 +53795,8 @@ function loop(now) {
 		stage.cull(dt);
 		stage.adapt(dt);
 		renderNear();
+		renderSpot();
+		updateAnimals(dt, stage.target.x, stage.target.z);
 	}
 	stage.render();
 	requestAnimationFrame(loop);
@@ -50638,7 +53806,8 @@ window.__double = {
 	get S() {
 		return S;
 	},
-	show: () => showRec()
+	show: () => showRec(),
+	walkable: (x, z) => walkable(x, z)
 };
 function bootErr(err) {
 	console.error(err);

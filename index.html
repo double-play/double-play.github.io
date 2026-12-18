@@ -4,23 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>DOUBLE.</title>
-<meta name="claude:search" content="DOUBLE. est un jeu de simulation sociale en 3D sur une île tropicale : tu vis ta vie parmi trente-neuf habitants pendant qu'une IA apprend ta personnalité. Quand tu pars, ton Double vit à ta place, puis un récap « Pendant ton absence » raconte ses trahisons, alliances et histoires d'amour. Grande île avec village à colombages, château, port et navires pirates, ferme et moulin, forêt, lac, ruines et montagne enneigée ; personnages animés, cycle jour et nuit, carte cliquable.">
+<meta name="claude:search" content="DOUBLE. est un jeu de simulation sociale en 3D sur une île tropicale : tu vis ta vie parmi soixante habitants sur un archipel de six îles pendant qu'une IA apprend ta personnalité. Quand tu pars, ton Double vit à ta place, puis un récap « Pendant ton absence » raconte ses trahisons, alliances et histoires d'amour. Grande île avec village à colombages, château, port et navires pirates, ferme et moulin, forêt, lac, ruines et montagne enneigée ; personnages animés, cycle jour et nuit, carte cliquable.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
-  <script type="module" crossorigin src="./assets/index-CORCCHjE.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-gn-bOt8h.css">
+  <script type="module" crossorigin src="./assets/index-BWQjJz_v.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-1ROsvOJ_.css">
 </head>
 <body>
 <div id="app">
   <div id="view"></div>
   <header id="top">
-    <div class="left"><div class="logo">DOUBLE<span>.</span><button class="mini" id="mapBtn" aria-label="Afficher ou réduire la carte" title="Carte">▾</button></div><canvas id="map" width="320" height="240" aria-label="Carte de l'île : clique pour t'y rendre"></canvas></div>
-    <div class="chips"><span class="chip" id="hGold" title="Ton or">🪙 20</span><span class="chip" id="hLove" title="Amour">💔</span><span class="chip" id="hTime" title="Heure sur l'île">J1 · 10 h</span><span class="chip" id="hOnline" title="Joueurs en ligne" hidden>🎮 1</span></div>
+    <div class="left"><div class="logo">DOUBLE<span>.</span><button class="mini" id="mapBtn" aria-label="Afficher ou réduire la carte" title="Carte">▾</button></div><canvas id="map" width="320" height="240" aria-label="Carte : toucher pour l'ouvrir en grand"></canvas></div>
+    <div class="chips"><span class="chip" id="hGold" title="Tes Doublons (or, argent, bronze)">0</span><span class="chip" id="hDnd" title="Ne pas déranger" hidden>🔕</span><span class="chip" id="hLove" title="Amour">💔</span><span class="chip" id="hTime" title="Heure sur l'île">J1 · 10 h</span><span class="chip" id="hOnline" title="Joueurs en ligne" hidden>🎮 1</span></div>
   </header>
   <ul id="toasts" aria-live="polite"></ul>
   <div id="mp" hidden></div>
   <div id="react" hidden></div>
-  <div id="near" hidden><div class="who"><b id="nName"></b><span id="nInfo"></span></div><div class="acts" id="nBtns"></div></div>
+  <div id="near" hidden><div class="who"><b id="nName"></b><span id="nInfo"></span></div><div class="acts" id="nBtns"></div>
+    <div id="nMore" hidden><header class="seg" id="nCats"></header><div class="grid" id="nList"></div></div></div>
+  <div id="spot" hidden></div>
+  <button id="bikeBtn" class="fab fab2" aria-label="Monter sur le vélo" title="Vélo" hidden>🚲</button>
   <div id="emotes" hidden></div>
   <button id="emoBtn" class="fab" aria-label="Émotes" title="Émotes">😀</button>
   <section id="sheet" hidden>
@@ -37,7 +40,15 @@
       <header class="seg" id="rFilter"><button class="tab on" data-f="tous">Tous</button><button class="tab" data-f="amis">Amis</button><button class="tab" data-f="ennemis">Ennemis</button><button class="tab" data-f="joueurs">Joueurs</button></header>
       <ul id="rels"></ul>
     </div>
+    <div class="pane" data-p="tel">
+      <div id="telList"><h2>📱 Téléphone</h2><input id="telSearch" placeholder="Chercher un contact…" autocomplete="off"><ul id="contacts"></ul></div>
+      <div id="telThread" hidden><header class="th"><button class="sq" id="telBack" aria-label="Retour">‹</button><div><b id="telWho"></b><small id="telSub"></small></div></header><ul id="smsLog" aria-live="polite"></ul>
+      <form id="smsForm" autocomplete="off"><input id="smsIn" maxlength="200" placeholder="Écris un SMS…"><button class="send" aria-label="Envoyer">➤</button></form></div>
+    </div>
     <div class="pane" data-p="moi">
+      <h2>Ma vie</h2>
+      <div id="wallet"></div>
+      <div class="row2"><button class="ghost" id="homeBtn">🏠 Rentrer chez moi</button><button class="ghost" id="dndBtn">🔕 Ne pas déranger</button></div>
       <h2>Ce que ton Double a appris</h2>
       <div id="prof"></div>
       <p class="note" id="conf"></p>
@@ -55,8 +66,13 @@
     <button data-p="chat"><i>💬</i><span>Chat</span><b class="badge" id="unread" hidden></b></button>
     <button data-p="journal"><i>📰</i><span>Journal</span><b class="badge" id="jBadge" hidden></b></button>
     <button data-p="rel"><i>👥</i><span>Relations</span></button>
+    <button data-p="tel"><i>📱</i><span>Téléphone</span><b class="badge" id="smsBadge" hidden></b></button>
     <button data-p="moi"><i>🧬</i><span>Mon Double</span></button>
   </nav>
+  <div id="bigmap" hidden><canvas aria-label="Carte de l'archipel"></canvas>
+    <div class="bmTop"><b>🗺️ L'archipel</b><span class="sp"></span><button class="sq" id="bmMe" title="Me retrouver">📍</button><button class="sq" id="bmHome" title="Ma maison">🏠</button><button class="sq" id="bmIn" aria-label="Zoomer">+</button><button class="sq" id="bmOut" aria-label="Dézoomer">−</button><button class="sq" id="bmClose" aria-label="Fermer">✕</button></div>
+    <div class="bmLegend"><span><i style="background:#ff5a4e"></i>Toi</span><span><i style="background:#7ab8ff"></i>Joueurs</span><span><i style="background:#4fd1a5"></i>Amis</span><span><i style="background:#ff8a80"></i>Ennemis</span><span><i style="background:#ff6fa8"></i>Amour</span></div>
+    <div id="bmInfo" hidden></div></div>
   <div id="over" role="dialog" aria-modal="true"></div>
 </div>
 </body>
