@@ -279,3 +279,8 @@ body.nearOn #spot{bottom:auto;top:62px;left:50%;right:auto;transform:translateX(
 #gramForm{display:flex;gap:6px;margin-top:6px}
 #gramForm[hidden]{display:none}
 #gramForm input{flex:1;min-width:0}
+/* maison et style */
+.swatch{width:38px;height:38px;min-height:38px;padding:0;border-radius:50%;border:3px solid rgba(255,255,255,.25)}
+.swatch.on{border-color:#fff;box-shadow:0 0 0 3px var(--acc)}
+.tag.home{background:rgba(60,40,20,.78);font-size:11px}
+#lifeBtns button{flex:1;min-height:40px;font-size:14px}

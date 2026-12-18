@@ -54870,7 +54870,7 @@ update(dt, t, w, s, night) {
 	} };
 }
 // src/sim/money.ts
-var no$2 = (t) => ({
+var no$3 = (t) => ({
 	ok: false,
 	t
 });
@@ -54985,7 +54985,7 @@ ACTIVITIES.push({
 		const op = a?.op;
 		if (op === "dep") {
 			const v = amtOf(a.amt, e.gold);
-			if (!v) return no$2("Rien à déposer.");
+			if (!v) return no$3("Rien à déposer.");
 			e.gold -= v;
 			e.bank = (e.bank || 0) + v;
 			return {
@@ -54995,7 +54995,7 @@ ACTIVITIES.push({
 		}
 		if (op === "wd") {
 			const v = amtOf(a.amt, e.bank || 0);
-			if (!v) return no$2("Ton compte est vide.");
+			if (!v) return no$3("Ton compte est vide.");
 			e.bank -= v;
 			e.gold += v;
 			return {
@@ -55006,7 +55006,7 @@ ACTIVITIES.push({
 		}
 		if (op === "borrow") {
 			const v = amtOf(a.amt, LOAN_MAX - (e.loan || 0));
-			if (!v) return no$2(`La banque ne prête pas plus de ${money(LOAN_MAX)}.`);
+			if (!v) return no$3(`La banque ne prête pas plus de ${money(LOAN_MAX)}.`);
 			e.loan = (e.loan || 0) + v;
 			e.loanDay = W.S.day;
 			e.gold += v;
@@ -55018,7 +55018,7 @@ ACTIVITIES.push({
 		}
 		if (op === "repay") {
 			const v = amtOf(a.amt ?? e.loan, Math.min(e.gold, e.loan || 0));
-			if (!v) return no$2("Rien à rembourser.");
+			if (!v) return no$3("Rien à rembourser.");
 			e.gold -= v;
 			e.loan -= v;
 			return {
@@ -55026,7 +55026,7 @@ ACTIVITIES.push({
 				t: e.loan ? `🏦 Remboursé ${money(v)}. Il reste ${money(e.loan)}.` : "🏦 Emprunt entièrement remboursé !"
 			};
 		}
-		return no$2("Opération inconnue.");
+		return no$3("Opération inconnue.");
 	}
 }, {
 	k: "casino",
@@ -55041,8 +55041,8 @@ ACTIVITIES.push({
 	],
 	run: (_W, e, _c, a) => {
 		const bet = BETS.includes(+a?.bet) ? +a.bet : 0;
-		if (!bet) return no$2("Mise inconnue.");
-		if (e.gold < bet) return no$2(`Il te faut ${money(bet)} pour miser.`);
+		if (!bet) return no$3("Mise inconnue.");
+		if (e.gold < bet) return no$3(`Il te faut ${money(bet)} pour miser.`);
 		let win = 0, t = "";
 		if (a.g === "des") {
 			const roll = () => [1 + Math.floor(Math.random() * 6), 1 + Math.floor(Math.random() * 6)];
@@ -55083,7 +55083,7 @@ ACTIVITIES.push({
 			const me = Math.floor(Math.random() * 13), cr = Math.floor(Math.random() * 13);
 			win = me > cr ? bet * 2 : me === cr ? bet : 0;
 			t = `🃏 Toi : ${CARD[me]}. Le croupier : ${CARD[cr]}.`;
-		} else return no$2("Jeu inconnu.");
+		} else return no$3("Jeu inconnu.");
 		e.gold += win - bet;
 		return {
 			ok: true,
@@ -55108,8 +55108,8 @@ ACTIVITIES.push({
 		S.auctions ??= [];
 		if (a?.op === "sell") {
 			const it = ITEM[a.item], price = amtOf(a.price, 1e5);
-			if (!it || (e.inv?.[a.item] || 0) <= 0 || price < 1) return no$2("Impossible de mettre cet objet en vente.");
-			if (S.auctions.filter((x) => x.seller === e.id).length >= 3) return no$2("Trois enchères à la fois au maximum.");
+			if (!it || (e.inv?.[a.item] || 0) <= 0 || price < 1) return no$3("Impossible de mettre cet objet en vente.");
+			if (S.auctions.filter((x) => x.seller === e.id).length >= 3) return no$3("Trois enchères à la fois au maximum.");
 			addItem(e, a.item, -1);
 			S.aucN = (S.aucN || 0) + 1;
 			S.auctions.push({
@@ -55128,11 +55128,11 @@ ACTIVITIES.push({
 		}
 		if (a?.op === "bid") {
 			const x = S.auctions.find((q) => q.id === +a.id);
-			if (!x) return no$2("Cette enchère est terminée.");
-			if (x.seller === e.id) return no$2("C'est ta propre enchère.");
-			if (x.bidder === e.id) return no$2("Tu es déjà en tête.");
+			if (!x) return no$3("Cette enchère est terminée.");
+			if (x.seller === e.id) return no$3("C'est ta propre enchère.");
+			if (x.bidder === e.id) return no$3("Tu es déjà en tête.");
 			const p = bidOf(x);
-			if (e.gold < p) return no$2(`Il te faut ${money(p)}.`);
+			if (e.gold < p) return no$3(`Il te faut ${money(p)}.`);
 			if (x.bidder >= 0) S.ents[x.bidder].gold += x.price;
 			e.gold -= p;
 			x.price = p;
@@ -55143,7 +55143,7 @@ ACTIVITIES.push({
 				t: `🔨 Tu enchéris à ${money(p)} sur ${ITEM[x.item].e} ${ITEM[x.item].n}.`
 			};
 		}
-		return no$2("Opération inconnue.");
+		return no$3("Opération inconnue.");
 	}
 }, {
 	k: "school",
@@ -55154,9 +55154,9 @@ ACTIVITIES.push({
 	at: ["Château", "Grand-Place"],
 	run: (_W, e, _c, a) => {
 		const c = COURSES.find((x) => x.k === a?.c);
-		if (!c) return no$2("Cours inconnu.");
-		if (has(e, c.k)) return no$2("Tu as déjà ce diplôme.");
-		if (e.gold < c.cost) return no$2(`La leçon coûte ${money(c.cost)}.`);
+		if (!c) return no$3("Cours inconnu.");
+		if (has(e, c.k)) return no$3("Tu as déjà ce diplôme.");
+		if (e.gold < c.cost) return no$3(`La leçon coûte ${money(c.cost)}.`);
 		e.gold -= c.cost;
 		e.study ??= {};
 		const n = e.study[c.k] = (e.study[c.k] || 0) + 1;
@@ -55185,7 +55185,7 @@ ACTIVITIES.push({
 		e.shop ??= {};
 		if (a?.op === "stock") {
 			const it = ITEM[a.item], p = amtOf(a.price, 1e5);
-			if (!it || (e.inv?.[a.item] || 0) <= 0 || p < 1) return no$2("Impossible de mettre cet objet en rayon.");
+			if (!it || (e.inv?.[a.item] || 0) <= 0 || p < 1) return no$3("Impossible de mettre cet objet en rayon.");
 			addItem(e, a.item, -1);
 			const s = e.shop[a.item] ??= {
 				n: 0,
@@ -55200,7 +55200,7 @@ ACTIVITIES.push({
 		}
 		if (a?.op === "unstock") {
 			const s = e.shop[a.item];
-			if (!s) return no$2("Pas en rayon.");
+			if (!s) return no$3("Pas en rayon.");
 			addItem(e, a.item, s.n);
 			delete e.shop[a.item];
 			return {
@@ -55210,7 +55210,7 @@ ACTIVITIES.push({
 		}
 		if (a?.op === "collect") {
 			const v = e.till || 0;
-			if (!v) return no$2("La caisse est vide.");
+			if (!v) return no$3("La caisse est vide.");
 			e.gold += v;
 			e.till = 0;
 			return {
@@ -55219,7 +55219,7 @@ ACTIVITIES.push({
 				g: v
 			};
 		}
-		return no$2("Opération inconnue.");
+		return no$3("Opération inconnue.");
 	}
 }, {
 	k: "shopbuy",
@@ -55233,8 +55233,8 @@ ACTIVITIES.push({
 	when: (c, e) => !!c.W && !!shopNear(c.W, e, doorOfFn),
 	run: (W, e, _c, a) => {
 		const o = shopNear(W, e, doorOfFn), s = o?.shop?.[a?.item];
-		if (!o || !s) return no$2("Cet objet n'est plus en vente.");
-		if (e.gold < s.p) return no$2(`Il te faut ${money(s.p)}.`);
+		if (!o || !s) return no$3("Cet objet n'est plus en vente.");
+		if (e.gold < s.p) return no$3(`Il te faut ${money(s.p)}.`);
 		e.gold -= s.p;
 		o.till = (o.till || 0) + s.p;
 		addItem(e, a.item);
@@ -55253,8 +55253,8 @@ ACTIVITIES.push({
 	when: () => true,
 	run: (W, e, _c, a) => {
 		const b = W.S.ents[+a?.to], v = [100, 500].includes(+a?.amt) ? +a.amt : 0;
-		if (!b || b.id === e.id || !v || Math.hypot(b.x - e.x, b.z - e.z) > 6) return no$2("Prêt impossible.");
-		if (e.gold < v) return no$2(`Il te faut ${money(v)}.`);
+		if (!b || b.id === e.id || !v || Math.hypot(b.x - e.x, b.z - e.z) > 6) return no$3("Prêt impossible.");
+		if (e.gold < v) return no$3(`Il te faut ${money(v)}.`);
 		e.gold -= v;
 		b.gold += v;
 		(W.S.debts ??= []).push({
@@ -55279,9 +55279,9 @@ ACTIVITIES.push({
 	when: () => true,
 	run: (W, e, _c, a) => {
 		const i = (W.S.debts || []).findIndex((d) => d.to === e.id && d.from === +a?.to);
-		if (i < 0) return no$2("Tu ne lui dois rien.");
+		if (i < 0) return no$3("Tu ne lui dois rien.");
 		const d = W.S.debts[i];
-		if (e.gold < d.amt) return no$2(`Il te faut ${money(d.amt)}.`);
+		if (e.gold < d.amt) return no$3(`Il te faut ${money(d.amt)}.`);
 		e.gold -= d.amt;
 		W.S.ents[d.from].gold += d.amt;
 		W.S.debts.splice(i, 1);
@@ -55434,7 +55434,7 @@ var debtsOf = (W, id) => ({
 	owe: (W.S.debts || []).filter((d) => d.to === id)
 });
 // src/sim/souls.ts
-var no$1 = (t) => ({
+var no$2 = (t) => ({
 	ok: false,
 	t
 });
@@ -55632,11 +55632,11 @@ ACTIVITIES.push({
 	when: () => true,
 	run: (W, e, _c, a) => {
 		const S = W.S, b = S.ents[+a?.to];
-		if (!b || e.partner !== b.id) return no$1("Vous n'êtes pas en couple.");
-		if (e.spouse !== void 0) return no$1("Tu es déjà marié·e.");
-		if (Math.hypot(b.x - e.x, b.z - e.z) > 6) return no$1("Rapproche-toi.");
+		if (!b || e.partner !== b.id) return no$2("Vous n'êtes pas en couple.");
+		if (e.spouse !== void 0) return no$2("Tu es déjà marié·e.");
+		if (Math.hypot(b.x - e.x, b.z - e.z) > 6) return no$2("Rapproche-toi.");
 		const ring = (e.inv?.bague || 0) > 0;
-		if (!ring && e.gold < 300) return no$1(`Il faut une bague en argent dans ton sac, ou ${money(300)} pour en acheter une.`);
+		if (!ring && e.gold < 300) return no$2(`Il faut une bague en argent dans ton sac, ou ${money(300)} pour en acheter une.`);
 		if (S.rel[b.id][e.id] < 55 && !isPlayer(b)) {
 			W.addRel(b.id, e.id, -5);
 			return {
@@ -55669,8 +55669,8 @@ ACTIVITIES.push({
 	when: () => true,
 	run: (W, e, _c, a) => {
 		const S = W.S, b = S.ents[+a?.to];
-		if (!b || isPlayer(b) || Math.hypot(b.x - e.x, b.z - e.z) > 6) return no$1("Impossible.");
-		if (knows(e, b.id)) return no$1("Tu connais déjà son secret.");
+		if (!b || isPlayer(b) || Math.hypot(b.x - e.x, b.z - e.z) > 6) return no$2("Impossible.");
+		if (knows(e, b.id)) return no$2("Tu connais déjà son secret.");
 		const p = .12 + Math.max(0, S.rel[b.id][e.id]) / 160 + e.tr.ruse * .25;
 		if (Math.random() < p) {
 			e.known = [...e.known || [], b.id];
@@ -55694,8 +55694,8 @@ ACTIVITIES.push({
 	when: () => true,
 	run: (W, e, _c, a) => {
 		const S = W.S, b = S.ents[+a?.to];
-		if (!b || !knows(e, b.id)) return no$1("Tu ne connais pas son secret.");
-		if (e.told?.includes(b.id)) return no$1("Tout le monde le sait déjà.");
+		if (!b || !knows(e, b.id)) return no$2("Tu ne connais pas son secret.");
+		if (e.told?.includes(b.id)) return no$2("Tout le monde le sait déjà.");
 		e.told = [...e.told || [], b.id];
 		W.addRel(b.id, e.id, -35);
 		W.remember(b.id, {
@@ -55724,9 +55724,9 @@ ACTIVITIES.push({
 	when: () => true,
 	run: (W, e, _c, a) => {
 		const S = W.S, b = S.ents[+a?.to];
-		if (!b || !isBirthday(b, S.day)) return no$1("Ce n'est pas son anniversaire.");
+		if (!b || !isBirthday(b, S.day)) return no$2("Ce n'est pas son anniversaire.");
 		const key = b.id + ":" + S.day;
-		if (e.wished === key) return no$1("Tu lui as déjà souhaité.");
+		if (e.wished === key) return no$2("Tu lui as déjà souhaité.");
 		e.wished = key;
 		W.addRel(b.id, e.id, 12);
 		return {
@@ -55749,7 +55749,7 @@ ACTIVITIES.push({
 			"ruse",
 			"loy",
 			"rom"
-		].includes(k)) return no$1("Trait inconnu.");
+		].includes(k)) return no$2("Trait inconnu.");
 		e.tr[k] = cl(Math.round((e.tr[k] + (a.d > 0 ? .1 : -.1)) * 10) / 10);
 		return {
 			ok: true,
@@ -55844,6 +55844,483 @@ function soulTick(W) {
 		born
 	};
 }
+// src/sim/home.ts
+var no$1 = (t) => ({
+	ok: false,
+	t
+});
+var HOUSE_LV = [
+	{
+		n: "Cabane",
+		cost: 0
+	},
+	{
+		n: "Maison",
+		cost: 1e3
+	},
+	{
+		n: "Grande maison",
+		cost: 3e3
+	},
+	{
+		n: "Villa",
+		cost: 8e3
+	}
+];
+var FURN = {
+	fleurs: {
+		n: "Jardinière fleurie",
+		e: "🌷",
+		cost: 100,
+		p: 2
+	},
+	boite: {
+		n: "Boîte aux lettres",
+		e: "📬",
+		cost: 80,
+		p: 1
+	},
+	banc: {
+		n: "Banc",
+		e: "🪑",
+		cost: 150,
+		p: 2
+	},
+	lanterne: {
+		n: "Lanterne",
+		e: "🏮",
+		cost: 200,
+		p: 3
+	},
+	niche: {
+		n: "Niche",
+		e: "🐕",
+		cost: 250,
+		p: 3
+	},
+	drapeau: {
+		n: "Drapeau",
+		e: "🚩",
+		cost: 300,
+		p: 4
+	},
+	table: {
+		n: "Table de jardin",
+		e: "☕",
+		cost: 400,
+		p: 4
+	},
+	fontaine: {
+		n: "Fontaine",
+		e: "⛲",
+		cost: 1200,
+		p: 10
+	},
+	statue: {
+		n: "Statue dorée",
+		e: "🗿",
+		cost: 2e3,
+		p: 15
+	}
+};
+var COLORS = [
+	"#e2574c",
+	"#f2a13a",
+	"#f4d35e",
+	"#5fbf6a",
+	"#4aa3df",
+	"#8e6fd8",
+	"#ef7fb2",
+	"#f4f4f4"
+];
+var slotsOf = (e) => 2 + 2 * (e.hlv || 0);
+var prestige = (e) => (e.hlv || 0) * 10 + (e.furn || []).reduce((a, k) => a + (FURN[k]?.p || 0), 0);
+var WEAR = {
+	fleur: {
+		n: "Fleur dans les cheveux",
+		e: "🌸",
+		cost: 80,
+		slot: "hat"
+	},
+	paille: {
+		n: "Chapeau de paille",
+		e: "👒",
+		cost: 100,
+		slot: "hat"
+	},
+	bonnet: {
+		n: "Bonnet",
+		e: "🧶",
+		cost: 120,
+		slot: "hat"
+	},
+	casquette: {
+		n: "Casquette",
+		e: "🧢",
+		cost: 150,
+		slot: "hat"
+	},
+	haut: {
+		n: "Haut-de-forme",
+		e: "🎩",
+		cost: 600,
+		slot: "hat"
+	},
+	sorcier: {
+		n: "Chapeau pointu",
+		e: "🧙",
+		cost: 800,
+		slot: "hat"
+	},
+	aureole: {
+		n: "Auréole",
+		e: "😇",
+		cost: 3e3,
+		slot: "hat"
+	},
+	couronne: {
+		n: "Couronne",
+		e: "👑",
+		cost: 5e3,
+		slot: "hat"
+	},
+	sac: {
+		n: "Sac à dos",
+		e: "🎒",
+		cost: 200,
+		slot: "back"
+	},
+	cape: {
+		n: "Cape",
+		e: "🦸",
+		cost: 700,
+		slot: "back"
+	},
+	ailes: {
+		n: "Ailes",
+		e: "🪽",
+		cost: 4e3,
+		slot: "back"
+	}
+};
+var TINTS = [
+	"#ffffff",
+	"#ffd9d2",
+	"#ffe9b0",
+	"#d6f5c9",
+	"#cfe8ff",
+	"#e3d6ff",
+	"#ffd0ea",
+	"#bfbfbf"
+];
+var SIZES = [
+	{
+		n: "Petit",
+		s: .9
+	},
+	{
+		n: "Normal",
+		s: 1
+	},
+	{
+		n: "Grand",
+		s: 1.1
+	}
+];
+var rich = (e) => e.gold + (e.bank || 0);
+var TROPHIES = [
+	{
+		k: "pecheur",
+		n: "Pêcheur",
+		e: "🎣",
+		d: "Pêcher 10 fois",
+		ok: (_W, e) => (e.xp?.fish || 0) >= 10
+	},
+	{
+		k: "chercheur",
+		n: "Chercheur d'or",
+		e: "⛏️",
+		d: "Fouiller 10 fois",
+		ok: (_W, e) => (e.xp?.dig || 0) >= 10
+	},
+	{
+		k: "bucheron",
+		n: "Bûcheron",
+		e: "🪓",
+		d: "Couper du bois 10 fois",
+		ok: (_W, e) => (e.xp?.wood || 0) >= 10
+	},
+	{
+		k: "aise",
+		n: "À l'aise",
+		e: "💰",
+		d: "Posséder 50 or",
+		ok: (_W, e) => rich(e) >= 5e3
+	},
+	{
+		k: "riche",
+		n: "Richissime",
+		e: "💎",
+		d: "Posséder 250 or",
+		ok: (_W, e) => rich(e) >= 25e3
+	},
+	{
+		k: "diplome",
+		n: "Diplômé",
+		e: "🎓",
+		d: "Obtenir un diplôme",
+		ok: (_W, e) => (e.dipl?.length || 0) >= 1
+	},
+	{
+		k: "savant",
+		n: "Savant",
+		e: "📚",
+		d: "Obtenir 4 diplômes",
+		ok: (_W, e) => (e.dipl?.length || 0) >= 4
+	},
+	{
+		k: "amoureux",
+		n: "Amoureux",
+		e: "❤️",
+		d: "Être en couple",
+		ok: (_W, e) => e.partner >= 0
+	},
+	{
+		k: "marie",
+		n: "Marié",
+		e: "💍",
+		d: "Se marier",
+		ok: (_W, e) => e.spouse !== void 0
+	},
+	{
+		k: "parent",
+		n: "Parent",
+		e: "👶",
+		d: "Avoir un enfant",
+		ok: (_W, e) => (e.kids?.length || 0) >= 1
+	},
+	{
+		k: "populaire",
+		n: "Populaire",
+		e: "🌟",
+		d: "Avoir 8 amis proches",
+		ok: (W, e) => W.S.rel.filter((r, i) => i !== e.id && r[e.id] >= 50).length >= 8
+	},
+	{
+		k: "redoute",
+		n: "Redouté",
+		e: "😈",
+		d: "Avoir 5 ennemis",
+		ok: (W, e) => W.S.rel.filter((r, i) => i !== e.id && r[e.id] <= -50).length >= 5
+	},
+	{
+		k: "curieux",
+		n: "Confident",
+		e: "🤫",
+		d: "Percer 5 secrets",
+		ok: (_W, e) => (e.known?.length || 0) >= 5
+	},
+	{
+		k: "maire",
+		n: "Maire",
+		e: "👑",
+		d: "Être élu maire",
+		ok: (W, e) => !!W.S.civic?.mayors.includes(e.id)
+	},
+	{
+		k: "taulard",
+		n: "Repris de justice",
+		e: "⛓️",
+		d: "Passer par la prison",
+		ok: (_W, e) => (e.jailN || 0) >= 1
+	},
+	{
+		k: "star",
+		n: "Star de Doublegram",
+		e: "📸",
+		d: "Recevoir 20 j'aime",
+		ok: (W, e) => (W.S.civic?.posts || []).filter((p) => p.by === e.id).reduce((a, p) => a + p.likes.length, 0) >= 20
+	},
+	{
+		k: "collection",
+		n: "Collectionneur",
+		e: "🏺",
+		d: "Posséder 3 objets rares",
+		ok: (_W, e) => Object.entries(e.inv || {}).filter(([k, n]) => n > 0 && (ITEM[k]?.v || 0) >= 500).length >= 3
+	},
+	{
+		k: "chatelain",
+		n: "Châtelain",
+		e: "🏰",
+		d: "Posséder une villa",
+		ok: (_W, e) => (e.hlv || 0) >= 3
+	},
+	{
+		k: "elegant",
+		n: "Élégant",
+		e: "🎩",
+		d: "Posséder 5 accessoires",
+		ok: (_W, e) => (e.wear?.length || 0) >= 5
+	},
+	{
+		k: "commercant",
+		n: "Commerçant",
+		e: "🏪",
+		d: "Tenir une boutique garnie",
+		ok: (_W, e) => Object.keys(e.shop || {}).length >= 3
+	}
+];
+var TROPHY = Object.fromEntries(TROPHIES.map((t) => [t.k, t]));
+var titleOf = (e) => e.title && TROPHY[e.title] ? TROPHY[e.title].n : "";
+ACTIVITIES.push({
+	k: "home",
+	l: "Ma maison",
+	e: "🏠",
+	cd: 0,
+	hidden: true,
+	when: (_c, e) => e.house !== void 0,
+	run: (_W, e, _c, a) => {
+		if (a?.op === "up") {
+			const lv = e.hlv || 0, nx = HOUSE_LV[lv + 1];
+			if (!nx) return no$1("Ta maison est déjà une villa.");
+			if (e.gold < nx.cost) return no$1(`Il te faut ${money(nx.cost)}.`);
+			e.gold -= nx.cost;
+			e.hlv = lv + 1;
+			return {
+				ok: true,
+				t: `🏠 Travaux terminés : tu habites maintenant une ${nx.n.toLowerCase()} !`,
+				ev: `a agrandi sa maison : c'est maintenant une ${nx.n.toLowerCase()}`,
+				g: -nx.cost
+			};
+		}
+		if (a?.op === "furn") {
+			const f = FURN[a.k];
+			if (!f) return no$1("Meuble inconnu.");
+			e.furn ??= [];
+			if (e.furn.includes(a.k)) return no$1("Tu l'as déjà.");
+			if (e.furn.length >= slotsOf(e)) return no$1("Plus de place : agrandis ta maison.");
+			if (e.gold < f.cost) return no$1(`Il te faut ${money(f.cost)}.`);
+			e.gold -= f.cost;
+			e.furn.push(a.k);
+			return {
+				ok: true,
+				t: `${f.e} ${f.n} installé·e devant chez toi.`,
+				g: -f.cost
+			};
+		}
+		if (a?.op === "sell") {
+			const f = FURN[a.k];
+			if (!f || !e.furn?.includes(a.k)) return no$1("Tu ne l'as pas.");
+			e.furn = e.furn.filter((x) => x !== a.k);
+			const v = Math.round(f.cost / 2);
+			e.gold += v;
+			return {
+				ok: true,
+				t: `${f.e} ${f.n} revendu·e pour ${money(v)}.`,
+				g: v
+			};
+		}
+		if (a?.op === "col") {
+			const c = a.c | 0;
+			if (c < 0 || c >= COLORS.length) return no$1("Couleur inconnue.");
+			e.hcol = c;
+			return {
+				ok: true,
+				t: ""
+			};
+		}
+		return no$1("Opération inconnue.");
+	}
+}, {
+	k: "style",
+	l: "Garde-robe",
+	e: "👗",
+	cd: 0,
+	hidden: true,
+	when: () => true,
+	run: (W, e, _c, a) => {
+		e.look ??= {};
+		if (a?.op === "buy") {
+			const w = WEAR[a.k];
+			if (!w) return no$1("Article inconnu.");
+			e.wear ??= [];
+			if (e.wear.includes(a.k)) return no$1("Tu l'as déjà.");
+			if (e.gold < w.cost) return no$1(`Il te faut ${money(w.cost)}.`);
+			e.gold -= w.cost;
+			e.wear.push(a.k);
+			e.look[w.slot] = a.k;
+			return {
+				ok: true,
+				t: `${w.e} ${w.n} : ça te va très bien !`,
+				g: -w.cost
+			};
+		}
+		if (a?.op === "wear") {
+			const w = WEAR[a.k];
+			if (!w || !e.wear?.includes(a.k)) return no$1("Tu ne l'as pas.");
+			if (e.look[w.slot] === a.k) delete e.look[w.slot];
+			else e.look[w.slot] = a.k;
+			return {
+				ok: true,
+				t: ""
+			};
+		}
+		if (a?.op === "tint") {
+			const c = a.c | 0;
+			if (c < 0 || c >= TINTS.length) return no$1("Teinte inconnue.");
+			e.look.tint = c;
+			return {
+				ok: true,
+				t: ""
+			};
+		}
+		if (a?.op === "size") {
+			const s = a.s | 0;
+			if (s < 0 || s >= SIZES.length) return no$1("Taille inconnue.");
+			e.look.size = s;
+			return {
+				ok: true,
+				t: ""
+			};
+		}
+		if (a?.op === "title") {
+			if (a.k && !(e.troph?.includes(a.k) && TROPHY[a.k])) return no$1("Tu n'as pas ce trophée.");
+			if (a.k) e.title = a.k;
+			else delete e.title;
+			return {
+				ok: true,
+				t: a.k ? `🏆 Tu portes le titre « ${TROPHY[a.k].n} ».` : ""
+			};
+		}
+		return no$1("Opération inconnue.");
+	}
+});
+for (const a of ACTIVITIES) ACT[a.k] = a;
+/** trophées gagnés (joueurs), et le prestige de la maison qui attire la sympathie des voisins */
+function homeTick(W) {
+	const S = W.S, h = Math.floor(S.day * 24 + S.hour), out = [];
+	if (S.homeH === void 0) S.homeH = h - 1;
+	if (h <= S.homeH) return out;
+	S.homeH = h;
+	for (const e of S.ents) {
+		if (!isPlayer(e)) continue;
+		for (const t of TROPHIES) if (!e.troph?.includes(t.k) && t.ok(W, e)) {
+			(e.troph ??= []).push(t.k);
+			out.push({
+				t: `🏆 Trophée : ${t.e} ${t.n} (${t.d.toLowerCase()}). Tu peux porter ce titre.`,
+				to: e.id
+			});
+		}
+		if (Math.floor(S.hour) === 8) {
+			const p = prestige(e), n = Math.floor(p / 10);
+			for (let k = 0; k < n; k++) {
+				const o = S.ents[Math.floor(Math.random() * S.ents.length)];
+				if (o.id !== e.id && !isPlayer(o)) W.addRel(o.id, e.id, 1);
+			}
+		}
+	}
+	return out;
+}
 // src/sim/civic.ts
 var no = (t) => ({
 	ok: false,
@@ -55910,6 +56387,7 @@ function arrest(W, thief, victim, hours, out) {
 	thief.gold -= fine;
 	victim.gold += fine;
 	thief.jail = nowH(W) + hours;
+	thief.jailN = (thief.jailN || 0) + 1;
 	thief.rid = false;
 	const c = cellOf(thief);
 	thief.x = thief.tx = c.x;
@@ -56410,7 +56888,10 @@ var TITLES = {
 	school: "🎓 École",
 	shop: "🏪 Ma boutique",
 	shopbuy: "🛍️ Boutique",
-	hall: "🏛️ Mairie"
+	hall: "🏛️ Mairie",
+	home: "🏠 Ma maison",
+	style: "👗 Garde-robe",
+	trophies: "🏆 Trophées et titres"
 };
 function panelHTML(k, W, e, _c) {
 	const S = W.S;
@@ -56518,6 +56999,68 @@ function panelHTML(k, W, e, _c) {
 		if (!o) return "<p class=\"note\">Cette boutique est fermée.</p>";
 		return `<p class="note">La boutique de ${esc$1(o.name)}. Tu as ${m$(e.gold)}.</p><ul class="rows">${Object.entries(o.shop || {}).map(([key, s]) => `<li><i>${ITEM[key].e}</i><div><b>${esc$1(ITEM[key].n)} ×${s.n}</b><small>vaut ${m$(ITEM[key].v)}</small></div>${btn("Acheter " + m$(s.p), "shopbuy", { item: key }, "good", e.gold < s.p)}</li>`).join("")}</ul>`;
 	}
+	if (k === "home") {
+		if (e.house === void 0) return "<p class=\"note\">Tu n'as pas encore de maison.</p>";
+		const lv = e.hlv || 0, nx = HOUSE_LV[lv + 1], own = e.furn || [], free = slotsOf(e) - own.length;
+		const sw = (cols, cur, k2, op, key) => `<div class="acts sw">${cols.map((c, i) => `<button class="swatch ${i === cur ? "on" : ""}" style="background:${c}" data-do="${k2}" data-arg='${JSON.stringify({
+			op,
+			[key]: i
+		})}' aria-label="Couleur ${i + 1}"></button>`).join("")}</div>`;
+		return `<div class="stats"><div class="stat"><b>${HOUSE_LV[lv].n}${"★".repeat(lv)}</b><small>ta maison</small></div><div class="stat"><b>${prestige(e)}</b><small>prestige</small></div><div class="stat"><b>${m$(e.gold)}</b><small>sur toi</small></div></div>
+    <p class="note">Le prestige de ta maison te rend plus populaire : chaque matin, des voisins t'apprécient un peu plus, et ça compte aux élections.</p>
+    <div class="acts">${nx ? btn(`🔨 Agrandir en ${nx.n.toLowerCase()} · ${m$(nx.cost)}`, "home", { op: "up" }, "good", e.gold < nx.cost) : "<p class=\"note\">Ta villa est au niveau maximum.</p>"}</div>
+    <h3>Couleur (paillasson, drapeau, boîte aux lettres)</h3>${sw(COLORS, e.hcol ?? -1, "home", "col", "c")}
+    <h3>Mobilier · ${own.length}/${slotsOf(e)} emplacements</h3><ul class="rows">${Object.entries(FURN).map(([key, f]) => {
+			const has2 = own.includes(key);
+			return `<li><i>${f.e}</i><div><b>${f.n}</b><small>prestige +${f.p}${has2 ? " · installé devant chez toi" : ""}</small></div>${has2 ? btn(`Revendre ${m$(Math.round(f.cost / 2))}`, "home", {
+				op: "sell",
+				k: key
+			}, "ghost") : btn(m$(f.cost), "home", {
+				op: "furn",
+				k: key
+			}, "good", e.gold < f.cost || free <= 0)}</li>`;
+		}).join("")}</ul>`;
+	}
+	if (k === "style") {
+		const own = e.wear || [], L = e.look || {};
+		const sw = (cols, cur) => `<div class="acts sw">${cols.map((c, i) => `<button class="swatch ${i === cur ? "on" : ""}" style="background:${c}" data-do="style" data-arg='${JSON.stringify({
+			op: "tint",
+			c: i
+		})}' aria-label="Teinte ${i + 1}"></button>`).join("")}</div>`;
+		const row = ([key, w]) => {
+			const has2 = own.includes(key), on = L[w.slot] === key;
+			return `<li><i>${w.e}</i><div><b>${w.n}</b><small>${w.slot === "hat" ? "sur la tête" : "dans le dos"}${on ? " · porté" : ""}</small></div>${has2 ? btn(on ? "Enlever" : "Porter", "style", {
+				op: "wear",
+				k: key
+			}, on ? "ghost" : "good") : btn(m$(w.cost), "style", {
+				op: "buy",
+				k: key
+			}, "", e.gold < w.cost)}</li>`;
+		};
+		return `<p class="note">Change de personnage avec les flèches de l'écran de départ ou ici. Tu as ${m$(e.gold)}.</p>
+    <div class="acts"><button data-look="-1">◀ Personnage précédent</button><button data-look="1">Personnage suivant ▶</button></div>
+    <h3>Taille</h3><div class="acts">${SIZES.map((s, i) => btn(s.n, "style", {
+			op: "size",
+			s: i
+		}, (L.size ?? 1) === i ? "good" : "ghost")).join("")}</div>
+    <h3>Teinte</h3>${sw(TINTS, L.tint || 0)}
+    <h3>Chapeaux et accessoires</h3><ul class="rows">${Object.entries(WEAR).map(row).join("")}</ul>`;
+	}
+	if (k === "trophies") {
+		const own = e.troph || [];
+		return `<p class="note">${own.length}/${TROPHIES.length} trophées. Chaque trophée donne un titre, affiché à côté de ton nom.</p>
+    <div class="acts">${btn("Aucun titre", "style", {
+			op: "title",
+			k: ""
+		}, e.title ? "ghost" : "good")}</div>
+    <ul class="rows">${TROPHIES.map((t) => {
+			const has2 = own.includes(t.k);
+			return `<li style="${has2 ? "" : "opacity:.55"}"><i>${has2 ? t.e : "🔒"}</i><div><b>${t.n}</b><small>${t.d}</small></div>${has2 ? btn(e.title === t.k ? "✓ Porté" : "Porter", "style", {
+				op: "title",
+				k: t.k
+			}, e.title === t.k ? "good" : "ghost", e.title === t.k) : ""}</li>`;
+		}).join("")}</ul>`;
+	}
 	if (k === "hall") {
 		const C = civ(W), isl = HALLS.indexOf(_c.place.n);
 		if (isl < 0) return "<p class=\"note\">Approche-toi d'une mairie.</p>";
@@ -56575,6 +57118,157 @@ function civicHTML(f, W, e) {
 		const by = S.ents[p.by], liked = p.likes.includes(e.id);
 		return `<li class="gram ${p.by === e.id ? "you" : ""}"><i>${p.pic}</i><div><b>${p.by === e.id ? "Toi" : esc$1(by?.name || "?")}</b> ${esc$1(p.t)}<small>${ago(p.h)}</small></div><button class="${liked ? "good" : "ghost"}" data-do="like" data-arg='${JSON.stringify({ id: p.id })}'>❤️ ${p.likes.length}</button></li>`;
 	}).join("");
+}
+// src/render/homes.ts
+var mats = /* @__PURE__ */ new Map();
+var mat = (c, em = 0) => {
+	const k = c + em;
+	let m = mats.get(k);
+	if (!m) mats.set(k, m = new MeshStandardMaterial({
+		color: c,
+		roughness: .85,
+		emissive: em ? c : "#000000",
+		emissiveIntensity: em
+	}));
+	return m;
+};
+function part(g, c, x = 0, y = 0, z = 0, em = 0) {
+	const m = new Mesh(g, mat(c, em));
+	m.position.set(x, y, z);
+	m.castShadow = true;
+	m.receiveShadow = true;
+	return m;
+}
+var box = (w, h, d) => new BoxGeometry(w, h, d);
+var cyl = (r1, r2, h, n = 12) => new CylinderGeometry(r1, r2, h, n);
+var sph = (r) => new SphereGeometry(r, 10, 8);
+function furniture(k, col) {
+	const g = new Group(), W = "#8a5a33", S = "#b9b4a8";
+	switch (k) {
+		case "fleurs":
+			g.add(part(box(.9, .3, .34), W, 0, .15));
+			[
+				"#ff6f91",
+				"#ffd166",
+				"#c084fc",
+				"#ff8fab"
+			].forEach((c, i) => g.add(part(sph(.13), c, -.3 + i * .2, .4, 0), part(sph(.1), "#4caf50", -.3 + i * .2, .3, .08)));
+			break;
+		case "boite":
+			g.add(part(cyl(.04, .04, .9, 6), W, 0, .45), part(box(.3, .22, .42), col, 0, .98), part(box(.04, .16, .02), "#f4d35e", .17, 1.05, .1));
+			break;
+		case "banc":
+			g.add(part(box(1.3, .08, .4), W, 0, .42), part(box(1.3, .4, .06), W, 0, .7, -.18), part(box(.08, .42, .36), "#5d4037", -.55, .21), part(box(.08, .42, .36), "#5d4037", .55, .21));
+			break;
+		case "lanterne":
+			g.add(part(cyl(.05, .07, 1.7, 8), "#3a3a3a", 0, .85), part(box(.26, .3, .26), "#3a3a3a", 0, 1.8), part(sph(.13), "#ffd27a", 0, 1.8, 0, 2.2));
+			break;
+		case "niche": {
+			g.add(part(box(.8, .6, .9), "#b5533c", 0, .3));
+			const r = part(new ConeGeometry(.75, .45, 4), "#5d4037", 0, .82);
+			r.rotation.y = Math.PI / 4;
+			g.add(r, part(box(.3, .36, .04), "#2b1d14", 0, .2, .46));
+			break;
+		}
+		case "drapeau": {
+			g.add(part(cyl(.04, .05, 3.2, 8), "#dddddd", 0, 1.6), part(sph(.08), "#f4d35e", 0, 3.24));
+			const f = part(box(.9, .55, .03), col, .48, 2.85);
+			g.add(f);
+			break;
+		}
+		case "table":
+			g.add(part(cyl(.5, .5, .06, 14), "#f1ede4", 0, .72), part(cyl(.05, .08, .7, 8), "#3a3a3a", 0, .36), part(cyl(.17, .17, .42, 10), W, -.75, .21), part(cyl(.17, .17, .42, 10), W, .75, .21), part(sph(.07), "#ff6f91", 0, .82));
+			break;
+		case "fontaine":
+			g.add(part(cyl(.95, 1.05, .4, 18), S, 0, .2), part(cyl(.82, .82, .06, 18), "#59b7e8", 0, .4, 0, .25), part(cyl(.14, .2, 1, 10), S, 0, .7), part(cyl(.42, .2, .14, 14), S, 0, 1.2), part(sph(.13), "#59b7e8", 0, 1.34, 0, .4));
+			break;
+		case "statue": g.add(part(box(.7, .5, .7), S, 0, .25), part(new CapsuleGeometry(.17, .5, 4, 10), "#e6b422", 0, .95), part(sph(.17), "#e6b422", 0, 1.5), part(box(.6, .08, .1), "#e6b422", 0, 1.1));
+	}
+	return g;
+}
+var SLOTS = [
+	-.72,
+	.72,
+	-.42,
+	.42,
+	-1.25,
+	1.25,
+	-1.6,
+	1.6
+];
+var made = /* @__PURE__ */ new Map();
+/** met à jour le décor de chaque maison améliorée */
+function syncHomes(scene, ents, nameOf) {
+	const seen = /* @__PURE__ */ new Set();
+	for (const e of ents) {
+		if (e.house === void 0 || e.house >= LOTS.length || !((e.hlv || 0) > 0 || e.furn?.length || e.hcol !== void 0)) continue;
+		seen.add(e.id);
+		const name = nameOf(e), key = [
+			e.house,
+			e.hlv,
+			(e.furn || []).join(),
+			e.hcol,
+			name
+		].join("|"), old = made.get(e.id);
+		if (old?.key === key) continue;
+		if (old) {
+			old.g.removeFromParent();
+			old.sign.remove();
+		}
+		const l = LOTS[e.house], HS = 2.3, hw = l.w / 2 * HS, hd = l.d / 2 * HS, lv = e.hlv || 0, col = COLORS[e.hcol ?? 0], g = new Group();
+		g.position.set(l.x, 0, l.z);
+		g.rotation.y = l.rot;
+		const yAt = (x, z) => {
+			const c = Math.cos(l.rot), s = Math.sin(l.rot);
+			return heightAt(l.x + x * c + z * s, l.z - x * s + z * c);
+		};
+		const put = (o, x, z) => {
+			o.position.set(x, yAt(x, z), z);
+			g.add(o);
+		};
+		(e.furn || []).forEach((k, i) => put(furniture(k, col), SLOTS[i % SLOTS.length] * hw, hd + .55));
+		const mat0 = new Group();
+		mat0.add(part(box(1.1, .05, .6), col, 0, .04));
+		put(mat0, 0, hd + .5);
+		if (lv >= 1) for (const sx of [-1, 1]) {
+			const h = new Group();
+			h.add(part(box(.4, .55, hd * 2), "#3f8f4a", 0, .27));
+			put(h, sx * (hw + .45), 0);
+		}
+		if (lv >= 2) for (const sx of [-1, 1]) {
+			const p = new Group();
+			p.add(part(box(.4, 1.5, .4), "#cfc8b8", 0, .75), part(sph(.2), "#ffd27a", 0, 1.7, 0, 2));
+			put(p, sx * 1.3, hd + 1.9);
+		}
+		if (lv >= 3) {
+			const a = new Group();
+			a.add(part(box(3, .25, .4), "#e6b422", 0, 1.95), part(sph(.22), "#e6b422", 0, 2.3));
+			put(a, 0, hd + 1.9);
+		}
+		scene.add(g);
+		const sign = document.createElement("div");
+		sign.className = "tag home";
+		sign.textContent = `🏠 ${name} · ${HOUSE_LV[lv].n}${"★".repeat(lv)}`;
+		const lab = new CSS2DObject(sign);
+		lab.position.set(0, yAt(0, hd) + 3.4, hd + .3);
+		g.add(lab);
+		made.set(e.id, {
+			key,
+			g,
+			x: l.x,
+			z: l.z,
+			sign
+		});
+	}
+	for (const [id, m] of made) if (!seen.has(id)) {
+		m.g.removeFromParent();
+		m.sign.remove();
+		made.delete(id);
+	}
+}
+/** les panneaux ne s'affichent que de près */
+function homesNear(x, z) {
+	for (const m of made.values()) m.sign.style.visibility = Math.hypot(m.x - x, m.z - z) < 26 ? "" : "hidden";
 }
 // src/render/chars.ts
 var MODELS = [
@@ -56650,8 +57344,96 @@ function blob() {
 	m.renderOrder = 1;
 	return m;
 }
+var bx = (w, h, d) => new BoxGeometry(w, h, d);
+var cy = (a, b, h, n = 14) => new CylinderGeometry(a, b, h, n);
+var sp = (r) => new SphereGeometry(r, 10, 8);
+/** accessoires : chapeaux (posés sur la tête) et objets portés dans le dos */
+function wearMesh(k) {
+	const g = new Group(), GOLD = "#f2c230";
+	switch (k) {
+		case "paille":
+			g.add(part(cy(.44, .44, .03, 18), "#e8c96a", 0, 1.45), part(cy(.2, .25, .17), "#e8c96a", 0, 1.54), part(cy(.255, .255, .05), "#b5533c", 0, 1.49));
+			break;
+		case "haut":
+			g.add(part(cy(.36, .36, .03, 18), "#222222", 0, 1.45), part(cy(.21, .21, .36), "#222222", 0, 1.64), part(cy(.215, .215, .06), "#c0392b", 0, 1.5));
+			break;
+		case "casquette":
+			g.add(part(new SphereGeometry(.29, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), "#d2453b", 0, 1.33), part(bx(.34, .03, .24), "#d2453b", 0, 1.3699999999999999, .34));
+			break;
+		case "bonnet":
+			g.add(part(new ConeGeometry(.28, .38, 14), "#d2453b", 0, 1.6), part(cy(.29, .29, .09), "#ffffff", 0, 1.43), part(sp(.08), "#ffffff", 0, 1.81));
+			break;
+		case "sorcier":
+			g.add(part(cy(.42, .42, .03, 18), "#5b3fa0", 0, 1.45), part(new ConeGeometry(.25, .62, 14), "#5b3fa0", 0, 1.77), part(cy(.255, .255, .05), GOLD, 0, 1.5));
+			break;
+		case "couronne":
+			g.add(part(cy(.23, .21, .13), GOLD, 0, 1.5, 0, .25));
+			for (let i = 0; i < 6; i++) {
+				const a = i / 6 * Math.PI * 2;
+				g.add(part(new ConeGeometry(.045, .13, 6), GOLD, Math.cos(a) * .2, 1.6199999999999999, Math.sin(a) * .2, .25));
+			}
+			g.add(part(sp(.045), "#e2574c", 0, 1.51, .23));
+			break;
+		case "aureole": {
+			const t = part(new TorusGeometry(.21, .03, 8, 22), "#ffe27a", 0, 1.73, 0, 1.6);
+			t.rotation.x = Math.PI / 2;
+			g.add(t);
+			break;
+		}
+		case "fleur":
+			g.add(part(sp(.05), "#ffd166", .24, 1.35, .14));
+			for (let i = 0; i < 5; i++) {
+				const a = i / 5 * Math.PI * 2;
+				g.add(part(sp(.05), "#ff8fab", .24 + Math.cos(a) * .07, 1.35 + Math.sin(a) * .07, .13));
+			}
+			break;
+		case "sac":
+			g.add(part(bx(.34, .38, .17), "#8a5a33", 0, .74, -.24), part(bx(.36, .12, .19), "#5d4037", 0, .9, -.24), part(bx(.2, .14, .04), "#c98a4a", 0, .68, -.34));
+			break;
+		case "cape": {
+			const c = part(bx(.5, .7, .03), "#c0392b", 0, .62, -.22);
+			c.rotation.x = .14;
+			g.add(c, part(bx(.5, .06, .1), GOLD, 0, .98, -.14));
+			break;
+		}
+		case "ailes": for (const s of [-1, 1]) {
+			const w = part(sp(.26), "#ffffff", s * .3, .92, -.22, .15);
+			w.scale.set(1, .6, .14);
+			w.rotation.z = s * -.55;
+			g.add(w);
+		}
+	}
+	return g;
+}
 var Char = class Char {
 	e;
+	acc = new Group();
+	look;
+	lookKey = "{}";
+	size = 1;
+	/** accessoires, teinte et taille choisis par le joueur */
+	setLook(l, force = false) {
+		const key = JSON.stringify(l || {});
+		if (key === this.lookKey && !force) return;
+		this.lookKey = key;
+		this.look = l;
+		this.acc.clear();
+		if (l?.hat) this.acc.add(wearMesh(l.hat));
+		if (l?.back) this.acc.add(wearMesh(l.back));
+		this.size = SIZES[l?.size ?? 1]?.s || 1;
+		this.root.scale.setScalar(this.grow * this.size);
+		const tint = TINTS[l?.tint || 0] || "#ffffff";
+		this.model.traverse((c) => {
+			if (!c.isMesh) return;
+			c.userData.m0 ??= c.material;
+			if (c.material !== c.userData.m0) c.material.dispose();
+			if (tint === "#ffffff") c.material = c.userData.m0;
+			else {
+				c.material = c.userData.m0.clone();
+				c.material.color.multiply(new Color(tint));
+			}
+		});
+	}
 	/** jour de jeu courant (pour la taille des enfants) */
 	static day = 0;
 	grow = 1;
@@ -56672,6 +57454,7 @@ var Char = class Char {
 		this.setModel(e.model);
 		scene.add(this.root);
 		this.root.add(blob());
+		this.root.add(this.acc);
 		this.tag = document.createElement("div");
 		this.tag.className = "tag" + (e.you ? " you" : "");
 		const lab = new CSS2DObject(this.tag);
@@ -56712,6 +57495,7 @@ var Char = class Char {
 			}
 		}
 		this.play("idle");
+		if (this.lookKey !== "{}") this.setLook(this.look, true);
 	}
 	play(name, fade = .18) {
 		const a = this.acts[name];
@@ -56821,7 +57605,7 @@ var Char = class Char {
 		const gr = e.born === void 0 ? 1 : Char.day - e.born < 7 ? .58 : Char.day - e.born < 14 ? .8 : 1;
 		if (gr !== this.grow) {
 			this.grow = gr;
-			this.root.scale.setScalar(gr);
+			this.root.scale.setScalar(gr * this.size);
 		}
 		if (!!e.rid !== !!this.bike) this.setBike(!!e.rid);
 		if (this.bike) {
@@ -56832,6 +57616,7 @@ var Char = class Char {
 		let d = this.facing - this.model.rotation.y;
 		d = Math.atan2(Math.sin(d), Math.cos(d));
 		this.model.rotation.y += d * Math.min(1, dt * 12);
+		this.acc.rotation.y = this.model.rotation.y;
 		if (this.lock > 0) this.lock -= dt;
 		else {
 			const c = this.cur, run = c === "sprint" ? sp > 3.1 : sp > 3.9, walk = c === "walk" || c === "sprint" ? sp > .18 : sp > .45;
@@ -57192,6 +57977,7 @@ async function boot(data) {
 	for (const e of S.ents) chars.push(new Char(e, stage.scene));
 	refreshTags();
 	ready = true;
+	civicChanged();
 	stage.target.set(W.me().x, 0, W.me().z);
 	$("progT").textContent = "Île prête.";
 	const go = $("go");
@@ -57443,6 +58229,10 @@ function step(dt) {
 		for (const n of cn) if (n.to === W.meId) toastText(n.t);
 		else if (n.all) news(n.t);
 		if (cn.length) civicChanged();
+	}
+	for (const n of homeTick(W)) if (n.to === W.meId) {
+		toastText(n.t);
+		sfx.fanfare();
 	}
 	const pl = placeOf(m.x, m.z);
 	if (Math.hypot(pl.x - m.x, pl.z - m.z) < pl.r + 2) W.habit(pl.n, dt);
@@ -57781,6 +58571,13 @@ $("journal").addEventListener("click", (e) => {
 	}
 	if (t.dataset.do) runAct(t.dataset.do, JSON.parse(t.dataset.arg || "null"));
 });
+$("lifeBtns").addEventListener("click", (e) => {
+	const t = e.target.closest("button");
+	if (t?.dataset.pan) {
+		unlock();
+		openPanel(t.dataset.pan);
+	}
+});
 $("gramIn").addEventListener("keydown", (e) => e.stopPropagation());
 $("gramForm").addEventListener("submit", (e) => {
 	e.preventDefault();
@@ -57999,12 +58796,14 @@ $("emotes").addEventListener("click", (e) => {
 	document.body.classList.remove("emoOn");
 });
 function refreshTags() {
-	for (const c of chars) c.refreshTag((isMayor(W, c.e.id) ? "👑 " : "") + (jailed(W, c.e) ? "⛓️ " : "") + (c.e.you ? S.playerName : c.e.name), c.e.partner >= 0, !c.e.you && player(c.e));
+	for (const c of chars) c.refreshTag((isMayor(W, c.e.id) ? "👑 " : "") + (jailed(W, c.e) ? "⛓️ " : "") + (c.e.you ? S.playerName : c.e.name) + (titleOf(c.e) ? " · " + titleOf(c.e) : ""), c.e.partner >= 0, !c.e.you && player(c.e));
 }
 var civKey = "";
 /** maires, prisonniers, gazette : on rafraîchit ce qui en dépend */
 function civicChanged() {
-	const k = (S.civic?.mayors || []).join() + "|" + S.ents.filter((e) => jailed(W, e)).map((e) => e.id).join();
+	const k = (S.civic?.mayors || []).join() + "|" + S.ents.filter((e) => jailed(W, e)).map((e) => e.id).join() + "|" + S.ents.map((e) => e.title || "").join();
+	for (const c of chars) c.setLook(c.e.look);
+	if (ready) syncHomes(stage.scene, S.ents, (e) => e.you ? S.playerName : e.name);
 	if (k !== civKey) {
 		civKey = k;
 		refreshTags();
@@ -58640,6 +59439,10 @@ $("panel").addEventListener("click", (e) => {
 	const t = e.target.closest("button");
 	if (!t || t.disabled) return;
 	unlock();
+	if (t.dataset.look) {
+		look(+t.dataset.look);
+		return;
+	}
 	if (t.dataset.ui) {
 		ui[t.dataset.ui] = t.dataset.ui === "bet" ? +t.dataset.v : t.dataset.v;
 		sfx.click();
@@ -59255,6 +60058,7 @@ function syncChars() {
 	});
 	refreshTags();
 	ensureHouses();
+	civicChanged();
 }
 var snaps = /* @__PURE__ */ new Map();
 var DELAY = 200;
@@ -59421,7 +60225,7 @@ function startOnline() {
 	n.on("tell", (d) => {
 		if (joined && d?.t) {
 			toastText(String(d.t));
-			if (/Promotion/.test(d.t)) sfx.fanfare();
+			if (/Promotion|Trophée/.test(d.t)) sfx.fanfare();
 		}
 	});
 	n.on("news", (d) => {
@@ -59685,6 +60489,7 @@ function loop(now) {
 		if (!paused) step(dt);
 		Char.day = S.day;
 		for (const c of chars) c.update(dt, t);
+		homesNear(W.me().x, W.me().z);
 		fx.update(dt);
 		windU.value = t;
 		stage.setTime(S.hour, t, dt);
