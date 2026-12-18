@@ -404,3 +404,18 @@ body.ts1 #hint{font-size:15px}body.ts2 #hint{font-size:16px}body.ts1 #tuto,body.
 .mus{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
 .mus span,.mus button{width:44px;height:44px;min-height:44px;padding:0;display:flex;align-items:center;justify-content:center;font-size:22px;border-radius:12px;background:rgba(255,255,255,.07);opacity:.55}
 .mus span.got{opacity:1;background:rgba(79,209,165,.22)}.mus button{opacity:1}
+/* lot 6 : nature */
+#fishG{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%);width:min(340px,calc(100vw - 32px));background:var(--panel);border-radius:18px;padding:14px;z-index:9;display:flex;flex-direction:column;gap:10px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.4);touch-action:none;user-select:none}
+#fishG[hidden]{display:none}
+#fishG .fbar{position:relative;height:30px;border-radius:15px;background:rgba(255,255,255,.14);overflow:hidden}
+#fishG .fz{position:absolute;top:0;bottom:0;width:24%;background:#3fbf7f}
+#fishG .fg{position:absolute;top:0;bottom:0;width:6%;background:#ffd94a}
+#fishG .fc{position:absolute;top:-2px;bottom:-2px;width:5px;margin-left:-2px;background:#fff;border-radius:3px;box-shadow:0 0 6px #000}
+#fishG button{min-height:46px;font-size:17px}
+#skyFx{position:fixed;inset:0 0 50% 0;pointer-events:none;opacity:0;transition:opacity 2s}
+#skyFx i{display:none}
+#skyFx.aurore{opacity:.5;background:linear-gradient(100deg,transparent 5%,#3dffb0 25%,#5ad0ff 45%,#b06bff 65%,transparent 92%);filter:blur(26px);-webkit-mask-image:linear-gradient(#000,transparent);mask-image:linear-gradient(#000,transparent);animation:aur 9s ease-in-out infinite alternate}
+@keyframes aur{from{transform:translateX(-6%) skewX(-8deg)}to{transform:translateX(6%) skewX(8deg)}}
+#skyFx.etoile{opacity:1}
+#skyFx.etoile i{display:block;position:absolute;width:90px;height:2px;background:linear-gradient(90deg,#fff,transparent);border-radius:2px;transform:rotate(-28deg);opacity:0;animation:star 2.8s linear infinite}
+@keyframes star{0%{opacity:0;translate:0 0}6%{opacity:1}28%{opacity:0;translate:-230px 122px}100%{opacity:0;translate:-230px 122px}}
