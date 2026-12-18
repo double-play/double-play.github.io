@@ -385,3 +385,13 @@ body.ts1 #hint{font-size:15px}body.ts2 #hint{font-size:16px}body.ts1 #tuto,body.
   body.nearOn:has(#nMore:not([hidden])) #joy{display:none}
 }
 @media (max-height:480px) and (orientation:landscape){ #joy{top:50px;bottom:auto;width:92px;height:92px} #hint{top:40px;left:200px;right:200px;align-items:center} body.nearOn #hint,body.nearOn #joy{display:none} }
+/* ---------- l'esprit du Double */
+.ask{background:rgba(255,211,110,.16);border:1px solid rgba(255,211,110,.5);border-radius:14px;padding:10px 12px;margin:10px 0}
+.ask p{margin:0 0 6px}
+.pbar{height:8px;border-radius:5px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:8px}.pbar u{display:block;height:100%;background:#ffd36e}
+.lk{display:grid;grid-template-columns:96px 1fr auto;align-items:center;gap:8px;margin:5px 0;font-size:14px}
+.lk i{height:8px;border-radius:5px;background:rgba(255,255,255,.12);overflow:hidden}.lk u{display:block;height:100%;background:#4fd1a5}
+.lk small{color:var(--mut);font-size:12px}
+#trailCv{width:100%;height:auto;border-radius:14px;display:block}
+.nb{display:inline-block;background:var(--acc);color:#fff;border-radius:999px;padding:0 7px;font-size:12px;margin-left:4px}
+#pBody .stats.s3{grid-template-columns:repeat(3,1fr)}#pBody .stats.s3 .stat{padding:10px 8px}
