@@ -261,3 +261,10 @@ body.nearOn #spot{bottom:auto;top:62px;left:50%;right:auto;transform:translateX(
 .rows li small{color:var(--mut);font-size:12px}
 .rows li button{min-height:36px;padding:0 10px;font-size:13px}
 @media (max-width:820px){ #panel{align-items:flex-end;padding:0} .pcard{border-radius:22px 22px 0 0;max-height:88vh} }
+
+/* ---------- Doubles : traits réglables, rêve, souvenirs */
+.sq.sm{width:26px;height:26px;min-height:26px;font-size:16px;line-height:1;padding:0;border-radius:8px}
+#prof .bar{gap:6px}
+.dream{background:rgba(160,140,255,.14);border-radius:14px;padding:10px 12px;font-style:italic;margin:8px 0}
+.learn{margin:0;padding-left:18px;color:var(--mut);font-size:13px}
+#pBody h3,#prof h3{margin:14px 0 6px;font-size:15px}

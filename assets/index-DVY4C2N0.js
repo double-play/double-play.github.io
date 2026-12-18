@@ -49518,6 +49518,21 @@ var World = class {
 		const S = this.S, a = this.E(ai), b = this.E(bi);
 		const A = cap(this.nm(a, asDouble)), B = this.nm(b, asDouble), at = placeOf(a.x, a.z).a;
 		let t = "", d = 1, win;
+		const young = (e) => e.born !== void 0 && S.day - e.born < 14, kin = a.parents?.includes(bi) || b.parents?.includes(ai) || !!a.parents && !!b.parents && a.parents[0] === b.parents[0];
+		const ROM = [
+			"flirt",
+			"kiss",
+			"date"
+		], HARD = [
+			"duel",
+			"steal",
+			"betray",
+			"shove",
+			"revenge",
+			"bet"
+		];
+		if (ROM.includes(type) && (young(a) || young(b) || kin)) type = "chat";
+		if (HARD.includes(type) && (young(a) || young(b))) type = "chat";
 		if (type === "give") {
 			const g = Math.min(opt.amt ?? pick([
 				50,
@@ -49895,7 +49910,7 @@ var World = class {
 		};
 	}
 	learn(type, id = this.meId) {
-		const t = this.E(id).tr, k = .18;
+		const t = this.E(id).tr, k = .18, before = { ...t };
 		const nud = (f, v) => {
 			t[f] = cl(t[f] + (v - t[f]) * k);
 		};
@@ -49952,6 +49967,18 @@ var World = class {
 		}
 		if (type === "shove") nud("agr", 1);
 		this.S.acts++;
+		const LAB = {
+			gen: ["plus généreux", "moins généreux"],
+			agr: ["plus bagarreur", "plus calme"],
+			ruse: ["plus rusé", "plus franc"],
+			loy: ["plus loyal", "moins fiable"],
+			rom: ["plus romantique", "moins romantique"]
+		};
+		const e = this.E(id);
+		for (const f of Object.keys(LAB)) {
+			const a = Math.round(before[f] * 10), b = Math.round(t[f] * 10);
+			if (a !== b) e.learned = [`Jour ${this.S.day} : ton Double devient ${LAB[f][b > a ? 0 : 1]} (${b * 10} %).`, ...e.learned || []].slice(0, 6);
+		}
 	}
 	/** le joueur passe du temps dans un lieu : son Double y retournera aux mêmes heures */
 	habit(place, dt) {
@@ -54843,7 +54870,7 @@ update(dt, t, w, s, night) {
 	} };
 }
 // src/sim/money.ts
-var no = (t) => ({
+var no$1 = (t) => ({
 	ok: false,
 	t
 });
@@ -54958,7 +54985,7 @@ ACTIVITIES.push({
 		const op = a?.op;
 		if (op === "dep") {
 			const v = amtOf(a.amt, e.gold);
-			if (!v) return no("Rien à déposer.");
+			if (!v) return no$1("Rien à déposer.");
 			e.gold -= v;
 			e.bank = (e.bank || 0) + v;
 			return {
@@ -54968,7 +54995,7 @@ ACTIVITIES.push({
 		}
 		if (op === "wd") {
 			const v = amtOf(a.amt, e.bank || 0);
-			if (!v) return no("Ton compte est vide.");
+			if (!v) return no$1("Ton compte est vide.");
 			e.bank -= v;
 			e.gold += v;
 			return {
@@ -54979,7 +55006,7 @@ ACTIVITIES.push({
 		}
 		if (op === "borrow") {
 			const v = amtOf(a.amt, LOAN_MAX - (e.loan || 0));
-			if (!v) return no(`La banque ne prête pas plus de ${money(LOAN_MAX)}.`);
+			if (!v) return no$1(`La banque ne prête pas plus de ${money(LOAN_MAX)}.`);
 			e.loan = (e.loan || 0) + v;
 			e.loanDay = W.S.day;
 			e.gold += v;
@@ -54991,7 +55018,7 @@ ACTIVITIES.push({
 		}
 		if (op === "repay") {
 			const v = amtOf(a.amt ?? e.loan, Math.min(e.gold, e.loan || 0));
-			if (!v) return no("Rien à rembourser.");
+			if (!v) return no$1("Rien à rembourser.");
 			e.gold -= v;
 			e.loan -= v;
 			return {
@@ -54999,7 +55026,7 @@ ACTIVITIES.push({
 				t: e.loan ? `🏦 Remboursé ${money(v)}. Il reste ${money(e.loan)}.` : "🏦 Emprunt entièrement remboursé !"
 			};
 		}
-		return no("Opération inconnue.");
+		return no$1("Opération inconnue.");
 	}
 }, {
 	k: "casino",
@@ -55014,8 +55041,8 @@ ACTIVITIES.push({
 	],
 	run: (_W, e, _c, a) => {
 		const bet = BETS.includes(+a?.bet) ? +a.bet : 0;
-		if (!bet) return no("Mise inconnue.");
-		if (e.gold < bet) return no(`Il te faut ${money(bet)} pour miser.`);
+		if (!bet) return no$1("Mise inconnue.");
+		if (e.gold < bet) return no$1(`Il te faut ${money(bet)} pour miser.`);
 		let win = 0, t = "";
 		if (a.g === "des") {
 			const roll = () => [1 + Math.floor(Math.random() * 6), 1 + Math.floor(Math.random() * 6)];
@@ -55056,7 +55083,7 @@ ACTIVITIES.push({
 			const me = Math.floor(Math.random() * 13), cr = Math.floor(Math.random() * 13);
 			win = me > cr ? bet * 2 : me === cr ? bet : 0;
 			t = `🃏 Toi : ${CARD[me]}. Le croupier : ${CARD[cr]}.`;
-		} else return no("Jeu inconnu.");
+		} else return no$1("Jeu inconnu.");
 		e.gold += win - bet;
 		return {
 			ok: true,
@@ -55081,8 +55108,8 @@ ACTIVITIES.push({
 		S.auctions ??= [];
 		if (a?.op === "sell") {
 			const it = ITEM[a.item], price = amtOf(a.price, 1e5);
-			if (!it || (e.inv?.[a.item] || 0) <= 0 || price < 1) return no("Impossible de mettre cet objet en vente.");
-			if (S.auctions.filter((x) => x.seller === e.id).length >= 3) return no("Trois enchères à la fois au maximum.");
+			if (!it || (e.inv?.[a.item] || 0) <= 0 || price < 1) return no$1("Impossible de mettre cet objet en vente.");
+			if (S.auctions.filter((x) => x.seller === e.id).length >= 3) return no$1("Trois enchères à la fois au maximum.");
 			addItem(e, a.item, -1);
 			S.aucN = (S.aucN || 0) + 1;
 			S.auctions.push({
@@ -55101,11 +55128,11 @@ ACTIVITIES.push({
 		}
 		if (a?.op === "bid") {
 			const x = S.auctions.find((q) => q.id === +a.id);
-			if (!x) return no("Cette enchère est terminée.");
-			if (x.seller === e.id) return no("C'est ta propre enchère.");
-			if (x.bidder === e.id) return no("Tu es déjà en tête.");
+			if (!x) return no$1("Cette enchère est terminée.");
+			if (x.seller === e.id) return no$1("C'est ta propre enchère.");
+			if (x.bidder === e.id) return no$1("Tu es déjà en tête.");
 			const p = bidOf(x);
-			if (e.gold < p) return no(`Il te faut ${money(p)}.`);
+			if (e.gold < p) return no$1(`Il te faut ${money(p)}.`);
 			if (x.bidder >= 0) S.ents[x.bidder].gold += x.price;
 			e.gold -= p;
 			x.price = p;
@@ -55116,7 +55143,7 @@ ACTIVITIES.push({
 				t: `🔨 Tu enchéris à ${money(p)} sur ${ITEM[x.item].e} ${ITEM[x.item].n}.`
 			};
 		}
-		return no("Opération inconnue.");
+		return no$1("Opération inconnue.");
 	}
 }, {
 	k: "school",
@@ -55127,9 +55154,9 @@ ACTIVITIES.push({
 	at: ["Château", "Grand-Place"],
 	run: (_W, e, _c, a) => {
 		const c = COURSES.find((x) => x.k === a?.c);
-		if (!c) return no("Cours inconnu.");
-		if (has(e, c.k)) return no("Tu as déjà ce diplôme.");
-		if (e.gold < c.cost) return no(`La leçon coûte ${money(c.cost)}.`);
+		if (!c) return no$1("Cours inconnu.");
+		if (has(e, c.k)) return no$1("Tu as déjà ce diplôme.");
+		if (e.gold < c.cost) return no$1(`La leçon coûte ${money(c.cost)}.`);
 		e.gold -= c.cost;
 		e.study ??= {};
 		const n = e.study[c.k] = (e.study[c.k] || 0) + 1;
@@ -55158,7 +55185,7 @@ ACTIVITIES.push({
 		e.shop ??= {};
 		if (a?.op === "stock") {
 			const it = ITEM[a.item], p = amtOf(a.price, 1e5);
-			if (!it || (e.inv?.[a.item] || 0) <= 0 || p < 1) return no("Impossible de mettre cet objet en rayon.");
+			if (!it || (e.inv?.[a.item] || 0) <= 0 || p < 1) return no$1("Impossible de mettre cet objet en rayon.");
 			addItem(e, a.item, -1);
 			const s = e.shop[a.item] ??= {
 				n: 0,
@@ -55173,7 +55200,7 @@ ACTIVITIES.push({
 		}
 		if (a?.op === "unstock") {
 			const s = e.shop[a.item];
-			if (!s) return no("Pas en rayon.");
+			if (!s) return no$1("Pas en rayon.");
 			addItem(e, a.item, s.n);
 			delete e.shop[a.item];
 			return {
@@ -55183,7 +55210,7 @@ ACTIVITIES.push({
 		}
 		if (a?.op === "collect") {
 			const v = e.till || 0;
-			if (!v) return no("La caisse est vide.");
+			if (!v) return no$1("La caisse est vide.");
 			e.gold += v;
 			e.till = 0;
 			return {
@@ -55192,7 +55219,7 @@ ACTIVITIES.push({
 				g: v
 			};
 		}
-		return no("Opération inconnue.");
+		return no$1("Opération inconnue.");
 	}
 }, {
 	k: "shopbuy",
@@ -55206,8 +55233,8 @@ ACTIVITIES.push({
 	when: (c, e) => !!c.W && !!shopNear(c.W, e, doorOfFn),
 	run: (W, e, _c, a) => {
 		const o = shopNear(W, e, doorOfFn), s = o?.shop?.[a?.item];
-		if (!o || !s) return no("Cet objet n'est plus en vente.");
-		if (e.gold < s.p) return no(`Il te faut ${money(s.p)}.`);
+		if (!o || !s) return no$1("Cet objet n'est plus en vente.");
+		if (e.gold < s.p) return no$1(`Il te faut ${money(s.p)}.`);
 		e.gold -= s.p;
 		o.till = (o.till || 0) + s.p;
 		addItem(e, a.item);
@@ -55226,8 +55253,8 @@ ACTIVITIES.push({
 	when: () => true,
 	run: (W, e, _c, a) => {
 		const b = W.S.ents[+a?.to], v = [100, 500].includes(+a?.amt) ? +a.amt : 0;
-		if (!b || b.id === e.id || !v || Math.hypot(b.x - e.x, b.z - e.z) > 6) return no("Prêt impossible.");
-		if (e.gold < v) return no(`Il te faut ${money(v)}.`);
+		if (!b || b.id === e.id || !v || Math.hypot(b.x - e.x, b.z - e.z) > 6) return no$1("Prêt impossible.");
+		if (e.gold < v) return no$1(`Il te faut ${money(v)}.`);
 		e.gold -= v;
 		b.gold += v;
 		(W.S.debts ??= []).push({
@@ -55252,9 +55279,9 @@ ACTIVITIES.push({
 	when: () => true,
 	run: (W, e, _c, a) => {
 		const i = (W.S.debts || []).findIndex((d) => d.to === e.id && d.from === +a?.to);
-		if (i < 0) return no("Tu ne lui dois rien.");
+		if (i < 0) return no$1("Tu ne lui dois rien.");
 		const d = W.S.debts[i];
-		if (e.gold < d.amt) return no(`Il te faut ${money(d.amt)}.`);
+		if (e.gold < d.amt) return no$1(`Il te faut ${money(d.amt)}.`);
 		e.gold -= d.amt;
 		W.S.ents[d.from].gold += d.amt;
 		W.S.debts.splice(i, 1);
@@ -55406,6 +55433,417 @@ var debtsOf = (W, id) => ({
 	owed: (W.S.debts || []).filter((d) => d.from === id),
 	owe: (W.S.debts || []).filter((d) => d.to === id)
 });
+// src/sim/souls.ts
+var no = (t) => ({
+	ok: false,
+	t
+});
+var isPlayer = (e) => !!e.pid || !!e.you || !!e.guest;
+var bdayOf = (e) => e.born !== void 0 ? (e.born % 28 + 28) % 28 : Math.floor(hash$1(e.id, 5) * 28);
+function ageOf(e, day) {
+	if (e.born !== void 0) return Math.floor((day - e.born) / 28);
+	return 19 + Math.floor(hash$1(e.id, 9) * 45) + Math.floor((day + 28 - bdayOf(e)) / 28);
+}
+/** enfant : né sur l'île il y a moins de 14 jours (7 jours petit, 7 jours ado) */
+var stageOf = (e, day) => e.born === void 0 ? "adulte" : day - e.born < 7 ? "enfant" : day - e.born < 14 ? "ado" : "adulte";
+var isBirthday = (e, day) => (day % 28 + 28) % 28 === bdayOf(e) && (e.born === void 0 || day - e.born >= 28);
+var FAMILIES = [
+	"Delmare",
+	"Maret",
+	"Dubois",
+	"Castel",
+	"Sablon",
+	"Givre",
+	"Verdier",
+	"Rocnoir",
+	"Bourgeois"
+];
+/** Bellerive compte quatre familles (par quartier), les autres îles une chacune */
+var BELLE = {
+	Marché: 0,
+	Taverne: 0,
+	Port: 1,
+	Plage: 1,
+	Phare: 1,
+	Forêt: 2,
+	Lac: 2,
+	Ferme: 2,
+	Château: 3,
+	Ruines: 3
+};
+var FAM_ISLE = [
+	0,
+	0,
+	0,
+	0,
+	1,
+	2,
+	3,
+	4,
+	5
+];
+function famOf(e) {
+	if (e.fam !== void 0) return e.fam;
+	const p = PLACES.find((q) => q.n === e.home);
+	return !p || !p.isl ? BELLE[e.home] ?? 0 : p.isl + 3;
+}
+var famName = (i) => "les " + (FAMILIES[i] || "Sans-Nom");
+/** le lien entre deux familles : la moyenne de ce que leurs membres pensent les uns des autres */
+function famTie(W, a, b) {
+	const S = W.S, A = S.ents.filter((e) => !isPlayer(e) && famOf(e) === a), B = S.ents.filter((e) => !isPlayer(e) && famOf(e) === b);
+	let s = 0, n = 0;
+	for (const x of A) for (const y of B) if (x.id !== y.id) {
+		s += S.rel[x.id][y.id] + S.rel[y.id][x.id];
+		n += 2;
+	}
+	return n ? s / n : 0;
+}
+var tieLabel = (v) => v <= -12 ? "rivales" : v >= 14 ? "alliées" : "neutres";
+/** ce qu'une famille pense de quelqu'un */
+function famLikes(W, f, id) {
+	const M = W.S.ents.filter((e) => !isPlayer(e) && famOf(e) === f && e.id !== id);
+	return M.length ? M.reduce((a, e) => a + W.S.rel[e.id][id], 0) / M.length : 0;
+}
+var SECRETS = [
+	(W, e) => {
+		const o = W.S.ents[Math.floor(hash$1(e.id, 21) * W.S.ents.length)];
+		return `est en secret amoureux·se de ${o && o.id !== e.id ? o.name : "quelqu'un du village"}`;
+	},
+	() => "a enterré ses économies près des Ruines",
+	() => "était pirate avant de s'installer ici",
+	() => "écrit des poèmes en cachette, la nuit",
+	() => "a triché aux cartes à la Taverne pendant des années",
+	() => "a peur du noir et dort avec une lanterne",
+	(W, e) => {
+		const o = W.S.ents[Math.floor(hash$1(e.id, 23) * W.S.ents.length)];
+		return `doit beaucoup d'argent à ${o && o.id !== e.id ? o.name : "un marchand"}`;
+	},
+	() => "a volé la recette secrète de la Taverne",
+	() => "rêve de quitter l'archipel pour toujours",
+	() => "nourrit en secret un renard dans la Forêt",
+	() => "n'a jamais appris à nager",
+	() => "possède la moitié d'une carte au trésor"
+];
+var secretOf = (W, e) => `${e.name} ${SECRETS[Math.floor(hash$1(e.id, 17) * SECRETS.length)](W, e)}.`;
+var knows = (me, id) => !!me.known?.includes(id);
+function albumAdd(W, ev) {
+	const S = W.S;
+	if (ev.d < 4 || ev.ai === ev.bi) return;
+	const a = S.ents[ev.ai], b = S.ents[ev.bi];
+	if (!a || !b || !isPlayer(a) && !isPlayer(b)) return;
+	const key = Math.min(ev.ai, ev.bi) + "-" + Math.max(ev.ai, ev.bi), L = (S.album ??= {})[key] ??= [];
+	L.push({
+		t: ev.t,
+		day: ev.day,
+		d: ev.d
+	});
+	if (L.length > 10) {
+		let w = 0;
+		for (let i = 1; i < L.length - 1; i++) if (L[i].d < L[w].d) w = i;
+		L.splice(w, 1);
+	}
+}
+var albumOf = (W, a, b) => W.S.album?.[Math.min(a, b) + "-" + Math.max(a, b)] || [];
+function dreamOf(W, e) {
+	const S = W.S, others = S.ents.filter((o) => o.id !== e.id), by = (f) => others.slice().sort((x, y) => f(y) - f(x))[0];
+	const love = e.partner >= 0 ? S.ents[e.partner] : null, foe = by((o) => -S.rel[o.id][e.id]), friend = by((o) => S.rel[o.id][e.id]), pl = pick(PLACES);
+	const L = [];
+	if (love) L.push(`Ton Double a rêvé qu'il dansait avec ${love.name} ${pl.a}, sous une pluie d'étoiles.`, `Cette nuit, ton Double a rêvé qu'il construisait une maison avec ${love.name}, tout en haut du Phare.`);
+	if (foe && S.rel[foe.id][e.id] < -20) L.push(`Ton Double a fait un cauchemar : ${foe.name} le poursuivait ${pl.a} avec un poisson géant.`, `Ton Double a rêvé qu'il faisait enfin la paix avec ${foe.name}. Au réveil, il hésite.`);
+	if (friend && S.rel[friend.id][e.id] > 20) L.push(`Ton Double a rêvé d'une fête ${pl.a} avec ${friend.name} : tout le village chantait ton nom.`);
+	if (e.gold > 5e3) L.push("Ton Double a rêvé qu'il nageait dans une piscine de Doublons. Il s'est réveillé en riant.");
+	if (e.gold < 300) L.push("Ton Double a rêvé que ses poches étaient pleines… puis il s'est réveillé.");
+	L.push(`Ton Double a rêvé qu'il volait au-dessus de ${pick(ISLANDS).n} à dos de perroquet.`, `Cette nuit, ton Double a rêvé d'une île inconnue, au-delà de la brume.`, `Ton Double a rêvé qu'il te rencontrait. Vous aviez beaucoup de choses à vous dire.`);
+	return "💭 " + pick(L);
+}
+var KID_NAMES = [
+	"Lou",
+	"Timothé",
+	"Mila",
+	"Nino",
+	"Alba",
+	"Marius",
+	"Iris",
+	"Côme",
+	"Zélie",
+	"Sohan",
+	"Olympe",
+	"Léon",
+	"Billie",
+	"Aaron",
+	"Suzanne",
+	"Milo",
+	"Ambre",
+	"Eden",
+	"Colette",
+	"Naël",
+	"Apolline",
+	"Swann",
+	"Hector",
+	"Thaïs"
+];
+function birth(W, a, b) {
+	const S = W.S;
+	if (S.ents.length >= 96) return null;
+	const used = new Set(S.ents.map((e) => e.name)), name = KID_NAMES.find((n) => !used.has(n));
+	if (!name) return null;
+	const id = S.ents.length, mix = (k) => cl((a.tr[k] + b.tr[k]) / 2 + R(-.15, .15));
+	const kid = {
+		id,
+		name,
+		model: Math.floor(Math.random() * 12),
+		x: a.x + R(-1, 1),
+		z: a.z + R(-1, 1),
+		tx: a.x,
+		tz: a.z,
+		gold: 0,
+		partner: -1,
+		allies: [],
+		tr: {
+			gen: mix("gen"),
+			agr: mix("agr"),
+			ruse: mix("ruse"),
+			loy: mix("loy"),
+			rom: mix("rom")
+		},
+		home: a.home,
+		mem: [],
+		born: S.day,
+		parents: [a.id, b.id],
+		fam: famOf(isPlayer(a) ? b : a),
+		house: a.house
+	};
+	S.ents.push(kid);
+	for (const r of S.rel) r.push(0);
+	S.rel.push(S.ents.map(() => 0));
+	for (const p of [a, b]) {
+		S.rel[id][p.id] = 80;
+		S.rel[p.id][id] = 90;
+		p.kids = [...p.kids || [], id];
+	}
+	return kid;
+}
+ACTIVITIES.push({
+	k: "marry",
+	l: "Demander en mariage",
+	e: "💍",
+	cd: 0,
+	hidden: true,
+	when: () => true,
+	run: (W, e, _c, a) => {
+		const S = W.S, b = S.ents[+a?.to];
+		if (!b || e.partner !== b.id) return no("Vous n'êtes pas en couple.");
+		if (e.spouse !== void 0) return no("Tu es déjà marié·e.");
+		if (Math.hypot(b.x - e.x, b.z - e.z) > 6) return no("Rapproche-toi.");
+		const ring = (e.inv?.bague || 0) > 0;
+		if (!ring && e.gold < 300) return no(`Il faut une bague en argent dans ton sac, ou ${money(300)} pour en acheter une.`);
+		if (S.rel[b.id][e.id] < 55 && !isPlayer(b)) {
+			W.addRel(b.id, e.id, -5);
+			return {
+				ok: true,
+				t: `💍 ${b.name} hésite : « Pas encore… laisse-moi du temps. » (il faut une relation d'au moins 55)`
+			};
+		}
+		if (ring) {
+			e.inv.bague--;
+			if (!e.inv.bague) delete e.inv.bague;
+		} else e.gold -= 300;
+		e.spouse = b.id;
+		b.spouse = e.id;
+		if (e.house !== void 0) b.house = e.house;
+		W.addRel(b.id, e.id, 20);
+		W.addRel(e.id, b.id, 20);
+		if (isPlayer(e) && e.fam === void 0) e.fam = famOf(b);
+		return {
+			ok: true,
+			t: `💍 ${b.name} a dit oui ! Vous êtes mariés et vivez sous le même toit.`,
+			ev: `et ${b.name} se sont mariés !`
+		};
+	}
+}, {
+	k: "pry",
+	l: "Percer son secret",
+	e: "🔍",
+	cd: 20,
+	hidden: true,
+	when: () => true,
+	run: (W, e, _c, a) => {
+		const S = W.S, b = S.ents[+a?.to];
+		if (!b || isPlayer(b) || Math.hypot(b.x - e.x, b.z - e.z) > 6) return no("Impossible.");
+		if (knows(e, b.id)) return no("Tu connais déjà son secret.");
+		const p = .12 + Math.max(0, S.rel[b.id][e.id]) / 160 + e.tr.ruse * .25;
+		if (Math.random() < p) {
+			e.known = [...e.known || [], b.id];
+			return {
+				ok: true,
+				t: `🔍 Tu as percé son secret : ${secretOf(W, b)}`
+			};
+		}
+		W.addRel(b.id, e.id, -4);
+		return {
+			ok: true,
+			t: `🔍 ${b.name} se referme : « Occupe-toi de tes affaires. »`
+		};
+	}
+}, {
+	k: "expose",
+	l: "Révéler son secret",
+	e: "📣",
+	cd: 0,
+	hidden: true,
+	when: () => true,
+	run: (W, e, _c, a) => {
+		const S = W.S, b = S.ents[+a?.to];
+		if (!b || !knows(e, b.id)) return no("Tu ne connais pas son secret.");
+		if (e.told?.includes(b.id)) return no("Tout le monde le sait déjà.");
+		e.told = [...e.told || [], b.id];
+		W.addRel(b.id, e.id, -35);
+		W.remember(b.id, {
+			who: e.id,
+			type: "betray",
+			v: -1
+		});
+		for (const o of S.ents) if (o.id !== b.id && o.id !== e.id && !isPlayer(o)) {
+			W.addRel(o.id, b.id, -4);
+			if (famOf(o) === famOf(b)) W.addRel(o.id, e.id, -6);
+		}
+		e.tr.loy = cl(e.tr.loy - .08);
+		e.tr.ruse = cl(e.tr.ruse + .05);
+		return {
+			ok: true,
+			t: `📣 Tout l'archipel le sait maintenant : ${secretOf(W, b)}`,
+			ev: `a révélé un secret : ${secretOf(W, b)}`
+		};
+	}
+}, {
+	k: "wish",
+	l: "Souhaiter son anniversaire",
+	e: "🎂",
+	cd: 0,
+	hidden: true,
+	when: () => true,
+	run: (W, e, _c, a) => {
+		const S = W.S, b = S.ents[+a?.to];
+		if (!b || !isBirthday(b, S.day)) return no("Ce n'est pas son anniversaire.");
+		const key = b.id + ":" + S.day;
+		if (e.wished === key) return no("Tu lui as déjà souhaité.");
+		e.wished = key;
+		W.addRel(b.id, e.id, 12);
+		return {
+			ok: true,
+			t: `🎂 ${b.name} est touché·e : « Tu t'en es souvenu ! » (${ageOf(b, S.day)} ans)`
+		};
+	}
+}, {
+	k: "traits",
+	l: "Régler la personnalité",
+	e: "🧬",
+	cd: 0,
+	hidden: true,
+	when: () => true,
+	run: (_W, e, _c, a) => {
+		const k = a?.k;
+		if (![
+			"gen",
+			"agr",
+			"ruse",
+			"loy",
+			"rom"
+		].includes(k)) return no("Trait inconnu.");
+		e.tr[k] = cl(Math.round((e.tr[k] + (a.d > 0 ? .1 : -.1)) * 10) / 10);
+		return {
+			ok: true,
+			t: ""
+		};
+	}
+});
+for (const a of ACTIVITIES) ACT[a.k] = a;
+function soulTick(W) {
+	const S = W.S, news = [], born = [];
+	if (S.soulDay === void 0) {
+		S.soulDay = S.day;
+		return {
+			news,
+			born
+		};
+	}
+	if (S.day <= S.soulDay || S.hour < 6) return {
+		news,
+		born
+	};
+	S.soulDay = S.day;
+	for (const e of S.ents) {
+		if (isPlayer(e)) {
+			e.dream = dreamOf(W, e);
+			news.push({
+				t: e.dream,
+				to: e.id
+			});
+		}
+		if (isBirthday(e, S.day)) {
+			news.push({
+				t: `🎂 C'est l'anniversaire de ${e.name} : ${ageOf(e, S.day)} ans aujourd'hui !`,
+				all: true
+			});
+			for (const o of S.ents) if (!isPlayer(o) && o.id !== e.id && S.rel[o.id][e.id] > 20) W.addRel(e.id, o.id, 3);
+		}
+		if (e.born !== void 0 && S.day - e.born === 14) news.push({
+			t: `🌱 ${e.name} a grandi : c'est maintenant un·e adulte de l'archipel.`,
+			all: true
+		});
+	}
+	for (const a of S.ents) {
+		if (isPlayer(a) || a.partner < 0 || a.spouse !== void 0 || a.partner < a.id) continue;
+		const b = S.ents[a.partner];
+		if (!b || isPlayer(b) || b.spouse !== void 0 || b.partner !== a.id) continue;
+		if (S.rel[a.id][b.id] > 55 && S.rel[b.id][a.id] > 55 && Math.random() < .2) {
+			a.spouse = b.id;
+			b.spouse = a.id;
+			if (a.house !== void 0) b.house = a.house;
+			const fa = famOf(a), fb = famOf(b), tie = fa === fb ? 0 : famTie(W, fa, fb);
+			news.push({
+				t: tie <= -12 ? `💍 Scandale ! ${a.name} (${famName(fa)}) épouse ${b.name} (${famName(fb)}), deux familles rivales.` : `💍 ${a.name} et ${b.name} se sont mariés !`,
+				all: true
+			});
+		}
+	}
+	for (const a of S.ents) {
+		if (a.spouse === void 0 || a.spouse < a.id || stageOf(a, S.day) !== "adulte") continue;
+		const b = S.ents[a.spouse];
+		if (!b || b.spouse !== a.id || (a.kids?.length || 0) >= 2 || Math.random() > .14) continue;
+		const kid = birth(W, a, b);
+		if (!kid) continue;
+		born.push(kid);
+		news.push({
+			t: `👶 ${a.name} et ${b.name} ont un enfant : ${kid.name} !`,
+			all: true
+		});
+	}
+	S.famTies ??= {};
+	for (let i = 0; i < FAMILIES.length; i++) for (let j = i + 1; j < FAMILIES.length; j++) {
+		const lab = tieLabel(famTie(W, i, j)), key = i + "-" + j;
+		if (lab !== (S.famTies[key] || "neutres")) {
+			S.famTies[key] = lab;
+			news.push({
+				t: lab === "rivales" ? `⚔️ ${famName(i)} et ${famName(j)} sont désormais rivaux.` : lab === "alliées" ? `🤝 ${famName(i)} et ${famName(j)} scellent une alliance.` : `🕊️ ${famName(i)} et ${famName(j)} enterrent la hache de guerre.`,
+				all: true
+			});
+		}
+		if (lab !== "neutres") {
+			const d = lab === "rivales" ? -2 : 2;
+			for (const x of S.ents) if (!isPlayer(x) && famOf(x) === i) {
+				for (const y of S.ents) if (!isPlayer(y) && famOf(y) === j && x.spouse !== y.id && x.partner !== y.id) {
+					W.addRel(x.id, y.id, d);
+					W.addRel(y.id, x.id, d);
+				}
+			}
+		}
+	}
+	return {
+		news,
+		born
+	};
+}
 // src/ui/panels.ts
 var esc$1 = (s) => s.replace(/[&<>"]/g, (c) => ({
 	"&": "&amp;",
@@ -55615,8 +56053,11 @@ function blob() {
 	m.renderOrder = 1;
 	return m;
 }
-var Char = class {
+var Char = class Char {
 	e;
+	/** jour de jeu courant (pour la taille des enfants) */
+	static day = 0;
+	grow = 1;
 	root = new Group();
 	model;
 	mixer;
@@ -55780,6 +56221,11 @@ var Char = class {
 		if (raw > 12) this.spd = 0;
 		else this.spd += (raw - this.spd) * Math.min(1, dt * 7);
 		const sp = this.spd;
+		const gr = e.born === void 0 ? 1 : Char.day - e.born < 7 ? .58 : Char.day - e.born < 14 ? .8 : 1;
+		if (gr !== this.grow) {
+			this.grow = gr;
+			this.root.scale.setScalar(gr);
+		}
 		if (!!e.rid !== !!this.bike) this.setBike(!!e.rid);
 		if (this.bike) {
 			this.bike.rotation.y = this.model.rotation.y;
@@ -56378,6 +56824,15 @@ function step(dt) {
 		toastText(n.t);
 		if (panelK) renderPanel();
 	}
+	{
+		const st = soulTick(W);
+		for (const n of st.news) if (n.to === W.meId) toastText(n.t);
+		else if (n.all) news(n.t);
+		if (st.born.length) {
+			syncChars();
+			W.assignHouses(LOTS);
+		}
+	}
 	const pl = placeOf(m.x, m.z);
 	if (Math.hypot(pl.x - m.x, pl.z - m.z) < pl.r + 2) W.habit(pl.n, dt);
 	W.advance(dt / 25);
@@ -56396,6 +56851,7 @@ function show(ev) {
 	if (!chars[ev.ai] || !chars[ev.bi]) return;
 	S.feed.unshift(ev);
 	S.feed = S.feed.slice(0, 6);
+	if (!guest()) albumAdd(W, ev);
 	const A = chars[ev.ai], B = chars[ev.bi], a = A.root.position, b = B.root.position;
 	const dist = Math.hypot(W.me().x - a.x, W.me().z - a.z);
 	journalAdd(ev, dist);
@@ -56694,14 +57150,28 @@ $("jFilter").addEventListener("click", (e) => {
 var rFilter = "tous";
 function renderRels() {
 	const me = W.meId, m = W.me();
+	if (rFilter === "familles") {
+		const rows = FAMILIES.map((n, i) => {
+			const M = S.ents.filter((e) => !player(e) && !e.guest && famOf(e) === i), v = Math.round(famLikes(W, i, me));
+			const ties = FAMILIES.map((_, j) => j === i ? "" : [j, famTie(W, i, j)]).filter(Boolean).map((x) => x).filter(([, t]) => tieLabel(t) !== "neutres").map(([j, t]) => `${tieLabel(t) === "rivales" ? "⚔️ rivale de" : "🤝 alliée à"} ${FAMILIES[j]}`).join(" · ");
+			const w = Math.min(50, Math.abs(v) / 2), col = v >= 0 ? "#4fd1a5" : "#ff8a80";
+			return `<li><b>${m.fam === i ? "🏠 " : ""}Famille ${n}</b><small>${M.length} membres · ${ISLANDS[FAM_ISLE[i]].n} · ${relWord(v)} envers toi (${v})${ties ? " · " + ties : ""}</small><small>${M.slice(0, 8).map((e) => esc(e.name)).join(", ")}${M.length > 8 ? "…" : ""}</small><div class="meter"><u style="left:${v >= 0 ? 50 : 50 - w}%;width:${w}%;background:${col}"></u></div></li>`;
+		});
+		$("rels").innerHTML = rows.join("") + "<li class=\"sys\">Les familles se rapprochent ou se déchirent selon ce que vivent leurs membres. Épouser quelqu'un te fait entrer dans sa famille.</li>";
+		return;
+	}
 	let L = S.ents.filter((e) => e.id !== me);
 	if (rFilter === "amis") L = L.filter((e) => S.rel[e.id][me] > 25 || W.allied(me, e.id) || m.partner === e.id);
 	if (rFilter === "ennemis") L = L.filter((e) => S.rel[e.id][me] < -10 || W.grudge(me, e.id));
 	if (rFilter === "joueurs") L = L.filter((e) => player(e) || e.guest);
 	L.sort((a, b) => Math.abs(S.rel[b.id][me]) - Math.abs(S.rel[a.id][me]));
 	$("rels").innerHTML = L.slice(0, 40).map((e) => {
-		const v = S.rel[e.id][me], tags = [
-			m.partner === e.id ? "❤️ ton amour" : "",
+		const v = S.rel[e.id][me], st = stageOf(e, S.day), tags = [
+			m.spouse === e.id ? "💍 ton époux·se" : m.partner === e.id ? "❤️ ton amour" : "",
+			m.kids?.includes(e.id) ? "👶 ton enfant" : "",
+			st !== "adulte" ? st : ageOf(e, S.day) + " ans",
+			!player(e) && !e.guest ? FAMILIES[famOf(e)] : "",
+			isBirthday(e, S.day) ? "🎂 anniversaire" : "",
 			W.allied(me, e.id) ? "🤝 allié" : "",
 			W.grudge(me, e.id) ? "🔥 rancune" : "",
 			player(e) ? "🎮 en ligne" : e.guest ? "🎮 joueur" : "",
@@ -56891,6 +57361,14 @@ function refreshTags() {
 function relWord(v) {
 	return v > 60 ? "t'adore" : v > 25 ? "t'apprécie" : v > -10 ? "neutre" : v > -50 ? "se méfie de toi" : "te déteste";
 }
+/** écrit du HTML seulement s'il a changé : les boutons ne sont pas recréés sous le doigt */
+var htmlCache = /* @__PURE__ */ new Map();
+var H = (id) => ({ set h(v) {
+	if (htmlCache.get(id) !== v) {
+		htmlCache.set(id, v);
+		$(id).innerHTML = v;
+	}
+} });
 var nearKey = "";
 var moreOpen = false;
 var cat = "ami";
@@ -56941,6 +57419,43 @@ function actList(id) {
 		l: "🙌 Check",
 		c: ""
 	});
+	{
+		const o = W.E(id);
+		if (isBirthday(o, S.day) && m.wished !== id + ":" + S.day) L.ami.unshift({
+			k: "x:wish",
+			l: "🎂 Souhaiter son anniversaire",
+			c: "good"
+		});
+		if (albumOf(W, me, id).length) L.ami.push({
+			k: "x:album",
+			l: "📖 Notre album",
+			c: ""
+		});
+		if (!player(o) && !o.guest) {
+			if (!knows(m, id)) L.ami.push({
+				k: "x:pry",
+				l: "🔍 Percer son secret",
+				c: ""
+			});
+			else {
+				L.ami.push({
+					k: "x:secret",
+					l: "🤫 Son secret",
+					c: ""
+				});
+				if (!m.told?.includes(id)) L.hostile.push({
+					k: "x:expose",
+					l: "📣 Révéler son secret",
+					c: "bad"
+				});
+			}
+		}
+		if (m.partner === id && m.spouse === void 0) L.amour.unshift({
+			k: "x:marry",
+			l: "💍 Demander en mariage",
+			c: "good"
+		});
+	}
 	if (W.debt(me, id) && m.gold > 0) L.ami.push({
 		k: "thank",
 		l: "🙏 Rendre la pareille",
@@ -57074,7 +57589,7 @@ function renderNear() {
 		const K = KINDS[an.kind];
 		$("nName").textContent = K.e + " " + K.n;
 		$("nInfo").textContent = `Il vit ${ISLANDS[an.isl].a}.`;
-		$("nBtns").innerHTML = `<button data-an="pet" class="good">🤚 Caresser</button><button data-an="feed">🥕 Nourrir</button><button data-an="photo">📸 Photo souvenir</button>`;
+		H("nBtns").h = `<button data-an="pet" class="good">🤚 Caresser</button><button data-an="feed">🥕 Nourrir</button><button data-an="photo">📸 Photo souvenir</button>`;
 		$("nMore").hidden = true;
 		return;
 	}
@@ -57118,11 +57633,11 @@ function renderNear() {
 		c: "more"
 	});
 	const btn = (b) => `<button data-a="${b.k}" ${b.amt ? `data-amt="${b.amt}"` : ""} class="${b.c}">${b.l}</button>`;
-	$("nBtns").innerHTML = quick.map(btn).join("");
+	H("nBtns").h = quick.map(btn).join("");
 	$("nMore").hidden = !moreOpen;
 	if (moreOpen) {
-		$("nCats").innerHTML = CATS.map(([k, l]) => `<button class="tab ${k === cat ? "on" : ""}" data-cat="${k}">${l}</button>`).join("");
-		$("nList").innerHTML = L[cat].map(btn).join("");
+		H("nCats").h = CATS.map(([k, l]) => `<button class="tab ${k === cat ? "on" : ""}" data-cat="${k}">${l}</button>`).join("");
+		H("nList").h = L[cat].map(btn).join("");
 	}
 }
 $("near").addEventListener("click", (e) => {
@@ -57153,6 +57668,18 @@ $("near").addEventListener("click", (e) => {
 	}
 	if (k === "sms") {
 		openThread(id);
+		return;
+	}
+	if (k === "x:album") {
+		openPanel("album:" + id);
+		return;
+	}
+	if (k === "x:secret") {
+		toastText("🤫 " + secretOf(W, W.E(id)));
+		return;
+	}
+	if (k.startsWith("x:")) {
+		runAct(k.slice(2), { to: id });
 		return;
 	}
 	if (k.startsWith("lend")) {
@@ -57273,10 +57800,15 @@ function renderSpot() {
 		if (a.k === "buy" && tr) return `<i class="sep">🧳 ${esc(tr.name)}, voyageur de passage</i>` + tr.goods.map((g) => `<button data-do="buy" data-arg="${g}" ${m.gold < travelPrice(g) || working ? "disabled" : ""}>${ITEM[g].e} ${esc(ITEM[g].n)} · ${money(travelPrice(g), true)}${m.inv?.[g] ? " ✓" : ""}</button>`).join("");
 		return `<button data-do="${a.k}" class="${a.k === "sellbag" || a.k === "chest" ? "good" : ""}" ${w || working ? "disabled" : ""}>${a.e} ${working === a.k ? "…" : w ? `${esc(lab)} (${w} s)` : esc(lab)}</button>`;
 	};
-	box.innerHTML = `<b>📍 ${esc(p.n)}</b><small>${esc(ISLANDS[p.isl || 0].n)}</small>` + acts.map(actBtn).join("") + jobs.map((j) => `<button data-job="${j.k}" ${cd || working ? "disabled" : ""}>${j.e} ${working ? "Au travail…" : cd ? `Repos ${cd} s` : esc(j.l)}</button>`).join("") + (shop ? `<button data-buy="bike" class="good" ${m.gold < 300 ? "disabled" : ""}>🚲 Acheter un vélo (${money(300, true)})</button>` : "") + (working ? "<div class=\"bar work\"></div>" : "");
+	H("spot").h = `<b>📍 ${esc(p.n)}</b><small>${esc(ISLANDS[p.isl || 0].n)}</small>` + acts.map(actBtn).join("") + jobs.map((j) => `<button data-job="${j.k}" ${cd || working ? "disabled" : ""}>${j.e} ${working ? "Au travail…" : cd ? `Repos ${cd} s` : esc(j.l)}</button>`).join("") + (shop ? `<button data-buy="bike" class="good" ${m.gold < 300 ? "disabled" : ""}>🚲 Acheter un vélo (${money(300, true)})</button>` : "") + (working ? "<div class=\"bar work\"></div>" : "");
 }
 /** résultat d'une activité (pêche, fouille, vente, achat, coffre) */
 function did(r, k) {
+	if (!r.t) {
+		renderHud();
+		save();
+		return;
+	}
 	toastText(r.t);
 	const me = chars[W.meId], head = me.root.position.clone().setY(me.root.position.y + 1.8);
 	if (r.ok) {
@@ -57380,11 +57912,15 @@ function runAct(k, arg) {
 }
 var panelK = "";
 var panelHtml = "";
+function albumHTML(id) {
+	const L = albumOf(W, W.meId, id);
+	return L.length ? `<ul class="rows">${L.map((x) => `<li><i>${x.d >= 8 ? "🌟" : "📌"}</i><div><b>Jour ${x.day}</b><small style="font-size:14px;color:inherit">${esc(x.t)}</small></div></li>`).join("")}</ul>` : "<p class=\"note\">Rien de marquant entre vous pour le moment.</p>";
+}
 function openPanel(k) {
 	panelK = k;
 	panelHtml = "";
 	$("panel").hidden = false;
-	$("pTitle").textContent = TITLES[k] || "";
+	$("pTitle").textContent = k.startsWith("album:") ? `📖 Toi et ${W.E(+k.slice(6)).name}` : TITLES[k] || "";
 	renderPanel();
 	sfx.click();
 }
@@ -57394,7 +57930,7 @@ function closePanel() {
 }
 function renderPanel() {
 	if (!panelK) return;
-	const html = panelHTML(panelK, W, W.me(), myCtx()) + "<p class=\"res\" id=\"pRes\"></p>";
+	const html = (panelK.startsWith("album:") ? albumHTML(+panelK.slice(6)) : panelHTML(panelK, W, W.me(), myCtx())) + "<p class=\"res\" id=\"pRes\"></p>";
 	if (html === panelHtml) return;
 	const body = $("pBody"), res = $("pRes")?.textContent || "", top = body.scrollTop;
 	panelHtml = html;
@@ -57403,6 +57939,21 @@ function renderPanel() {
 	if (r) r.textContent = res;
 	body.scrollTop = top;
 }
+$("prof").addEventListener("click", (e) => {
+	const t = e.target.closest("button");
+	if (!t?.dataset.tr) return;
+	unlock();
+	sfx.click();
+	if (guest()) {
+		const tr = W.me().tr;
+		tr[t.dataset.tr] = Math.max(0, Math.min(1, Math.round((tr[t.dataset.tr] + +t.dataset.d * .1) * 10) / 10));
+		renderProf();
+	}
+	runAct("traits", {
+		k: t.dataset.tr,
+		d: +t.dataset.d
+	});
+});
 $("pClose").onclick = () => {
 	closePanel();
 	sfx.click();
@@ -57801,7 +58352,8 @@ function renderProf() {
 		["loy", "Loyauté"],
 		["rom", "Romantisme"]
 	];
-	$("prof").innerHTML = L.map(([k, l]) => `<div class="bar"><span>${l}</span><i><u style="width:${Math.round(t[k] * 100)}%"></u></i><b>${Math.round(t[k] * 100)}</b></div>`).join("");
+	const me0 = W.me();
+	$("prof").innerHTML = L.map(([k, l]) => `<div class="bar"><span>${l}</span><button class="sq sm" data-tr="${k}" data-d="-1" aria-label="Moins">−</button><i><u style="width:${Math.round(t[k] * 100)}%"></u></i><button class="sq sm" data-tr="${k}" data-d="1" aria-label="Plus">+</button><b>${Math.round(t[k] * 100)}</b></div>`).join("") + "<p class=\"note\">Règle toi-même le caractère de ton Double avec − et +, ou laisse-le apprendre de tes actes.</p>" + (me0.dream ? `<p class="dream">${esc(me0.dream)}</p>` : "") + (me0.learned?.length ? `<h3>Ce qu'il a retenu récemment</h3><ul class="learn">${me0.learned.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : "") + `<h3>Ta famille</h3><p class="note">${ageOf(me0, S.day)} ans · ${me0.spouse !== void 0 ? "💍 marié·e à " + esc(W.E(me0.spouse).name) : me0.partner >= 0 ? "❤️ en couple avec " + esc(W.E(me0.partner).name) : "célibataire"}${me0.fam !== void 0 ? " · famille " + FAMILIES[me0.fam] : ""}${me0.kids?.length ? " · enfants : " + me0.kids.map((i) => esc(W.E(i).name)).join(", ") : ""}</p>`;
 	const c = Math.min(100, Math.round(S.acts / 12 * 100));
 	$("conf").textContent = c < 100 ? `Ton Double te connaît à ${c} %. Encore ${Math.max(0, 12 - S.acts)} actions pour qu'il te ressemble vraiment.` : "Ton Double te connaît par cœur.";
 	const tot = Object.values(S.habits).reduce((a, b) => a + b, 0);
@@ -58286,6 +58838,13 @@ function applyState(src, full) {
 	S.rel = src.rel;
 	S.day = src.day;
 	S.hour = src.hour;
+	for (const k of [
+		"chests",
+		"auctions",
+		"debts",
+		"album",
+		"famTies"
+	]) S[k] = src[k];
 	for (const e of S.ents) e.you = e.id === W.meId;
 	syncChars();
 }
@@ -58448,6 +59007,7 @@ function loop(now) {
 	const t = now / 1e3;
 	if (ready) {
 		if (!paused) step(dt);
+		Char.day = S.day;
 		for (const c of chars) c.update(dt, t);
 		fx.update(dt);
 		windU.value = t;
