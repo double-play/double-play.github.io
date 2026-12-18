@@ -4,18 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
 <title>DOUBLE.</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<meta name="theme-color" content="#0d2236">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
 <meta name="claude:search" content="DOUBLE. est un jeu de simulation sociale en 3D sur une île tropicale : tu vis ta vie parmi soixante habitants sur un archipel de six îles pendant qu'une IA apprend ta personnalité. Quand tu pars, ton Double vit à ta place, puis un récap « Pendant ton absence » raconte ses trahisons, alliances et histoires d'amour. Grande île avec village à colombages, château, port et navires pirates, ferme et moulin, forêt, lac, ruines et montagne enneigée ; personnages animés, cycle jour et nuit, carte cliquable.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
-  <script type="module" crossorigin src="./assets/index-DPjvz8FJ.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-BLbfOPq-.css">
+  <script type="module" crossorigin src="./assets/index-CywNOZRJ.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BT2Xd1M3.css">
 </head>
 <body>
 <div id="app">
   <div id="view"></div>
   <header id="top">
     <div class="left"><div class="logo">DOUBLE<span>.</span><button class="mini" id="mapBtn" aria-label="Afficher ou réduire la carte" title="Carte">▾</button></div><canvas id="map" width="320" height="240" aria-label="Carte : toucher pour l'ouvrir en grand"></canvas></div>
-    <div class="chips"><span class="chip" id="hGold" title="Tes Doublons (or, argent, bronze)">0</span><button class="chip" id="hSky" title="Saison, météo et événements">☀️</button><span class="chip" id="hDnd" title="Ne pas déranger" hidden>🔕</span><span class="chip" id="hLove" title="Amour">💔</span><span class="chip" id="hTime" title="Heure sur l'île">J1 · 10 h</span><span class="chip" id="hOnline" title="Joueurs en ligne" hidden>🎮 1</span></div>
+    <div class="chips"><span class="chip" id="hGold" title="Tes Doublons (or, argent, bronze)">0</span><button class="chip" id="hSky" title="Saison, météo et événements">☀️</button><button class="chip" id="hBell" title="Ce que tu as manqué" aria-label="Notifications manquées" hidden>🔔 <b id="bellN"></b></button><span class="chip" id="hDnd" title="Ne pas déranger" hidden>🔕</span><span class="chip" id="hLove" title="Amour">💔</span><span class="chip" id="hTime" title="Heure sur l'île">J1 · 10 h</span><span class="chip" id="hOnline" title="Joueurs en ligne" hidden>🎮 1</span></div>
   </header>
   <ul id="toasts" aria-live="polite"></ul>
   <div id="mp" hidden></div>
@@ -23,6 +29,8 @@
   <div id="near" hidden><div class="who"><b id="nName"></b><span id="nInfo"></span></div><div class="acts" id="nBtns"></div>
     <div id="nMore" hidden><header class="seg" id="nCats"></header><div class="grid" id="nList"></div></div></div>
   <div id="spot" hidden></div>
+  <div id="hint"><div id="tuto" hidden><small id="tutoN"></small><span id="tutoT"></span><button id="tutoX" aria-label="Passer les premiers pas">Passer</button></div><div id="guide" hidden><i id="gArr">➤</i><span id="gTxt"></span><button id="gX" aria-label="Arrêter le guidage">✕</button></div></div>
+  <div id="joy" hidden aria-label="Manette"><i></i></div>
   <button id="boatBtn" class="fab fab3" aria-label="Prendre la mer ou accoster" title="Bateau" hidden>⛵</button>
   <button id="bikeBtn" class="fab fab2" aria-label="Monter sur le vélo" title="Vélo" hidden>🚲</button>
   <div id="emotes" hidden></div>
@@ -40,6 +48,7 @@
     </div>
     <div class="pane" data-p="rel">
       <header class="seg" id="rFilter"><button class="tab on" data-f="tous">Tous</button><button class="tab" data-f="amis">Amis</button><button class="tab" data-f="ennemis">Ennemis</button><button class="tab" data-f="joueurs">Joueurs</button><button class="tab" data-f="familles">Familles</button></header>
+      <input id="relSearch" placeholder="Chercher un habitant…" autocomplete="off">
       <ul id="rels"></ul>
     </div>
     <div class="pane" data-p="tel">
@@ -53,13 +62,13 @@
       <h2>🎒 Mon sac</h2>
       <div id="bag"></div>
       <div class="row2"><button class="ghost" id="homeBtn">🏠 Rentrer chez moi</button><button class="ghost" id="dndBtn">🔕 Ne pas déranger</button></div>
-      <div class="acts" id="lifeBtns"><button data-pan="home">🏠 Ma maison</button><button data-pan="style">👗 Garde-robe</button><button data-pan="trophies">🏆 Trophées</button><button data-pan="quests">📜 Quêtes</button><button data-pan="clan">⚔️ Clan</button><button data-pan="garden">🌱 Potager</button><button data-pan="cook">🍳 Cuisine</button><button id="photoBtn">📷 Photo</button></div>
+      <div class="acts" id="lifeBtns"><button data-pan="home">🏠 Ma maison</button><button data-pan="style">👗 Garde-robe</button><button data-pan="trophies">🏆 Trophées</button><button data-pan="quests">📜 Quêtes</button><button data-pan="clan">⚔️ Clan</button><button data-pan="garden">🌱 Potager</button><button data-pan="cook">🍳 Cuisine</button><button id="photoBtn">📷 Photo</button><button data-pan="notifs">🔔 Notifications</button></div>
       <h2>Ce que ton Double a appris</h2>
       <div id="prof"></div>
       <p class="note" id="conf"></p>
       <p class="note" id="fav"></p>
       <div class="row2"><span>Ton look</span><button class="sq" id="lookPrev" aria-label="Look précédent">‹</button><button class="sq" id="lookNext" aria-label="Look suivant">›</button></div>
-      <div class="row2"><button class="ghost" id="invite">📨 Inviter des amis</button><button class="ghost" id="mute" aria-pressed="false">🔊 Son</button></div>
+      <div class="row2"><button class="ghost" id="invite">📨 Inviter des amis</button><button class="ghost" id="setBtn">⚙️ Réglages</button></div>
       <div id="leaveBox"><h2>Partir</h2>
       <label class="note" for="dur">Ton Double prend le relais pendant :</label>
       <select id="dur"><option value="2">2 heures</option><option value="8" selected>Une nuit (8 h)</option><option value="24">Une journée (24 h)</option><option value="72">Un week-end (3 jours)</option></select>
@@ -79,7 +88,7 @@
     <div class="bmLegend"><span><i style="background:#ff5a4e"></i>Toi</span><span><i style="background:#7ab8ff"></i>Joueurs</span><span><i style="background:#4fd1a5"></i>Amis</span><span><i style="background:#ff8a80"></i>Ennemis</span><span><i style="background:#ff6fa8"></i>Amour</span></div>
     <div id="bmInfo" hidden></div></div>
   <div id="photoBar"><button id="photoShot" class="good">📸 Capturer</button><button id="photoQuit" class="ghost">✕ Quitter le mode photo</button></div>
-  <div id="panel" hidden><div class="pcard" role="dialog" aria-modal="true"><header><b id="pTitle"></b><button class="sq" id="pClose" aria-label="Fermer">✕</button></header><div id="pBody"></div></div></div>
+  <div id="panel" hidden><div class="pcard" role="dialog" aria-modal="true"><header><b id="pTitle"></b><span class="sp"></span><button class="sq" id="pHelp" aria-label="Aide" title="Aide">?</button><button class="sq" id="pClose" aria-label="Fermer">✕</button></header><p class="note" id="pHelpT" hidden></p><div id="pBody"></div></div></div>
   <div id="over" role="dialog" aria-modal="true"></div>
 </div>
 </body>

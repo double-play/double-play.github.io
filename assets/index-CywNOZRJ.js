@@ -51633,7 +51633,7 @@ var rnd = () => {
 	seed = seed * 16807 % 0x7fffffff;
 	return (seed - 1) / 0x7ffffffe;
 };
-var P$1 = (n) => PLACES.find((p) => p.n === n);
+var P$2 = (n) => PLACES.find((p) => p.n === n);
 var nearPlace = (x, z, pad) => PLACES.some((p) => Math.hypot(p.x - x, p.z - z) < p.r + pad);
 var blocked = (x, z, r) => colliders.some((c) => Math.hypot(c.x - x, c.z - z) < c.r + r) || reserve.some((c) => Math.hypot(c.x - x, c.z - z) < c.r + r);
 var inLake = (x, z, pad = 0) => Math.hypot((x - LAKE.x) / 1.25, z - LAKE.z) < LAKE.r + 3 + pad;
@@ -51680,7 +51680,7 @@ async function buildProps(world) {
 			y: heightAt(x, z) + h - .25
 		});
 	};
-	const Ma = P$1("Marché");
+	const Ma = P$2("Marché");
 	add("fantasy-town/fountain-round-detail.glb", Ma.x, Ma.z, {
 		w: 3.6,
 		col: 1.9
@@ -51750,7 +51750,7 @@ async function buildProps(world) {
 		w: .7,
 		col: .35
 	});
-	const Fe0 = P$1("Ferme");
+	const Fe0 = P$2("Ferme");
 	colliders.push({
 		x: Fe0.x - 9,
 		z: Fe0.z + 4,
@@ -51767,7 +51767,7 @@ async function buildProps(world) {
 		z: l.z,
 		r: Math.hypot(l.w, l.d) / 2 * HS + .3
 	});
-	const Ta = P$1("Taverne");
+	const Ta = P$2("Taverne");
 	addHouse({
 		x: Ta.x - 1,
 		z: Ta.z - 6.5,
@@ -51778,7 +51778,7 @@ async function buildProps(world) {
 		rot: 0,
 		stone: true
 	});
-	const Fe = P$1("Ferme");
+	const Fe = P$2("Ferme");
 	addHouse({
 		x: Fe.x + 10,
 		z: Fe.z + 2,
@@ -51926,7 +51926,7 @@ async function buildProps(world) {
 		});
 	}
 	{
-		const Ph = P$1("Phare"), lx = LIGHT_HILL.x + 1.5, lz = LIGHT_HILL.z - 2, hy = heightAt(lx, lz) - .05, K = 1.45;
+		const Ph = P$2("Phare"), lx = LIGHT_HILL.x + 1.5, lz = LIGHT_HILL.z - 2, hy = heightAt(lx, lz) - .05, K = 1.45;
 		const lh = new Group();
 		const white = M_("#fbfbf7", { roughness: .6 }), red = M_("#e0383e", { roughness: .6 });
 		for (let k = 0; k < 6; k++) {
@@ -52014,7 +52014,7 @@ async function buildProps(world) {
 		});
 	}
 	{
-		const Po = P$1("Port"), s0 = shoreFrom(Po.x, Po.z, 0, 1), pier = new Group();
+		const Po = P$2("Port"), s0 = shoreFrom(Po.x, Po.z, 0, 1), pier = new Group();
 		const len = 30, z0 = s0.z - 3;
 		for (let k = 0; k < len; k++) {
 			const pl = new Mesh(new BoxGeometry(2.6, .14, .46), k % 3 ? wood : wood2);
@@ -52114,7 +52114,7 @@ async function buildProps(world) {
 		lamp(Po.x + 3.8, endZ);
 	}
 	{
-		const Pl = P$1("Plage");
+		const Pl = P$2("Plage");
 		add("survival/tent-canvas.glb", Pl.x + 3, Pl.z - 2, {
 			w: 2.6,
 			rot: -2.2,
@@ -52151,7 +52151,7 @@ async function buildProps(world) {
 		lamp(Pl.x - 4.2, Pl.z - .5);
 	}
 	{
-		const Fo = P$1("Forêt");
+		const Fo = P$2("Forêt");
 		add("survival/campfire-pit.glb", Fo.x, Fo.z, {
 			w: 1.4,
 			col: .7
@@ -52197,7 +52197,7 @@ async function buildProps(world) {
 		});
 	}
 	{
-		const La = P$1("Lac"), dx = LAKE.x - La.x, dz = LAKE.z - La.z, dl = Math.hypot(dx, dz), ux = dx / dl, uz = dz / dl;
+		const La = P$2("Lac"), dx = LAKE.x - La.x, dz = LAKE.z - La.z, dl = Math.hypot(dx, dz), ux = dx / dl, uz = dz / dl;
 		const s0 = shoreFrom(La.x, La.z, ux, uz), dock = new Group();
 		for (let k = 0; k < 14; k++) {
 			const pl = new Mesh(new BoxGeometry(1.6, .12, .42), k % 3 ? wood : wood2);
@@ -52313,7 +52313,7 @@ async function buildProps(world) {
 		})));
 	}
 	{
-		const Ru = P$1("Ruines");
+		const Ru = P$2("Ruines");
 		for (let i = 0; i < 9; i++) {
 			const a = i / 9 * Math.PI * 2, x = Ru.x + Math.cos(a) * 5.2, z = Ru.z + Math.sin(a) * 5.2;
 			if (pathDist(x, z) < 1.2) continue;
@@ -52472,7 +52472,7 @@ async function buildProps(world) {
 		}
 	};
 	{
-		const Oa = P$1("Oasis"), Bz = P$1("Bazar"), Cr = P$1("Crique");
+		const Oa = P$2("Oasis"), Bz = P$2("Bazar"), Cr = P$2("Crique");
 		add("fantasy-town/fountain-round.glb", Oa.x, Oa.z, {
 			w: 3.4,
 			col: 1.8
@@ -52540,7 +52540,7 @@ async function buildProps(world) {
 		})));
 	}
 	{
-		const Ch = P$1("Chalets"), Sc = P$1("Scierie"), So = P$1("Sommet");
+		const Ch = P$2("Chalets"), Sc = P$2("Scierie"), So = P$2("Sommet");
 		add("holiday/tree-decorated-snow.glb", Ch.x, Ch.z, {
 			h: 5,
 			col: 1.2
@@ -52625,7 +52625,7 @@ async function buildProps(world) {
 		});
 	}
 	{
-		const Pr = P$1("Prairie"), Et = P$1("Étable"), Ve = P$1("Verger");
+		const Pr = P$2("Prairie"), Et = P$2("Étable"), Ve = P$2("Verger");
 		add("fantasy-town/cart.glb", Pr.x + 3, Pr.z + 2, {
 			h: 1.3,
 			rot: .9,
@@ -52707,7 +52707,7 @@ async function buildProps(world) {
 		lamp(Ve.x - 3, Ve.z - 3);
 	}
 	{
-		const Ci = P$1("Cimetière"), Mn = P$1("Manoir"), Gr = P$1("Grotte");
+		const Ci = P$2("Cimetière"), Mn = P$2("Manoir"), Gr = P$2("Grotte");
 		const graves = {};
 		const kinds = [
 			"graveyard/gravestone-cross.glb",
@@ -52832,7 +52832,7 @@ async function buildProps(world) {
 		});
 	}
 	{
-		const Gp = P$1("Grand-Place"), Ja = P$1("Jardins"), Qu = P$1("Quai"), Ar = P$1("Arènes");
+		const Gp = P$2("Grand-Place"), Ja = P$2("Jardins"), Qu = P$2("Quai"), Ar = P$2("Arènes");
 		add("fantasy-town/fountain-round-detail.glb", Gp.x, Gp.z, {
 			w: 4,
 			col: 2.1
@@ -53259,7 +53259,7 @@ async function buildProps(world) {
 			const x = I.x + (rnd() - .5) * I.rx * 2, z = I.z + (rnd() - .5) * I.rz * 2;
 			if (fbm(x * .06 + i, z * .06) < (I.biome === "sand" ? .35 : .45) || !ok(x, z, 1, 2)) continue;
 			const [k2, h, dh] = v.trees[Math.floor(rnd() * v.trees.length)];
-			if (I.biome === "sand" && k2.includes("palm") && rnI(i, x, z) < .55 && Math.hypot(x - P$1("Oasis").x, z - P$1("Oasis").z) > 18) continue;
+			if (I.biome === "sand" && k2.includes("palm") && rnI(i, x, z) < .55 && Math.hypot(x - P$2("Oasis").x, z - P$2("Oasis").z) > 18) continue;
 			tree(k2, x, z, h + rnd() * dh);
 			n++;
 		}
@@ -53420,6 +53420,8 @@ var Stage = class {
 	target = new Vector3();
 	yaw = 0;
 	maxPR = 1;
+	basePR = 1;
+	lowFx = false;
 	pr = 1;
 	ft = 0;
 	fn = 0;
@@ -53437,6 +53439,7 @@ var Stage = class {
 			powerPreference: "high-performance"
 		});
 		this.maxPR = Math.min(LOW ? 1.25 : 1.5, window.devicePixelRatio || 1);
+		this.basePR = this.maxPR;
 		this.pr = this.maxPR;
 		this.renderer.setPixelRatio(this.pr);
 		this.renderer.shadowMap.enabled = true;
@@ -53664,7 +53667,7 @@ var Stage = class {
 		this.ft = 0;
 		this.fn = 0;
 		let pr = this.pr;
-		if (this.ao) {
+		if (this.ao && !this.lowFx) {
 			if (this.ao.enabled && fps < 45) {
 				this.ao.enabled = false;
 				this.aoOff = 20 * 2 ** Math.min(4, this.aoFails++);
@@ -53677,7 +53680,24 @@ var Stage = class {
 		}
 		if (fps < 48 && pr > .7) pr = Math.max(.7, pr - .15);
 		else if (fps > 58 && pr < this.maxPR) pr = Math.min(this.maxPR, pr + .1);
-		this.bloom.enabled = !(fps < 40 && pr <= .7);
+		this.bloom.enabled = !this.lowFx && !(fps < 40 && pr <= .7);
+		if (pr !== this.pr) {
+			this.pr = pr;
+			this.renderer.setPixelRatio(pr);
+			this.composer.setPixelRatio(pr);
+			this.resize();
+		}
+	}
+	/** réglage de qualité choisi par le joueur (et économie de batterie) */
+	setQuality(q, eco) {
+		const dpr = window.devicePixelRatio || 1;
+		this.lowFx = q === "bas" || eco;
+		this.maxPR = this.lowFx ? Math.min(.85, dpr) : q === "haut" ? Math.min(2, dpr) : this.basePR;
+		const pr = q === "haut" && !eco ? this.maxPR : Math.min(this.pr, this.maxPR);
+		if (this.lowFx) {
+			if (this.ao) this.ao.enabled = false;
+			this.bloom.enabled = false;
+		} else this.bloom.enabled = true;
 		if (pr !== this.pr) {
 			this.pr = pr;
 			this.renderer.setPixelRatio(pr);
@@ -54442,7 +54462,7 @@ var KINDS = {
 		sp: 1.4
 	}
 };
-var P = (n) => PLACES.find((p) => p.n === n);
+var P$1 = (n) => PLACES.find((p) => p.n === n);
 /** où vit chaque troupeau : [espèce, lieu, décalage x, décalage z, rayon, nombre] */
 var HERDS = [
 	[
@@ -54643,7 +54663,7 @@ async function buildAnimals(scene) {
 		return (seed - 1) / 0x7ffffffe;
 	};
 	for (const [k, place, dx, dz, r, n] of HERDS) {
-		const p = P(place);
+		const p = P$1(place);
 		if (!p) continue;
 		const hx = p.x + dx, hz = p.z + dz;
 		for (let i = 0; i < n; i++) {
@@ -58503,7 +58523,9 @@ var TITLES = {
 	isle: "🚩 Îlot à fonder",
 	clan: "⚔️ Clans",
 	works: "🏗️ Chantier de l'île",
-	quests: "📜 Quêtes et histoire"
+	quests: "📜 Quêtes et histoire",
+	settings: "⚙️ Réglages",
+	notifs: "🔔 Notifications"
 };
 function panelHTML(k, W, e, _c) {
 	const S = W.S;
@@ -60109,6 +60131,171 @@ var sfx = {
 		].forEach((f, i) => tone(f, f, .22, "triangle", .12, i * .11));
 	}
 };
+var P = {
+	ts: 0,
+	q: "auto",
+	vib: true,
+	joy: "non",
+	eco: false,
+	favs: [],
+	tuto: 0
+};
+try {
+	Object.assign(P, JSON.parse(localStorage.getItem("double-prefs") || "{}"));
+} catch {}
+if (!Array.isArray(P.favs)) P.favs = [];
+function saveP() {
+	try {
+		localStorage.setItem("double-prefs", JSON.stringify(P));
+	} catch {}
+}
+function vib(ms) {
+	if (P.vib) try {
+		navigator.vibrate?.(ms);
+	} catch {}
+}
+/** manette tactile : direction entre -1 et 1 */
+var joy = {
+	x: 0,
+	y: 0
+};
+function setupJoy(el) {
+	const knob = el.firstElementChild;
+	let id = -1;
+	const move = (e) => {
+		const r = el.getBoundingClientRect(), R = r.width / 2;
+		let x = (e.clientX - r.left - R) / R, y = (e.clientY - r.top - R) / R;
+		const l = Math.hypot(x, y);
+		if (l > 1) {
+			x /= l;
+			y /= l;
+		}
+		joy.x = l < .18 ? 0 : x;
+		joy.y = l < .18 ? 0 : y;
+		knob.style.transform = `translate(${x * R * .6}px,${y * R * .6}px)`;
+	};
+	const end = (e) => {
+		if (e.pointerId !== id) return;
+		id = -1;
+		joy.x = joy.y = 0;
+		knob.style.transform = "";
+	};
+	el.addEventListener("pointerdown", (e) => {
+		id = e.pointerId;
+		el.setPointerCapture(id);
+		move(e);
+		e.preventDefault();
+	});
+	el.addEventListener("pointermove", (e) => {
+		if (e.pointerId === id) move(e);
+	});
+	el.addEventListener("pointerup", end);
+	el.addEventListener("pointercancel", end);
+}
+/** premiers pas : une étape à la fois */
+var TUTO = [
+	{
+		t: "👆 Touche le sol pour marcher jusque-là.",
+		on: "move"
+	},
+	{
+		t: "💬 Approche-toi d'un habitant et touche « Discuter ».",
+		on: "act"
+	},
+	{
+		t: "🧬 Ouvre l'onglet « Mon Double » : c'est lui qui vivra ta vie quand tu partiras.",
+		on: "moi"
+	},
+	{
+		t: "🗺️ Ouvre la carte en touchant « DOUBLE. » en haut.",
+		on: "map"
+	},
+	{
+		t: "🎣 Va sur un lieu (Port, Marché, Ferme…) et travaille pour gagner des Doublons.",
+		on: "work"
+	},
+	{
+		t: "📜 Ouvre « Quêtes » dans Mon Double : ton histoire commence.",
+		on: "quests"
+	}
+];
+var HELP = {
+	bank: "Dépose tes Doublons pour toucher des intérêts chaque jour, ou emprunte et rembourse plus tard. L'argent à la banque ne peut pas être volé.",
+	casino: "Mise à la roulette ou aux dés. Tu peux tout gagner ou tout perdre : ne mise que ce que tu peux perdre.",
+	auction: "Un objet rare est mis en vente chaque jour. La meilleure offre à la clôture l'emporte, les autres sont remboursées.",
+	school: "Un cours coûte quelques Doublons et augmente durablement ce que te rapporte un métier.",
+	shop: "Ta boutique vend ce que tu y déposes, même quand tu n'es pas là. Fixe tes prix et viens relever la caisse.",
+	shopbuy: "Achète ici ce que les autres ont mis en vente.",
+	hall: "La mairie organise l'élection du maire chaque semaine. Présente-toi, vote, et propose des lois si tu es élu.",
+	home: "Agrandis ta maison, pose des meubles devant et choisis sa couleur. Plus elle est belle, plus ton prestige monte.",
+	style: "Change ton allure, ta taille, ta couleur et tes accessoires. Certains se gagnent avec des trophées.",
+	trophies: "Chaque trophée gagné débloque un titre à afficher au-dessus de ta tête.",
+	garden: "Plante des graines devant chez toi, attends qu'elles poussent, puis récolte pour vendre ou cuisiner.",
+	cook: "Cuisine un plat avec tes récoltes et tes poissons. Mange-le pour mieux gagner au travail, vends-le ou offre-le.",
+	pet: "Adopte un compagnon. Il te suit partout et rapporte parfois de petites trouvailles.",
+	stable: "Un cheval va plus vite qu'un vélo. La charrette te fait vendre plus cher ce que tu transportes.",
+	race: "Passe toutes les balises le plus vite possible. Les meilleurs temps du jour gagnent une médaille.",
+	tavern: "Parie sur de petits jeux contre les habitués de la taverne.",
+	harbor: "Achète un bateau pour prendre la mer depuis n'importe quelle rive et découvrir les îlots cachés.",
+	isle: "Fonde ton îlot : donne-lui un nom et décore-le. Il apparaît sur la carte de tout le monde.",
+	clan: "Rejoins un clan ou crée le tien. Le coffre commun fait monter le clan de niveau et augmente les gains de ses membres.",
+	works: "Tout le monde finance le chantier de l'île. Quand la jauge est pleine, le monument est construit pour toujours.",
+	quests: "Trois quêtes changent chaque jour. L'histoire avance chapitre par chapitre, à ton rythme.",
+	settings: "Ces réglages sont enregistrés sur cet appareil.",
+	notifs: "Tout ce qui t'est arrivé récemment, y compris ce que tu n'as pas eu le temps de lire."
+};
+var notifs = [];
+var missed = 0;
+function seen() {
+	missed = 0;
+}
+function pushNotif(t, d, h, miss) {
+	const l = notifs[0];
+	if (l && l.t === t && l.d === d && l.h === h) l.n++;
+	else notifs.unshift({
+		t,
+		d,
+		h,
+		n: 1
+	});
+	if (notifs.length > 60) notifs.length = 60;
+	if (miss) missed++;
+}
+var escH = (s) => s.replace(/[&<>"']/g, (c) => ({
+	"&": "&amp;",
+	"<": "&lt;",
+	">": "&gt;",
+	"\"": "&quot;",
+	"'": "&#39;"
+})[c]);
+function notifsHTML() {
+	if (!notifs.length) return "<p class=\"note\">Rien pour le moment. Tout ce qui te concerne s'affichera ici.</p>";
+	let out = "", key = "";
+	for (const n of notifs) {
+		const k = `Jour ${n.d} · ${String(n.h).padStart(2, "0")} h`;
+		if (k !== key) {
+			if (key) out += "</ul>";
+			key = k;
+			out += `<h3>${k}</h3><ul class="rows">`;
+		}
+		out += `<li><div><small style="font-size:14px;color:inherit">${escH(n.t)}${n.n > 1 ? ` <b>×${n.n}</b>` : ""}</small></div></li>`;
+	}
+	return out + "</ul>";
+}
+var opt = (k, v, l, cur) => `<button data-set="${k}" data-v="${v}" class="${cur === v ? "on" : ""}">${l}</button>`;
+function settingsHTML(install, muted) {
+	return `<h3>Taille du texte</h3><div class="acts opts">${opt("ts", 0, "Normale", P.ts)}${opt("ts", 1, "Grande", P.ts)}${opt("ts", 2, "Très grande", P.ts)}</div>
+  <h3>Qualité de l'image</h3><div class="acts opts">${opt("q", "auto", "Automatique", P.q)}${opt("q", "bas", "Fluide", P.q)}${opt("q", "haut", "Belle", P.q)}</div>
+  <p class="note">« Fluide » allège l'image sur un téléphone qui rame. « Belle » demande un appareil récent.</p>
+  <h3>Économie de batterie</h3><div class="acts opts">${opt("eco", 0, "Non", P.eco ? 1 : 0)}${opt("eco", 1, "Oui", P.eco ? 1 : 0)}</div>
+  <p class="note">L'image est allégée et moins rapide pour ménager la batterie. S'active seule sous 20 % de batterie quand le téléphone le permet.</p>
+  <h3>Manette tactile</h3><div class="acts opts">${opt("joy", "non", "Sans", P.joy)}${opt("joy", "gauche", "À gauche", P.joy)}${opt("joy", "droite", "À droite (gaucher)", P.joy)}</div>
+  <p class="note">Sans manette, touche le sol pour marcher. Avec la manette à droite, les boutons passent à gauche.</p>
+  <h3>Sons et vibrations</h3><div class="acts opts">${opt("son", 1, "🔊 Sons", muted ? 0 : 1)}${opt("son", 0, "🔇 Muet", muted ? 0 : 1)}</div>
+  <div class="acts opts">${opt("vib", 1, "📳 Vibrations", P.vib ? 1 : 0)}${opt("vib", 0, "Sans vibration", P.vib ? 1 : 0)}</div>
+  <h3>Application</h3>${install === "ok" ? "<p class=\"note\">DOUBLE. est installé sur cet appareil.</p>" : install === "btn" ? "<div class=\"acts\"><button data-set=\"install\" data-v=\"1\" class=\"good\">📲 Installer DOUBLE. sur l'écran d'accueil</button></div>" : install === "ios" ? "<p class=\"note\">Sur iPhone : touche le bouton Partager de Safari, puis « Sur l'écran d'accueil ». DOUBLE. s'ouvrira alors en plein écran, comme une application.</p>" : "<p class=\"note\">Pour l'installer : ouvre le menu de ton navigateur, puis « Ajouter à l'écran d'accueil » ou « Installer ».</p>"}
+  <div class="acts"><button data-set="tuto" data-v="0">🎓 Revoir les premiers pas</button></div>`;
+}
 // src/net.ts
 var SERVER = "wss://double-server.kelianhoupin.workers.dev/ws";
 /** identifiant secret du joueur, gardé dans son navigateur : il retrouve son Double à chaque retour */
@@ -60276,6 +60463,11 @@ async function boot(data) {
 	map = new WorldMap($("map"), $("bigmap"), {
 		onGo: (x, z) => {
 			goTo(x, z);
+			setGuide({
+				x,
+				z,
+				l: "Destination"
+			});
 			map.show(false);
 			sfx.click();
 		},
@@ -60447,6 +60639,10 @@ function step(dt) {
 	const m = W.me();
 	let vx = (keys.ArrowRight || keys.d ? 1 : 0) - (keys.ArrowLeft || keys.q || keys.a ? 1 : 0);
 	let vz = (keys.ArrowDown || keys.s ? 1 : 0) - (keys.ArrowUp || keys.z || keys.w ? 1 : 0);
+	if (!vx && !vz && (joy.x || joy.y)) {
+		vx = joy.x;
+		vz = joy.y;
+	}
 	if (vx || vz) {
 		const l = Math.hypot(vx, vz), c = Math.cos(stage.yaw), sn = Math.sin(stage.yaw);
 		m.route = [];
@@ -60842,10 +61038,28 @@ function show(ev) {
 	refreshTags();
 	save();
 }
+var lastToast = 0;
+function renderBell() {
+	$("hBell").hidden = !missed;
+	$("bellN").textContent = String(missed);
+}
+$("hBell").onclick = () => {
+	unlock();
+	seen();
+	renderBell();
+	openPanel("notifs");
+};
 function toast(ev, cls = "") {
 	const li = document.createElement("li");
 	li.className = cls || (ev.you ? "you" : "");
 	li.textContent = ev.t;
+	{
+		const now = performance.now();
+		pushNotif(ev.t, S.day, Math.floor(S.hour), document.hidden || !!pane || !!panelK || now - lastToast < 2500);
+		lastToast = now;
+		renderBell();
+		if (ev.you || cls === "you") vib(25);
+	}
 	const ul = $("toasts");
 	ul.prepend(li);
 	while (ul.children.length > (small() ? 1 : 3)) ul.lastElementChild.remove();
@@ -60928,15 +61142,17 @@ function renderRels() {
 			const w = Math.min(50, Math.abs(v) / 2), col = v >= 0 ? "#4fd1a5" : "#ff8a80";
 			return `<li><b>${m.fam === i ? "🏠 " : ""}Famille ${n}</b><small>${M.length} membres · ${ISLANDS[FAM_ISLE[i]].n} · ${relWord(v)} envers toi (${v})${ties ? " · " + ties : ""}</small><small>${M.slice(0, 8).map((e) => esc(e.name)).join(", ")}${M.length > 8 ? "…" : ""}</small><div class="meter"><u style="left:${v >= 0 ? 50 : 50 - w}%;width:${w}%;background:${col}"></u></div></li>`;
 		});
-		$("rels").innerHTML = rows.join("") + "<li class=\"sys\">Les familles se rapprochent ou se déchirent selon ce que vivent leurs membres. Épouser quelqu'un te fait entrer dans sa famille.</li>";
+		H("rels").h = rows.join("") + "<li class=\"sys\">Les familles se rapprochent ou se déchirent selon ce que vivent leurs membres. Épouser quelqu'un te fait entrer dans sa famille.</li>";
 		return;
 	}
 	let L = S.ents.filter((e) => e.id !== me);
 	if (rFilter === "amis") L = L.filter((e) => S.rel[e.id][me] > 25 || W.allied(me, e.id) || m.partner === e.id);
 	if (rFilter === "ennemis") L = L.filter((e) => S.rel[e.id][me] < -10 || W.grudge(me, e.id));
 	if (rFilter === "joueurs") L = L.filter((e) => player(e) || e.guest);
+	const q = norm($("relSearch").value.trim());
+	if (q) L = L.filter((e) => norm(e.name).includes(q));
 	L.sort((a, b) => Math.abs(S.rel[b.id][me]) - Math.abs(S.rel[a.id][me]));
-	$("rels").innerHTML = L.slice(0, 40).map((e) => {
+	H("rels").h = L.slice(0, 40).map((e) => {
 		const v = S.rel[e.id][me], st = stageOf(e, S.day), tags = [
 			m.spouse === e.id ? "💍 ton époux·se" : m.partner === e.id ? "❤️ ton amour" : "",
 			m.kids?.includes(e.id) ? "👶 ton enfant" : "",
@@ -60949,7 +61165,7 @@ function renderRels() {
 			placeOf(e.x, e.z).a
 		].filter(Boolean).join(" · ");
 		const w = Math.min(50, Math.abs(v) / 2), col = v >= 0 ? "#4fd1a5" : "#ff8a80";
-		return `<li><b>${esc(e.name)}</b><button class="ghost" data-go="${e.id}">Y aller</button><small>${relWord(v)} (${v}) · ${tags}</small><div class="meter"><u style="left:${v >= 0 ? 50 : 50 - w}%;width:${w}%;background:${col}"></u></div></li>`;
+		return `<li><b>${esc(e.name)}</b><button class="ghost" data-go="${e.id}">📍 M'y conduire</button><small>${relWord(v)} (${v}) · ${tags}</small><div class="meter"><u style="left:${v >= 0 ? 50 : 50 - w}%;width:${w}%;background:${col}"></u></div></li>`;
 	}).join("") || "<li class=\"sys\">Personne pour le moment.</li>";
 }
 $("rFilter").addEventListener("click", (e) => {
@@ -60964,9 +61180,17 @@ $("rels").addEventListener("click", (e) => {
 	if (id === void 0) return;
 	const t = W.E(+id);
 	goTo(t.x + 1, t.z);
+	setGuide({
+		id: +id,
+		x: t.x,
+		z: t.z,
+		l: t.name
+	});
 	sfx.click();
 	if (small()) openPane("");
 });
+var norm = (s) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+$("relSearch").addEventListener("input", () => renderRels());
 var reactT = null;
 function offerReaction(ev) {
 	W.E(ev.ai);
@@ -61351,6 +61575,8 @@ function actList(id) {
 	return L;
 }
 var hailed = /* @__PURE__ */ new Set();
+var pinMode = false;
+var favKey = (b) => b.k + (b.amt ? "|" + b.amt : "");
 function renderNear() {
 	const id = paused || map?.open ? -1 : nearest(), box = $("near");
 	const an = id < 0 && !paused ? nearestAnimal(W.me().x, W.me().z) : null;
@@ -61369,7 +61595,9 @@ function renderNear() {
 		cat,
 		hailed.has(id),
 		isHeld(id),
-		W.E(id).dnd
+		W.E(id).dnd,
+		pinMode,
+		P.favs.join("/")
 	].join() : an ? "a" + an.id : "";
 	if (key === nearKey) return;
 	nearKey = key;
@@ -61426,17 +61654,30 @@ function renderNear() {
 		const b = [...L.ami, ...L.hostile].find((x) => x.k === k);
 		if (b) quick.push(b);
 	}
+	{
+		const all = [
+			...L.ami,
+			...L.amour,
+			...L.argent,
+			...L.hostile
+		];
+		for (const f of P.favs) {
+			const b = all.find((x) => favKey(x) === f);
+			if (b && !quick.some((x) => favKey(x) === f)) quick.push(b);
+		}
+	}
 	quick.push({
 		k: "more",
 		l: moreOpen ? "▾ Moins" : "⋯ Toutes les actions",
 		c: "more"
 	});
-	const btn = (b) => `<button data-a="${b.k}" ${b.amt ? `data-amt="${b.amt}"` : ""} class="${b.c}">${b.l}</button>`;
+	const btn = (b) => `<button data-a="${b.k}" ${b.amt ? `data-amt="${b.amt}"` : ""} class="${b.c}">${pinMode && moreOpen && P.favs.includes(favKey(b)) ? "⭐ " : ""}${b.l}</button>`;
 	H("nBtns").h = quick.map(btn).join("");
 	$("nMore").hidden = !moreOpen;
 	if (moreOpen) {
-		H("nCats").h = CATS.map(([k, l]) => `<button class="tab ${k === cat ? "on" : ""}" data-cat="${k}">${l}</button>`).join("");
-		H("nList").h = L[cat].map(btn).join("");
+		H("nCats").h = CATS.map(([k, l]) => `<button class="tab ${k === cat ? "on" : ""}" data-cat="${k}">${l}</button>`).join("") + `<button class="tab pin ${pinMode ? "on" : ""}" data-pin="1" title="Épingler des actions en accès direct">⭐ Épingler</button>`;
+		H("nList").h = (pinMode ? "<p class=\"note pinNote\">Touche une action pour l'épingler ou la retirer (3 au maximum). Elle restera en accès direct.</p>" : "") + L[cat].map(btn).join("");
+		return;
 	}
 }
 $("near").addEventListener("click", (e) => {
@@ -61444,6 +61685,24 @@ $("near").addEventListener("click", (e) => {
 	if (!t) return;
 	if (t.dataset.cat) {
 		cat = t.dataset.cat;
+		sfx.click();
+		renderNear();
+		return;
+	}
+	if (t.dataset.pin) {
+		pinMode = !pinMode;
+		sfx.click();
+		renderNear();
+		return;
+	}
+	if (pinMode && moreOpen && t.dataset.a && t.dataset.a !== "more" && t.closest("#nList")) {
+		const f = t.dataset.a + (t.dataset.amt ? "|" + t.dataset.amt : ""), i = P.favs.indexOf(f);
+		if (i >= 0) P.favs.splice(i, 1);
+		else {
+			P.favs.push(f);
+			if (P.favs.length > 3) P.favs.shift();
+		}
+		saveP();
 		sfx.click();
 		renderNear();
 		return;
@@ -61457,6 +61716,7 @@ $("near").addEventListener("click", (e) => {
 	if (!k || id < 0) return;
 	if (k === "more") {
 		moreOpen = !moreOpen;
+		pinMode = false;
 		sfx.click();
 		renderNear();
 		return;
@@ -61557,6 +61817,7 @@ function doAct(k, id, amt) {
 			amt
 		});
 		sfx.click();
+		tutoEv("act");
 		return;
 	}
 	const ev = W.act(k, W.meId, id, false, { amt });
@@ -61569,6 +61830,7 @@ function doAct(k, id, amt) {
 	show(ev);
 	nearKey = "";
 	renderAll();
+	tutoEv("act");
 }
 var workT = 0;
 var working = false;
@@ -61634,6 +61896,7 @@ function did(r, k) {
 		civicChanged();
 		return;
 	}
+	if (r.ok && r.g) tutoEv("work");
 	toastText(r.t);
 	const me = chars[W.meId], head = me.root.position.clone().setY(me.root.position.y + 1.8);
 	if (r.ok) {
@@ -61951,6 +62214,17 @@ function albumHTML(id) {
 function openPanel(k) {
 	panelK = k;
 	panelHtml = "";
+	{
+		const h = HELP[k.split(":")[0]] || "";
+		$("pHelpT").textContent = h;
+		$("pHelpT").hidden = true;
+		$("pHelp").hidden = !h;
+	}
+	if (k === "quests") tutoEv("quests");
+	if (k === "notifs") {
+		seen();
+		renderBell();
+	}
 	$("panel").hidden = false;
 	$("pTitle").textContent = k === "gnew" ? "👥 Nouveau groupe" : k.startsWith("album:") ? `📖 Toi et ${W.E(+k.slice(6)).name}` : TITLES[k] || "";
 	renderPanel();
@@ -61963,7 +62237,7 @@ function closePanel() {
 function renderPanel() {
 	if (!panelK) return;
 	if (panelK === "gnew" && panelHtml) return;
-	const html = (panelK === "gnew" ? gnewHTML() : panelK.startsWith("album:") ? albumHTML(+panelK.slice(6)) : panelHTML(panelK, W, W.me(), myCtx())) + "<p class=\"res\" id=\"pRes\"></p>";
+	const html = (panelK === "settings" ? settingsHTML(instState(), muted) : panelK === "notifs" ? notifsHTML() : panelK === "gnew" ? gnewHTML() : panelK.startsWith("album:") ? albumHTML(+panelK.slice(6)) : panelHTML(panelK, W, W.me(), myCtx())) + "<p class=\"res\" id=\"pRes\"></p>";
 	if (html === panelHtml) return;
 	const body = $("pBody"), res = $("pRes")?.textContent || "", top = body.scrollTop;
 	panelHtml = html;
@@ -62011,6 +62285,15 @@ $("panel").addEventListener("click", (e) => {
 	const t = e.target.closest("button");
 	if (!t || t.disabled) return;
 	unlock();
+	if (t.id === "pHelp") {
+		$("pHelpT").hidden = !$("pHelpT").hidden;
+		sfx.click();
+		return;
+	}
+	if (t.dataset.set) {
+		setPref(t.dataset.set, t.dataset.v);
+		return;
+	}
 	if (t.dataset.look) {
 		look(+t.dataset.look);
 		return;
@@ -62156,7 +62439,9 @@ function syncTraveller() {
 	if (traveller) traveller.root.visible = open;
 }
 function gain(job, g, label) {
-	toastText(label || (g > 0 ? `${job.e} Tu ${job.v.replace(/^a /, "as ")} : +${money(g)}.` : `${job.e} Rien trouvé cette fois. Retente ta chance !`));
+	const t = label || (g > 0 ? `${job.e} Tu ${job.v.replace(/^a /, "as ")} : +${money(g)}.` : `${job.e} Rien trouvé cette fois. Retente ta chance !`);
+	if (g > 0) tutoEv("work");
+	toastText(t);
 	if (g > 0) {
 		sfx.coin();
 		fx.burst("🪙", chars[W.meId].root.position.clone().setY(chars[W.meId].root.position.y + 1.8), Math.min(8, 2 + Math.round(g / 30)), .4);
@@ -62262,6 +62547,12 @@ $("bmInfo").addEventListener("click", (e) => {
 	if (t.dataset.bm === "go" && id >= 0) {
 		const en = S.ents[id];
 		goTo(en.x + 1, en.z);
+		setGuide({
+			id,
+			x: en.x,
+			z: en.z,
+			l: en.name
+		});
 		map.show(false);
 	}
 	if (t.dataset.bm === "sms" && id >= 0) {
@@ -62587,6 +62878,7 @@ function renderAll() {
 	renderHud();
 	nearKey = "";
 	renderNear();
+	renderTuto();
 }
 var small = () => matchMedia("(max-width:820px)").matches;
 var pref = (k, v) => {
@@ -62615,7 +62907,10 @@ function openPane(p) {
 		renderJournal();
 	}
 	if (p === "rel") renderRels();
-	if (p === "moi") renderProf();
+	if (p === "moi") {
+		renderProf();
+		tutoEv("moi");
+	}
 	if (p === "tel") {
 		smsUnread = 0;
 		$("smsBadge").hidden = true;
@@ -62648,11 +62943,151 @@ $("mapBtn").onclick = () => {
 	pref("map", !c);
 };
 if (pref("map") === "0" || pref("map") === null && small()) mapState(true);
-$("mute").onclick = () => {
-	setMuted(!muted);
-	$("mute").textContent = muted ? "🔇 Muet" : "🔊 Son";
-	$("mute").setAttribute("aria-pressed", String(muted));
+$("setBtn").onclick = () => {
+	unlock();
+	openPanel("settings");
 };
+var ecoAuto = false;
+var instEv = null;
+var tutoFrom = null;
+addEventListener("beforeinstallprompt", (e) => {
+	e.preventDefault();
+	instEv = e;
+});
+var instState = () => matchMedia("(display-mode:standalone)").matches || navigator.standalone ? "ok" : instEv ? "btn" : /iPhone|iPad|iPod/.test(navigator.userAgent) ? "ios" : "";
+try {
+	if ("serviceWorker" in navigator && location.hostname.endsWith("github.io")) navigator.serviceWorker.register("./sw.js").catch(() => {});
+} catch {}
+function applyPrefs() {
+	const b = document.body.classList;
+	b.toggle("ts1", P.ts === 1);
+	b.toggle("ts2", P.ts === 2);
+	b.toggle("lefty", P.joy === "droite");
+	b.toggle("joyOn", P.joy !== "non");
+	$("joy").hidden = P.joy === "non";
+	setMuted(!!P.mute);
+	stage.setQuality(P.q, P.eco || ecoAuto);
+}
+function setPref(k, v) {
+	if (k === "install") {
+		try {
+			instEv?.prompt();
+		} catch {}
+		instEv = null;
+	} else if (k === "tuto") {
+		P.tuto = 0;
+		tutoFrom = null;
+		closePanel();
+	} else if (k === "son") P.mute = v === "0";
+	else if (k === "ts") P.ts = +v;
+	else if (k === "eco") P.eco = v === "1";
+	else if (k === "vib") {
+		P.vib = v === "1";
+		vib(40);
+	} else if (k === "q" || k === "joy") P[k] = v;
+	saveP();
+	applyPrefs();
+	sfx.click();
+	renderPanel();
+	renderTuto();
+}
+setupJoy($("joy"));
+applyPrefs();
+try {
+	navigator.getBattery?.().then((bt) => {
+		const chk = () => {
+			const lo = !bt.charging && bt.level < .2;
+			if (lo === ecoAuto) return;
+			ecoAuto = lo;
+			applyPrefs();
+			if (lo && ready && !paused) toastText("🔋 Batterie faible : économie de batterie activée.");
+		};
+		bt.addEventListener("levelchange", chk);
+		bt.addEventListener("chargingchange", chk);
+		chk();
+	}).catch(() => {});
+} catch {}
+function tutoEv(k) {
+	if (P.tuto >= TUTO.length || TUTO[P.tuto].on !== k) return;
+	P.tuto++;
+	saveP();
+	sfx.coin();
+	vib(30);
+	if (P.tuto >= TUTO.length) {
+		sfx.fanfare();
+		toastText("🎓 Premiers pas terminés. À toi de jouer !");
+	}
+	renderTuto();
+}
+function renderTuto() {
+	if (P.tuto === 0 && ready && S.acts >= 8) {
+		P.tuto = TUTO.length;
+		saveP();
+	}
+	const on = P.tuto < TUTO.length && !paused && ready;
+	$("tuto").hidden = !on;
+	if (!on) return;
+	$("tutoN").textContent = `Premiers pas ${P.tuto + 1}/${TUTO.length}`;
+	$("tutoT").textContent = TUTO[P.tuto].t;
+}
+$("tutoX").onclick = () => {
+	P.tuto = TUTO.length;
+	saveP();
+	renderTuto();
+	sfx.click();
+};
+var guide = null;
+var guideT = 0;
+function setGuide(g) {
+	guide = g;
+	guideT = 0;
+}
+$("gX").onclick = () => {
+	guide = null;
+	$("guide").hidden = true;
+	sfx.click();
+};
+function comfortTick(dt) {
+	guideT -= dt;
+	if (guideT > 0) return;
+	guideT = .15;
+	const m = W.me();
+	if (P.tuto < TUTO.length && !paused) {
+		const on = TUTO[P.tuto].on;
+		if (on === "move") {
+			tutoFrom ??= [m.x, m.z];
+			if (Math.hypot(m.x - tutoFrom[0], m.z - tutoFrom[1]) > 4) tutoEv("move");
+		} else if (on === "map" && map?.open) tutoEv("map");
+	}
+	const el = $("guide");
+	if (!guide || paused) {
+		if (!el.hidden) el.hidden = true;
+		return;
+	}
+	if (guide.id !== void 0) {
+		const e = S.ents[guide.id];
+		if (!e) {
+			guide = null;
+			el.hidden = true;
+			return;
+		}
+		guide.x = e.x;
+		guide.z = e.z;
+	}
+	const dx = guide.x - m.x, dz = guide.z - m.z, d = Math.hypot(dx, dz);
+	if (d < 3.2) {
+		guide = null;
+		el.hidden = true;
+		sfx.coin();
+		vib(30);
+		return;
+	}
+	const c = Math.cos(stage.yaw), sn = Math.sin(stage.yaw), a = Math.atan2(dx * sn + dz * c, dx * c - dz * sn) * 180 / Math.PI;
+	el.hidden = false;
+	$("gArr").style.transform = `rotate(${a.toFixed(0)}deg)`;
+	const txt = `${guide.l} · ${Math.round(d)} m`;
+	if ($("gTxt").textContent !== txt) $("gTxt").textContent = txt;
+}
 var look = (d) => {
 	const m = W.me();
 	m.model = (m.model + d + MODELS.length) % MODELS.length;
@@ -63233,7 +63668,13 @@ var last = performance.now();
 var labT = 0;
 var skyT = 0;
 var weather;
+var ecoLast = 0;
 function loop(now) {
+	if ((P.eco || ecoAuto) && now - ecoLast < 30) {
+		requestAnimationFrame(loop);
+		return;
+	}
+	ecoLast = now;
 	const dt = Math.min(.05, (now - last) / 1e3);
 	last = now;
 	const t = now / 1e3;
@@ -63271,6 +63712,7 @@ function loop(now) {
 		raceTick();
 		concertTick(dt);
 		crisisTick(dt);
+		comfortTick(dt);
 		islesNear(stage.target.x, stage.target.z);
 		boatTick();
 		skyT -= dt;

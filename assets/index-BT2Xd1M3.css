@@ -342,3 +342,46 @@ body.photo .labels,body.photo #raceChip{visibility:hidden}
 /* téléphone couché : panneaux et listes à la hauteur de l'écran */
 @media (max-height:480px) and (orientation:landscape){ .pcard{max-height:96vh} #nList{max-height:34vh;overflow-y:auto} #sheet{max-height:calc(100vh - 100px)} }
 @media (max-width:820px){ #emotes{bottom:auto;top:calc(46% + 30px)} }
+/* ---------- confort : premiers pas, guidage, manette, réglages */
+#hint{position:fixed;left:50%;top:62px;transform:translateX(-50%);display:flex;flex-direction:column;gap:6px;align-items:center;z-index:4;pointer-events:none;width:min(560px,calc(100vw - 16px))}
+#tuto,#guide{pointer-events:auto;display:flex;align-items:center;gap:8px;background:var(--panel);border-radius:14px;padding:7px 10px;font-size:14px;font-weight:700;backdrop-filter:blur(6px);box-shadow:0 6px 20px rgba(0,0,0,.3);max-width:100%}
+#tuto[hidden],#guide[hidden],#joy[hidden]{display:none}
+#tuto{border-left:4px solid #ffd36e}
+#tuto{flex-wrap:wrap;row-gap:2px}
+#tuto small{flex:1 1 auto;color:#ffd36e;font-weight:900;font-size:12px;order:1}
+#tuto button{order:2}
+#tuto span{flex:1 1 100%;order:3}
+#tuto button,#guide button{flex:0 0 auto;min-height:32px;padding:0 10px;font-size:12px;background:rgba(255,255,255,.14);color:#fff}
+#guide i{font-style:normal;display:inline-block;color:#ffd36e;font-size:18px;transition:transform .15s linear}
+body.sheetOn #hint,body.mapOn #hint{display:none}
+#joy{position:fixed;left:18px;bottom:96px;width:112px;height:112px;border-radius:50%;background:rgba(10,38,52,.45);border:2px solid rgba(255,255,255,.35);z-index:5;touch-action:none;display:flex;align-items:center;justify-content:center}
+#joy i{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.8);box-shadow:0 2px 8px rgba(0,0,0,.4);pointer-events:none}
+body.lefty #joy{left:auto;right:18px}
+body.sheetOn #joy,body.mapOn #joy{display:none}
+#pBody .opts button{background:rgba(255,255,255,.12);color:#fff}
+#pBody .opts button.on{background:#ffd36e;color:#1b2b34}
+.pcard>header .sp{flex:1}
+.pcard>header #pHelp{margin-right:6px;font-weight:900}
+#pHelpT{margin:0 16px 6px;padding:8px 10px;background:rgba(255,211,110,.14);border-radius:10px;color:var(--ink)}
+#relSearch{width:100%;margin:0 0 8px;padding:9px 12px;border-radius:12px;border:0;background:rgba(255,255,255,.12);color:var(--ink);font:inherit}
+#relSearch::placeholder{color:var(--mut)}
+#nCats .pin{margin-left:auto}
+#nList .pinNote{grid-column:1/-1;margin:0}
+#hBell{cursor:pointer;font-family:inherit;background:#ffd36e;color:#1b2b34}
+body.ts1 :is(.pane,#pBody,#near>*,#spot>*,#toasts li){zoom:1.12}
+body.ts2 :is(.pane,#pBody,#near>*,#spot>*,#toasts li){zoom:1.25}
+body.ts1 #hint{font-size:15px}body.ts2 #hint{font-size:16px}body.ts1 #tuto,body.ts1 #guide{font-size:15px}body.ts2 #tuto,body.ts2 #guide{font-size:16px}
+@media (min-width:821px){ body.joyOn #emoBtn{left:150px} }
+@media (max-width:820px){
+  #hint{top:104px;left:8px;right:60px;transform:none;width:auto;align-items:flex-start}
+  body.nearOn #hint{top:158px}
+  body.nearOn:has(#nMore:not([hidden])) #hint{display:none}
+  #tuto,#guide{font-size:13px;padding:6px 8px}
+  #joy{left:12px;bottom:auto;top:calc(46% + 10px);width:104px;height:104px}
+  body.lefty #joy{left:auto;right:12px}
+  body.lefty .fab,body.lefty.nearOn .fab{right:auto;left:8px}
+  body.lefty #emotes{right:auto;left:10px}
+  body.lefty #hint{left:60px;right:8px}
+  body.nearOn:has(#nMore:not([hidden])) #joy{display:none}
+}
+@media (max-height:480px) and (orientation:landscape){ #joy{top:50px;bottom:auto;width:92px;height:92px} #hint{top:40px;left:200px;right:200px;align-items:center} body.nearOn #hint,body.nearOn #joy{display:none} }
