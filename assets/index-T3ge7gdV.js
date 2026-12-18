@@ -49158,7 +49158,7 @@ var SLOT_LABEL = {
 	aprem: "tes après-midi",
 	soir: "tes soirées"
 };
-var DAYS = [
+var DAYS$1 = [
 	"lundi",
 	"mardi",
 	"mercredi",
@@ -49262,7 +49262,7 @@ var pick = (a) => a[Math.floor(Math.random() * a.length)];
 var cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 var cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 var slotOf = (h) => h < 6 ? "nuit" : h < 12 ? "matin" : h < 18 ? "aprem" : "soir";
-var dayName = (d) => DAYS[(d - 1) % 7];
+var dayName = (d) => DAYS$1[(d - 1) % 7];
 function fresh(playerName = "Toi", model = 9) {
 	const p0 = PLACES[0];
 	const ents = [{
@@ -54870,7 +54870,7 @@ update(dt, t, w, s, night) {
 	} };
 }
 // src/sim/money.ts
-var no$1 = (t) => ({
+var no$2 = (t) => ({
 	ok: false,
 	t
 });
@@ -54957,7 +54957,7 @@ var CARD = [
 	"As"
 ];
 var bidOf = (a) => a.bidder < 0 ? a.price : Math.max(a.price + 10, Math.round(a.price * 1.1));
-var nowH = (W) => W.S.day * 24 + W.S.hour;
+var nowH$1 = (W) => W.S.day * 24 + W.S.hour;
 function shopNear(W, e, doorOf) {
 	return W.S.ents.find((o) => o.id !== e.id && o.house !== void 0 && o.shop && Object.keys(o.shop).length && Math.hypot(doorOf(o.house).x - e.x, doorOf(o.house).z - e.z) < 5) || null;
 }
@@ -54985,7 +54985,7 @@ ACTIVITIES.push({
 		const op = a?.op;
 		if (op === "dep") {
 			const v = amtOf(a.amt, e.gold);
-			if (!v) return no$1("Rien à déposer.");
+			if (!v) return no$2("Rien à déposer.");
 			e.gold -= v;
 			e.bank = (e.bank || 0) + v;
 			return {
@@ -54995,7 +54995,7 @@ ACTIVITIES.push({
 		}
 		if (op === "wd") {
 			const v = amtOf(a.amt, e.bank || 0);
-			if (!v) return no$1("Ton compte est vide.");
+			if (!v) return no$2("Ton compte est vide.");
 			e.bank -= v;
 			e.gold += v;
 			return {
@@ -55006,7 +55006,7 @@ ACTIVITIES.push({
 		}
 		if (op === "borrow") {
 			const v = amtOf(a.amt, LOAN_MAX - (e.loan || 0));
-			if (!v) return no$1(`La banque ne prête pas plus de ${money(LOAN_MAX)}.`);
+			if (!v) return no$2(`La banque ne prête pas plus de ${money(LOAN_MAX)}.`);
 			e.loan = (e.loan || 0) + v;
 			e.loanDay = W.S.day;
 			e.gold += v;
@@ -55018,7 +55018,7 @@ ACTIVITIES.push({
 		}
 		if (op === "repay") {
 			const v = amtOf(a.amt ?? e.loan, Math.min(e.gold, e.loan || 0));
-			if (!v) return no$1("Rien à rembourser.");
+			if (!v) return no$2("Rien à rembourser.");
 			e.gold -= v;
 			e.loan -= v;
 			return {
@@ -55026,7 +55026,7 @@ ACTIVITIES.push({
 				t: e.loan ? `🏦 Remboursé ${money(v)}. Il reste ${money(e.loan)}.` : "🏦 Emprunt entièrement remboursé !"
 			};
 		}
-		return no$1("Opération inconnue.");
+		return no$2("Opération inconnue.");
 	}
 }, {
 	k: "casino",
@@ -55041,8 +55041,8 @@ ACTIVITIES.push({
 	],
 	run: (_W, e, _c, a) => {
 		const bet = BETS.includes(+a?.bet) ? +a.bet : 0;
-		if (!bet) return no$1("Mise inconnue.");
-		if (e.gold < bet) return no$1(`Il te faut ${money(bet)} pour miser.`);
+		if (!bet) return no$2("Mise inconnue.");
+		if (e.gold < bet) return no$2(`Il te faut ${money(bet)} pour miser.`);
 		let win = 0, t = "";
 		if (a.g === "des") {
 			const roll = () => [1 + Math.floor(Math.random() * 6), 1 + Math.floor(Math.random() * 6)];
@@ -55083,7 +55083,7 @@ ACTIVITIES.push({
 			const me = Math.floor(Math.random() * 13), cr = Math.floor(Math.random() * 13);
 			win = me > cr ? bet * 2 : me === cr ? bet : 0;
 			t = `🃏 Toi : ${CARD[me]}. Le croupier : ${CARD[cr]}.`;
-		} else return no$1("Jeu inconnu.");
+		} else return no$2("Jeu inconnu.");
 		e.gold += win - bet;
 		return {
 			ok: true,
@@ -55108,8 +55108,8 @@ ACTIVITIES.push({
 		S.auctions ??= [];
 		if (a?.op === "sell") {
 			const it = ITEM[a.item], price = amtOf(a.price, 1e5);
-			if (!it || (e.inv?.[a.item] || 0) <= 0 || price < 1) return no$1("Impossible de mettre cet objet en vente.");
-			if (S.auctions.filter((x) => x.seller === e.id).length >= 3) return no$1("Trois enchères à la fois au maximum.");
+			if (!it || (e.inv?.[a.item] || 0) <= 0 || price < 1) return no$2("Impossible de mettre cet objet en vente.");
+			if (S.auctions.filter((x) => x.seller === e.id).length >= 3) return no$2("Trois enchères à la fois au maximum.");
 			addItem(e, a.item, -1);
 			S.aucN = (S.aucN || 0) + 1;
 			S.auctions.push({
@@ -55118,7 +55118,7 @@ ACTIVITIES.push({
 				item: a.item,
 				price,
 				bidder: -1,
-				end: nowH(W) + 24
+				end: nowH$1(W) + 24
 			});
 			return {
 				ok: true,
@@ -55128,22 +55128,22 @@ ACTIVITIES.push({
 		}
 		if (a?.op === "bid") {
 			const x = S.auctions.find((q) => q.id === +a.id);
-			if (!x) return no$1("Cette enchère est terminée.");
-			if (x.seller === e.id) return no$1("C'est ta propre enchère.");
-			if (x.bidder === e.id) return no$1("Tu es déjà en tête.");
+			if (!x) return no$2("Cette enchère est terminée.");
+			if (x.seller === e.id) return no$2("C'est ta propre enchère.");
+			if (x.bidder === e.id) return no$2("Tu es déjà en tête.");
 			const p = bidOf(x);
-			if (e.gold < p) return no$1(`Il te faut ${money(p)}.`);
+			if (e.gold < p) return no$2(`Il te faut ${money(p)}.`);
 			if (x.bidder >= 0) S.ents[x.bidder].gold += x.price;
 			e.gold -= p;
 			x.price = p;
 			x.bidder = e.id;
-			x.end = Math.max(x.end, nowH(W) + 1);
+			x.end = Math.max(x.end, nowH$1(W) + 1);
 			return {
 				ok: true,
 				t: `🔨 Tu enchéris à ${money(p)} sur ${ITEM[x.item].e} ${ITEM[x.item].n}.`
 			};
 		}
-		return no$1("Opération inconnue.");
+		return no$2("Opération inconnue.");
 	}
 }, {
 	k: "school",
@@ -55154,9 +55154,9 @@ ACTIVITIES.push({
 	at: ["Château", "Grand-Place"],
 	run: (_W, e, _c, a) => {
 		const c = COURSES.find((x) => x.k === a?.c);
-		if (!c) return no$1("Cours inconnu.");
-		if (has(e, c.k)) return no$1("Tu as déjà ce diplôme.");
-		if (e.gold < c.cost) return no$1(`La leçon coûte ${money(c.cost)}.`);
+		if (!c) return no$2("Cours inconnu.");
+		if (has(e, c.k)) return no$2("Tu as déjà ce diplôme.");
+		if (e.gold < c.cost) return no$2(`La leçon coûte ${money(c.cost)}.`);
 		e.gold -= c.cost;
 		e.study ??= {};
 		const n = e.study[c.k] = (e.study[c.k] || 0) + 1;
@@ -55185,7 +55185,7 @@ ACTIVITIES.push({
 		e.shop ??= {};
 		if (a?.op === "stock") {
 			const it = ITEM[a.item], p = amtOf(a.price, 1e5);
-			if (!it || (e.inv?.[a.item] || 0) <= 0 || p < 1) return no$1("Impossible de mettre cet objet en rayon.");
+			if (!it || (e.inv?.[a.item] || 0) <= 0 || p < 1) return no$2("Impossible de mettre cet objet en rayon.");
 			addItem(e, a.item, -1);
 			const s = e.shop[a.item] ??= {
 				n: 0,
@@ -55200,7 +55200,7 @@ ACTIVITIES.push({
 		}
 		if (a?.op === "unstock") {
 			const s = e.shop[a.item];
-			if (!s) return no$1("Pas en rayon.");
+			if (!s) return no$2("Pas en rayon.");
 			addItem(e, a.item, s.n);
 			delete e.shop[a.item];
 			return {
@@ -55210,7 +55210,7 @@ ACTIVITIES.push({
 		}
 		if (a?.op === "collect") {
 			const v = e.till || 0;
-			if (!v) return no$1("La caisse est vide.");
+			if (!v) return no$2("La caisse est vide.");
 			e.gold += v;
 			e.till = 0;
 			return {
@@ -55219,7 +55219,7 @@ ACTIVITIES.push({
 				g: v
 			};
 		}
-		return no$1("Opération inconnue.");
+		return no$2("Opération inconnue.");
 	}
 }, {
 	k: "shopbuy",
@@ -55233,8 +55233,8 @@ ACTIVITIES.push({
 	when: (c, e) => !!c.W && !!shopNear(c.W, e, doorOfFn),
 	run: (W, e, _c, a) => {
 		const o = shopNear(W, e, doorOfFn), s = o?.shop?.[a?.item];
-		if (!o || !s) return no$1("Cet objet n'est plus en vente.");
-		if (e.gold < s.p) return no$1(`Il te faut ${money(s.p)}.`);
+		if (!o || !s) return no$2("Cet objet n'est plus en vente.");
+		if (e.gold < s.p) return no$2(`Il te faut ${money(s.p)}.`);
 		e.gold -= s.p;
 		o.till = (o.till || 0) + s.p;
 		addItem(e, a.item);
@@ -55253,8 +55253,8 @@ ACTIVITIES.push({
 	when: () => true,
 	run: (W, e, _c, a) => {
 		const b = W.S.ents[+a?.to], v = [100, 500].includes(+a?.amt) ? +a.amt : 0;
-		if (!b || b.id === e.id || !v || Math.hypot(b.x - e.x, b.z - e.z) > 6) return no$1("Prêt impossible.");
-		if (e.gold < v) return no$1(`Il te faut ${money(v)}.`);
+		if (!b || b.id === e.id || !v || Math.hypot(b.x - e.x, b.z - e.z) > 6) return no$2("Prêt impossible.");
+		if (e.gold < v) return no$2(`Il te faut ${money(v)}.`);
 		e.gold -= v;
 		b.gold += v;
 		(W.S.debts ??= []).push({
@@ -55279,9 +55279,9 @@ ACTIVITIES.push({
 	when: () => true,
 	run: (W, e, _c, a) => {
 		const i = (W.S.debts || []).findIndex((d) => d.to === e.id && d.from === +a?.to);
-		if (i < 0) return no$1("Tu ne lui dois rien.");
+		if (i < 0) return no$2("Tu ne lui dois rien.");
 		const d = W.S.debts[i];
-		if (e.gold < d.amt) return no$1(`Il te faut ${money(d.amt)}.`);
+		if (e.gold < d.amt) return no$2(`Il te faut ${money(d.amt)}.`);
 		e.gold -= d.amt;
 		W.S.ents[d.from].gold += d.amt;
 		W.S.debts.splice(i, 1);
@@ -55294,7 +55294,7 @@ ACTIVITIES.push({
 });
 for (const a of ACTIVITIES) ACT[a.k] = a;
 function moneyTick(W) {
-	const S = W.S, out = [], h = Math.floor(nowH(W));
+	const S = W.S, out = [], h = Math.floor(nowH$1(W));
 	if (S.lifeH === void 0) {
 		S.lifeH = h;
 		return out;
@@ -55434,7 +55434,7 @@ var debtsOf = (W, id) => ({
 	owe: (W.S.debts || []).filter((d) => d.to === id)
 });
 // src/sim/souls.ts
-var no = (t) => ({
+var no$1 = (t) => ({
 	ok: false,
 	t
 });
@@ -55632,11 +55632,11 @@ ACTIVITIES.push({
 	when: () => true,
 	run: (W, e, _c, a) => {
 		const S = W.S, b = S.ents[+a?.to];
-		if (!b || e.partner !== b.id) return no("Vous n'êtes pas en couple.");
-		if (e.spouse !== void 0) return no("Tu es déjà marié·e.");
-		if (Math.hypot(b.x - e.x, b.z - e.z) > 6) return no("Rapproche-toi.");
+		if (!b || e.partner !== b.id) return no$1("Vous n'êtes pas en couple.");
+		if (e.spouse !== void 0) return no$1("Tu es déjà marié·e.");
+		if (Math.hypot(b.x - e.x, b.z - e.z) > 6) return no$1("Rapproche-toi.");
 		const ring = (e.inv?.bague || 0) > 0;
-		if (!ring && e.gold < 300) return no(`Il faut une bague en argent dans ton sac, ou ${money(300)} pour en acheter une.`);
+		if (!ring && e.gold < 300) return no$1(`Il faut une bague en argent dans ton sac, ou ${money(300)} pour en acheter une.`);
 		if (S.rel[b.id][e.id] < 55 && !isPlayer(b)) {
 			W.addRel(b.id, e.id, -5);
 			return {
@@ -55669,8 +55669,8 @@ ACTIVITIES.push({
 	when: () => true,
 	run: (W, e, _c, a) => {
 		const S = W.S, b = S.ents[+a?.to];
-		if (!b || isPlayer(b) || Math.hypot(b.x - e.x, b.z - e.z) > 6) return no("Impossible.");
-		if (knows(e, b.id)) return no("Tu connais déjà son secret.");
+		if (!b || isPlayer(b) || Math.hypot(b.x - e.x, b.z - e.z) > 6) return no$1("Impossible.");
+		if (knows(e, b.id)) return no$1("Tu connais déjà son secret.");
 		const p = .12 + Math.max(0, S.rel[b.id][e.id]) / 160 + e.tr.ruse * .25;
 		if (Math.random() < p) {
 			e.known = [...e.known || [], b.id];
@@ -55694,8 +55694,8 @@ ACTIVITIES.push({
 	when: () => true,
 	run: (W, e, _c, a) => {
 		const S = W.S, b = S.ents[+a?.to];
-		if (!b || !knows(e, b.id)) return no("Tu ne connais pas son secret.");
-		if (e.told?.includes(b.id)) return no("Tout le monde le sait déjà.");
+		if (!b || !knows(e, b.id)) return no$1("Tu ne connais pas son secret.");
+		if (e.told?.includes(b.id)) return no$1("Tout le monde le sait déjà.");
 		e.told = [...e.told || [], b.id];
 		W.addRel(b.id, e.id, -35);
 		W.remember(b.id, {
@@ -55724,9 +55724,9 @@ ACTIVITIES.push({
 	when: () => true,
 	run: (W, e, _c, a) => {
 		const S = W.S, b = S.ents[+a?.to];
-		if (!b || !isBirthday(b, S.day)) return no("Ce n'est pas son anniversaire.");
+		if (!b || !isBirthday(b, S.day)) return no$1("Ce n'est pas son anniversaire.");
 		const key = b.id + ":" + S.day;
-		if (e.wished === key) return no("Tu lui as déjà souhaité.");
+		if (e.wished === key) return no$1("Tu lui as déjà souhaité.");
 		e.wished = key;
 		W.addRel(b.id, e.id, 12);
 		return {
@@ -55749,7 +55749,7 @@ ACTIVITIES.push({
 			"ruse",
 			"loy",
 			"rom"
-		].includes(k)) return no("Trait inconnu.");
+		].includes(k)) return no$1("Trait inconnu.");
 		e.tr[k] = cl(Math.round((e.tr[k] + (a.d > 0 ? .1 : -.1)) * 10) / 10);
 		return {
 			ok: true,
@@ -55844,6 +55844,546 @@ function soulTick(W) {
 		born
 	};
 }
+// src/sim/civic.ts
+var no = (t) => ({
+	ok: false,
+	t
+});
+var LAWS = {
+	taxe: {
+		n: "Taxe sur les métiers",
+		e: "💰",
+		d: "10 % de chaque paie va au trésor de l'île. Le maire en touche la moitié chaque jour."
+	},
+	couvrefeu: {
+		n: "Couvre-feu",
+		e: "🌙",
+		d: "Les habitants rentrent dès 20 h. Un voleur de nuit est toujours pris."
+	},
+	fete: {
+		n: "Fête permanente",
+		e: "🎉",
+		d: "Chaque soir, les habitants se rapprochent. Les spectacles rapportent 50 % de plus."
+	}
+};
+var HALLS = [
+	"Château",
+	"Bazar",
+	"Chalets",
+	"Prairie",
+	"Manoir",
+	"Grand-Place"
+];
+var hallIsl = (n) => HALLS.indexOf(n);
+var nowH = (W) => W.S.day * 24 + W.S.hour;
+var islOfHome = (e) => PLACES.find((p) => p.n === e.home)?.isl || 0;
+function civ(W) {
+	const n = ISLANDS.length;
+	return W.S.civic ??= {
+		mayors: Array(n).fill(-1),
+		cands: Array.from({ length: n }, () => []),
+		votes: Array.from({ length: n }, () => ({})),
+		laws: Array.from({ length: n }, () => []),
+		treasury: Array(n).fill(0),
+		bill: Array(n).fill(null),
+		buf: [],
+		radio: [],
+		posts: [],
+		postN: 0
+	};
+}
+var hasLaw = (W, isl, law) => !!W.S.civic?.laws[isl]?.includes(law);
+var isMayor = (W, id) => !!W.S.civic?.mayors.includes(id);
+/** heure du coucher sur une île (couvre-feu : 20 h) */
+var bedtime = (W, isl) => {
+	const h = W.S.hour;
+	return h < 6 || h >= (hasLaw(W, isl, "couvrefeu") ? 20 : 22);
+};
+var PRISON = PLACES.find((p) => p.n === "Château");
+var jailed = (W, e) => (e.jail || 0) > nowH(W);
+var cellOf = (e) => ({
+	x: PRISON.x - 1.5 + e.id % 4,
+	z: PRISON.z + 1.5 + Math.floor(e.id % 8 / 4)
+});
+function arrest(W, thief, victim, hours, out) {
+	const fine = Math.round(thief.gold * .2);
+	thief.gold -= fine;
+	victim.gold += fine;
+	thief.jail = nowH(W) + hours;
+	thief.rid = false;
+	const c = cellOf(thief);
+	thief.x = thief.tx = c.x;
+	thief.z = thief.tz = c.z;
+	thief.route = [];
+	out.push({
+		t: `🚔 ${thief.name} a été pris·e en train de voler ${victim.name} : amende de ${money(fine, true)} et ${hours} h de prison au Château.`,
+		all: true
+	});
+	if (isPlayer(thief)) out.push({
+		t: `🚔 Tu es en prison pour ${hours} h. Tu peux plaider ta cause au tribunal ou payer une caution.`,
+		to: thief.id
+	});
+}
+var pending = [];
+function installCivic(W) {
+	const act = W.act.bind(W), work = W.work.bind(W);
+	W.act = (type, ai, bi, asDouble, opt) => {
+		const a = W.S.ents[ai], b = W.S.ents[bi];
+		if (!a || !b || jailed(W, a) || jailed(W, b)) return null;
+		const ev = act(type, ai, bi, asDouble, opt);
+		if (!ev) return ev;
+		const C = civ(W);
+		if (ev.d >= 4) {
+			C.buf.push({
+				t: ev.t,
+				d: ev.d
+			});
+			if (C.buf.length > 14) C.buf.sort((x, y) => y.d - x.d).length = 12;
+		}
+		if (ev.type === "steal") {
+			const isl = placeOf(a.x, a.z).isl || 0, witness = W.S.ents.some((o) => o.id !== ai && o.id !== bi && !jailed(W, o) && Math.hypot(o.x - a.x, o.z - a.z) < 10);
+			const night = W.S.hour >= 20 || W.S.hour < 6;
+			if (hasLaw(W, isl, "couvrefeu") && night || witness && Math.random() < .25) arrest(W, a, b, 3, pending);
+		}
+		return ev;
+	};
+	W.work = (id, job) => {
+		let g = work(id, job);
+		const e = W.S.ents[id], isl = placeOf(e.x, e.z).isl || 0, C = civ(W);
+		if (job.k === "show" && hasLaw(W, isl, "fete")) {
+			const x = Math.round(g * .5);
+			e.gold += x;
+			g += x;
+		}
+		if (hasLaw(W, isl, "taxe") && g > 0) {
+			const t = Math.round(g * .1);
+			e.gold -= t;
+			C.treasury[isl] += t;
+			g -= t;
+		}
+		return g;
+	};
+}
+var MEM_SAY = {
+	give: (n, g) => g ? `${n} m'a fait un cadeau, ça m'a touché` : `j'ai fait un cadeau à ${n}`,
+	steal: (n) => `${n} m'a volé, je n'oublierai pas`,
+	duel: (n) => `je me suis battu avec ${n}`,
+	insult: (n) => `${n} m'a insulté devant tout le monde`,
+	betray: (n) => `${n} m'a trahi`,
+	flirt: (n) => `${n} m'a fait du charme`,
+	kiss: (n) => `un baiser avec ${n}… je ne dis rien de plus`,
+	date: (n) => `un rendez-vous avec ${n}, c'était parfait`,
+	gossip: (n) => `on m'a raconté des choses sur ${n}`,
+	hug: (n) => `un câlin de ${n}, ça fait du bien`,
+	shove: (n) => `${n} m'a bousculé`,
+	breakup: (n) => `c'est fini avec ${n}`
+};
+function broadcast(W) {
+	const S = W.S, c = S.ents.filter((e) => e.mem?.length && !jailed(W, e) && e.born === void 0);
+	if (!c.length) return null;
+	const e = pick(c), parts = e.mem.slice(-3).reverse().map((m) => MEM_SAY[m.type]?.(S.ents[m.who]?.name || "quelqu'un", m.v > 0)).filter(Boolean);
+	if (!parts.length) return null;
+	return {
+		who: e.id,
+		t: `Ici ${e.name}${isPlayer(e) ? " (le Double)" : ""}, en direct ${placeOf(e.x, e.z).a}. ${parts.map((p) => p[0].toUpperCase() + p.slice(1)).join(". ")}. ${pick([
+			"À vous les studios !",
+			"Voilà, c'était ma journée.",
+			"On se retrouve demain.",
+			"Prenez soin de vous."
+		])}`
+	};
+}
+var PICS = {
+	Port: "⛵🌊",
+	Plage: "🏖️🐚",
+	Lac: "🏞️🦆",
+	Forêt: "🌲🍄",
+	Marché: "🛒🍎",
+	Taverne: "🍺🎶",
+	Phare: "🗼🌅",
+	Ferme: "🌾🐄",
+	Château: "🏰👑",
+	Ruines: "🏛️🗿",
+	Oasis: "🌴💧",
+	Bazar: "🏺🧿",
+	Crique: "🦀🌊",
+	Chalets: "🏔️🛷",
+	Scierie: "🪵🪓",
+	Sommet: "⛰️❄️",
+	Prairie: "🌻🐇",
+	Étable: "🐴🌾",
+	Verger: "🍎🌳",
+	Cimetière: "🪦🕯️",
+	Manoir: "🏚️👻",
+	Grotte: "🦇💎",
+	"Grand-Place": "⛲🎪",
+	Jardins: "🌷🦋",
+	Quai: "⚓🐟",
+	Arènes: "🏟️🎭"
+};
+var picOf = (place, hour) => (PICS[place] || "📍✨") + (hour >= 21 || hour < 6 ? "🌙" : hour >= 18 ? "🌇" : "");
+function npcPost(W) {
+	const S = W.S, c = S.ents.filter((e) => !isPlayer(e) && !jailed(W, e));
+	if (!c.length) return null;
+	const e = pick(c), p = placeOf(e.x, e.z), w = weatherOf(S.day, S.hour, p.isl || 0), love = e.partner >= 0 ? S.ents[e.partner]?.name : "";
+	const L = [
+		`Belle journée ${p.a} ${WEATHER[w].e}`,
+		`Qui est ${p.a} ce soir ?`,
+		`${WEATHER[w].n} ${ISLANDS[p.isl || 0].a}… je reste quand même dehors.`,
+		`Petit tour ${p.a}. J'adore cet endroit.`,
+		`Quelqu'un a vu le voyageur aujourd'hui ?`,
+		`Fier·e d'être chez ${famName(famOf(e))}.`
+	];
+	if (love) L.push(`Avec ${love} ${p.a} ❤️`, `${love} me manque déjà.`);
+	if (e.gold > 4e3) L.push("Les affaires marchent bien en ce moment 💰");
+	if (e.gold < 200) L.push("Plus un Doublon en poche. Qui m'invite ?");
+	const C = civ(W);
+	return {
+		id: ++C.postN,
+		by: e.id,
+		t: pick(L),
+		pic: picOf(p.n, S.hour),
+		likes: [],
+		h: nowH(W)
+	};
+}
+ACTIVITIES.push({
+	k: "hall",
+	l: "Mairie",
+	e: "🏛️",
+	cd: 0,
+	ui: true,
+	at: HALLS,
+	run: (W, e, c, a) => {
+		const C = civ(W), isl = hallIsl(c.place.n), S = W.S;
+		if (isl < 0) return no("Pas de mairie ici.");
+		if (a?.op === "run") {
+			if (C.cands[isl].includes(e.id)) return no("Tu es déjà candidat·e.");
+			if (e.gold < 200) return no(`Se présenter coûte ${money(200)}.`);
+			e.gold -= 200;
+			C.cands[isl].push(e.id);
+			return {
+				ok: true,
+				t: `🗳️ Tu es candidat·e à la mairie ${ISLANDS[isl].a} !`,
+				ev: `se présente à la mairie ${ISLANDS[isl].a}`
+			};
+		}
+		if (a?.op === "vote") {
+			const cand = +a.id;
+			if (!C.cands[isl].includes(cand)) return no("Ce candidat ne se présente pas.");
+			C.votes[isl][e.id] = cand;
+			return {
+				ok: true,
+				t: `🗳️ Tu votes pour ${S.ents[cand].name}.`
+			};
+		}
+		if (a?.op === "bill") {
+			const b = C.bill[isl];
+			if (!b) return no("Aucun vote en cours.");
+			b.yes = b.yes.filter((x) => x !== e.id);
+			b.no = b.no.filter((x) => x !== e.id);
+			(a.yes ? b.yes : b.no).push(e.id);
+			return {
+				ok: true,
+				t: `🗳️ Tu votes ${a.yes ? "pour" : "contre"}.`
+			};
+		}
+		if (a?.op === "propose") {
+			if (C.mayors[isl] !== e.id) return no("Seul le maire propose une loi.");
+			if (C.bill[isl]) return no("Un vote est déjà en cours.");
+			if (!LAWS[a.law]) return no("Loi inconnue.");
+			const on = !C.laws[isl].includes(a.law);
+			C.bill[isl] = {
+				law: a.law,
+				on,
+				yes: [e.id],
+				no: [],
+				end: nowH(W) + 12
+			};
+			return {
+				ok: true,
+				t: `📜 Tu proposes : ${on ? "" : "abroger "}${LAWS[a.law].n}. Vote pendant 12 h.`,
+				ev: `propose une loi ${ISLANDS[isl].a} : ${on ? "" : "abroger "}${LAWS[a.law].n}`
+			};
+		}
+		return no("Opération inconnue.");
+	}
+}, {
+	k: "plead",
+	l: "Plaider au tribunal",
+	e: "⚖️",
+	cd: 0,
+	hidden: true,
+	when: (c, e) => !!c.W && jailed(c.W, e),
+	run: (W, e) => {
+		if (e.pleaded === e.jail) return no("Le juge a déjà rendu son verdict.");
+		e.pleaded = e.jail;
+		const C = civ(W), judge = C.mayors[0] >= 0 ? W.S.ents[C.mayors[0]] : null, p = .3 + e.tr.loy * .25 + (e.dipl?.includes("eloquence") ? .2 : 0) + (judge ? W.S.rel[judge.id][e.id] / 250 : 0);
+		if (Math.random() < p) {
+			delete e.jail;
+			return {
+				ok: true,
+				t: `⚖️ ${judge ? judge.name + ", le maire, " : "Le juge "}t'écoute… et te libère ! « Que cela ne se reproduise pas. »`,
+				ev: "a été acquitté·e au tribunal"
+			};
+		}
+		e.jail += 2;
+		e.pleaded = e.jail;
+		return {
+			ok: true,
+			t: "⚖️ Le juge n'est pas convaincu : 2 h de prison en plus."
+		};
+	}
+}, {
+	k: "bail",
+	l: "Payer la caution",
+	e: "🔓",
+	cd: 0,
+	hidden: true,
+	when: (c, e) => !!c.W && jailed(c.W, e),
+	run: (W, e) => {
+		if (e.gold < 500) return no(`La caution coûte ${money(500)}.`);
+		e.gold -= 500;
+		civ(W).treasury[0] += 500;
+		delete e.jail;
+		return {
+			ok: true,
+			t: `🔓 Caution payée (${money(500)}). Tu es libre.`
+		};
+	}
+}, {
+	k: "post",
+	l: "Publier",
+	e: "📸",
+	cd: 20,
+	hidden: true,
+	when: () => true,
+	run: (W, e, c, a) => {
+		const t = String(a?.t || "").replace(/[\u0000-\u001f\u007f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, 140);
+		if (!t) return no("Écris quelque chose.");
+		const C = civ(W);
+		C.posts.push({
+			id: ++C.postN,
+			by: e.id,
+			t,
+			pic: picOf(c.place.n, c.hour),
+			likes: [],
+			h: nowH(W)
+		});
+		if (C.posts.length > 40) C.posts.splice(0, C.posts.length - 40);
+		return {
+			ok: true,
+			t: "📸 Publié sur Doublegram !"
+		};
+	}
+}, {
+	k: "like",
+	l: "Aimer",
+	e: "❤️",
+	cd: 0,
+	hidden: true,
+	when: () => true,
+	run: (W, e, _c, a) => {
+		const p = civ(W).posts.find((x) => x.id === +a?.id);
+		if (!p) return no("Publication introuvable.");
+		if (p.likes.includes(e.id)) p.likes = p.likes.filter((x) => x !== e.id);
+		else {
+			p.likes.push(e.id);
+			if (p.by !== e.id && !isPlayer(W.S.ents[p.by])) W.addRel(p.by, e.id, 1);
+		}
+		return {
+			ok: true,
+			t: ""
+		};
+	}
+});
+for (const a of ACTIVITIES) ACT[a.k] = a;
+/** popularité : ce que les habitants d'une île pensent de quelqu'un */
+var popularity = (W, isl, id) => {
+	const V = W.S.ents.filter((e) => !isPlayer(e) && islOfHome(e) === isl && e.id !== id);
+	return V.length ? V.reduce((a, e) => a + W.S.rel[e.id][id], 0) / V.length : 0;
+};
+function civicTick(W) {
+	const S = W.S, C = civ(W), out = pending.splice(0), h = Math.floor(nowH(W));
+	if (C.h === void 0) {
+		C.h = h;
+		C.first = h + 12;
+		for (let i = 0; i < ISLANDS.length; i++) C.cands[i] = S.ents.filter((e) => !isPlayer(e) && islOfHome(e) === i && e.born === void 0).sort((a, b) => popularity(W, i, b.id) - popularity(W, i, a.id)).slice(0, 2).map((e) => e.id);
+		out.push({
+			t: "🗳️ Première élection des maires dans 12 h : passe en mairie pour voter ou te présenter.",
+			all: true
+		});
+		return out;
+	}
+	if (h <= C.h) return out;
+	const steps = Math.min(30, h - C.h);
+	C.h = h;
+	for (let k = 0; k < steps; k++) {
+		const hh = h - steps + 1 + k, day = Math.floor(hh / 24), hour = hh % 24, wd = (day - 1) % 7;
+		for (const e of S.ents) if (e.jail) {
+			if (e.jail <= hh) {
+				delete e.jail;
+				if (isPlayer(e)) out.push({
+					t: "🔓 Tu es libre !",
+					to: e.id
+				});
+			} else if (!isPlayer(e) && e.pleaded !== e.jail && Math.random() < .25) {
+				e.pleaded = e.jail;
+				if (Math.random() < .3 + e.tr.loy * .3) {
+					delete e.jail;
+					out.push({
+						t: `⚖️ ${e.name} plaide au tribunal : « J'avais faim ! » Le juge l'acquitte.`,
+						all: true
+					});
+				} else out.push({
+					t: `⚖️ ${e.name} plaide au tribunal, sans convaincre : la peine est maintenue.`,
+					all: true
+				});
+			}
+		}
+		if (hour === 7) {
+			const top = C.buf.sort((a, b) => b.d - a.d).slice(0, 5), se = seasonOf(day), ev = eventOf(day), tr = travellerOf(day), w = weatherOf(day, 12, 0), g = pick(S.ents.filter((e) => !isPlayer(e)));
+			const lines = [...top.map((x) => x.t), `Météo : ${WEATHER[w].n.toLowerCase()} sur Bellerive cet après-midi (${se.n.toLowerCase()}).`];
+			if (ev) lines.push(`${ev.e} ${ev.n} aujourd'hui : ${ev.d}`);
+			if (tr) lines.push(`🧳 Le voyageur ${tr.name} fait escale ${PLACES.find((p) => p.n === tr.at).a}.`);
+			ISLANDS.forEach((I, i) => {
+				if (C.mayors[i] >= 0 && wd === 6) lines.push(`👑 ${S.ents[C.mayors[i]].name} dirige ${I.n}${C.laws[i].length ? " (" + C.laws[i].map((l) => LAWS[l].n.toLowerCase()).join(", ") + ")" : ""}.`);
+			});
+			if (g) lines.push(`🤫 On murmure que… ${secretOf(W, g).replace(g.name, "quelqu'un " + ISLANDS[islOfHome(g)].a.replace("à ", "de "))}`);
+			C.paper = {
+				day,
+				title: top[0]?.t || "Journée calme sur l'archipel",
+				lines
+			};
+			C.buf = [];
+			out.push({
+				t: "📰 La Gazette du jour est parue (Journal, bouton Gazette).",
+				all: true
+			});
+		}
+		if (hour % 3 === 0 && hour >= 9 && hour <= 21) {
+			const b = broadcast(W);
+			if (b) {
+				C.radio.unshift({
+					h: hh,
+					...b
+				});
+				C.radio.length = Math.min(C.radio.length, 8);
+			}
+		}
+		if (hour >= 8 && hour <= 23) {
+			const p = npcPost(W);
+			if (p) C.posts.push(p);
+			if (C.posts.length > 40) C.posts.splice(0, C.posts.length - 40);
+		}
+		for (const p of C.posts.slice(-12)) {
+			const by = S.ents[p.by];
+			if (!by) continue;
+			for (let n = 0; n < 2; n++) {
+				const o = pick(S.ents);
+				if (o.id !== p.by && !isPlayer(o) && !p.likes.includes(o.id) && Math.random() < .25 + S.rel[o.id][p.by] / 120) {
+					p.likes.push(o.id);
+					if (isPlayer(by) && Math.random() < .5) W.addRel(o.id, by.id, 1);
+				}
+			}
+		}
+		for (let i = 0; i < ISLANDS.length; i++) {
+			const res = S.ents.filter((e) => !isPlayer(e) && islOfHome(e) === i && e.born === void 0);
+			if (wd === 0 && hour === 8) {
+				const top2 = res.slice().sort((a, b) => popularity(W, i, b.id) - popularity(W, i, a.id)).slice(0, 2).map((e) => e.id);
+				C.cands[i] = [.../* @__PURE__ */ new Set([...C.cands[i].filter((id) => isPlayer(S.ents[id])), ...top2])];
+				C.votes[i] = {};
+				if (i === 0) out.push({
+					t: "🗳️ La campagne est ouverte : élection des maires samedi midi. Passe en mairie pour voter ou te présenter.",
+					all: true
+				});
+			}
+			if ((wd === 5 && hour === 12 || C.first === hh) && C.cands[i].length) {
+				const tally = {};
+				for (const c of C.cands[i]) tally[c] = 0;
+				for (const v of res) {
+					let best = C.cands[i][0], bs = -1e9;
+					for (const c of C.cands[i]) {
+						const s = (c === v.id ? 60 : S.rel[v.id][c]) + Math.random() * 30;
+						if (s > bs) {
+							bs = s;
+							best = c;
+						}
+					}
+					tally[best]++;
+				}
+				for (const [, c] of Object.entries(C.votes[i])) if (c in tally) tally[c] += 3;
+				const win = +Object.entries(tally).sort((a, b) => b[1] - a[1])[0][0], tot = Object.values(tally).reduce((a, b) => a + b, 0);
+				C.mayors[i] = win;
+				C.cands[i] = [];
+				C.votes[i] = {};
+				out.push({
+					t: `👑 ${S.ents[win].name} est élu·e maire ${ISLANDS[i].a.replace("à ", "de ")} avec ${Math.round(tally[win] / Math.max(1, tot) * 100)} % des voix.`,
+					all: true
+				});
+				if (isPlayer(S.ents[win])) out.push({
+					t: "👑 Tu es maire ! Propose une loi en mairie.",
+					to: win
+				});
+			}
+			const m = C.mayors[i];
+			if (wd === 6 && hour === 10 && m >= 0 && !isPlayer(S.ents[m]) && !C.bill[i]) {
+				const law = pick(Object.keys(LAWS)), on = !C.laws[i].includes(law);
+				C.bill[i] = {
+					law,
+					on,
+					yes: [m],
+					no: [],
+					end: hh + 12
+				};
+				out.push({
+					t: `📜 ${S.ents[m].name}, maire ${ISLANDS[i].a.replace("à ", "de ")}, propose ${on ? "" : "d'abroger "}: ${LAWS[law].n}. Vote en mairie pendant 12 h.`,
+					all: true
+				});
+			}
+			const b = C.bill[i];
+			if (b && b.end <= hh) {
+				let yes = b.yes.length * 3, nn = b.no.length * 3;
+				for (const v of res) {
+					const like = b.law === "taxe" ? .35 - v.tr.gen * .1 : b.law === "couvrefeu" ? .3 + v.tr.loy * .3 : .55 + v.tr.rom * .2;
+					if (Math.random() < (b.on ? like : 1 - like)) yes++;
+					else nn++;
+				}
+				const pass = yes > nn;
+				if (pass) C.laws[i] = b.on ? [...C.laws[i], b.law] : C.laws[i].filter((l) => l !== b.law);
+				C.bill[i] = null;
+				out.push({
+					t: `📜 ${ISLANDS[i].n} : ${LAWS[b.law].n} ${pass ? b.on ? "adoptée" : "abrogée" : "rejetée"} (${yes} pour, ${nn} contre).`,
+					all: true
+				});
+			}
+			if (hour === 9 && hasLaw(W, i, "taxe")) for (const v of res) {
+				const t = Math.min(50, Math.round(v.gold * .02));
+				if (t > 0) {
+					v.gold -= t;
+					C.treasury[i] += t;
+				}
+			}
+			if (hour === 9 && m >= 0 && C.treasury[i] > 0) {
+				const pay = Math.round(C.treasury[i] / 2);
+				C.treasury[i] -= pay;
+				S.ents[m].gold += pay;
+				if (isPlayer(S.ents[m])) out.push({
+					t: `👑 Ton salaire de maire : ${money(pay)}.`,
+					to: m
+				});
+			}
+			if (hour === 19 && hasLaw(W, i, "fete")) for (let n = 0; n < res.length; n++) {
+				const a = pick(res), b2 = pick(res);
+				if (a.id !== b2.id) {
+					W.addRel(a.id, b2.id, 2);
+					W.addRel(b2.id, a.id, 2);
+				}
+			}
+		}
+	}
+	return out;
+}
 // src/ui/panels.ts
 var esc$1 = (s) => s.replace(/[&<>"]/g, (c) => ({
 	"&": "&amp;",
@@ -55869,7 +56409,8 @@ var TITLES = {
 	auction: "🔨 Salle des enchères",
 	school: "🎓 École",
 	shop: "🏪 Ma boutique",
-	shopbuy: "🛍️ Boutique"
+	shopbuy: "🛍️ Boutique",
+	hall: "🏛️ Mairie"
 };
 function panelHTML(k, W, e, _c) {
 	const S = W.S;
@@ -55977,7 +56518,63 @@ function panelHTML(k, W, e, _c) {
 		if (!o) return "<p class=\"note\">Cette boutique est fermée.</p>";
 		return `<p class="note">La boutique de ${esc$1(o.name)}. Tu as ${m$(e.gold)}.</p><ul class="rows">${Object.entries(o.shop || {}).map(([key, s]) => `<li><i>${ITEM[key].e}</i><div><b>${esc$1(ITEM[key].n)} ×${s.n}</b><small>vaut ${m$(ITEM[key].v)}</small></div>${btn("Acheter " + m$(s.p), "shopbuy", { item: key }, "good", e.gold < s.p)}</li>`).join("")}</ul>`;
 	}
+	if (k === "hall") {
+		const C = civ(W), isl = HALLS.indexOf(_c.place.n);
+		if (isl < 0) return "<p class=\"note\">Approche-toi d'une mairie.</p>";
+		const de = ISLANDS[isl].a.replace("à ", "de "), m = C.mayors[isl], mayor = m >= 0 ? S.ents[m] : null, mine = m === e.id, b = C.bill[isl], now = S.day * 24 + S.hour, wd = (S.day - 1) % 7;
+		const cands = C.cands[isl], my = C.votes[isl][e.id], law = (l) => `<li><i>${LAWS[l].e}</i><div><b>${LAWS[l].n}</b><small>${LAWS[l].d}</small></div>`;
+		return `<div class="stats"><div class="stat"><b>${mayor ? mine ? "Toi" : esc$1(mayor.name) : "Personne"}</b><small>maire ${de}</small></div><div class="stat"><b>${m$(C.treasury[isl])}</b><small>trésor de l'île</small></div><div class="stat"><b>${DAYS[wd]}</b><small>aujourd'hui</small></div></div>
+    <p class="note">La campagne ouvre le lundi à 8 h, on vote jusqu'au samedi midi. Ta voix compte triple. Le maire propose les lois et touche chaque matin la moitié du trésor.</p>
+    <h3>Élection</h3>${cands.length ? `<ul class="rows">${cands.map((c) => `<li><i>${c === e.id ? "🙋" : "🧑"}</i><div><b>${c === e.id ? "Toi" : esc$1(S.ents[c]?.name || "?")}</b><small>popularité ${Math.round(popularity(W, isl, c))}${my === c ? " · ton vote" : ""}</small></div>${btn(my === c ? "✓ Voté" : "Voter", "hall", {
+			op: "vote",
+			id: c
+		}, "good", my === c)}</li>`).join("")}</ul>` : "<p class=\"note\">Aucun candidat pour le moment.</p>"}
+    <div class="acts">${btn(`🗳️ Me présenter · ${m$(200)}`, "hall", { op: "run" }, "", cands.includes(e.id) || e.gold < 200)}</div>
+    <h3>Lois ${de}</h3>${C.laws[isl].length ? `<ul class="rows">${C.laws[isl].map((l) => law(l) + "</li>").join("")}</ul>` : "<p class=\"note\">Aucune loi en vigueur.</p>"}
+    ${b ? `<h3>Vote en cours</h3><ul class="rows">${law(b.law)}<small>${b.on ? "Adopter" : "Abroger"} cette loi · fin dans ${Math.max(1, Math.ceil(b.end - now))} h</small></li></ul><div class="acts">${btn("👍 Pour", "hall", {
+			op: "bill",
+			yes: true
+		}, "good", b.yes.includes(e.id))}${btn("👎 Contre", "hall", {
+			op: "bill",
+			yes: false
+		}, "", b.no.includes(e.id))}</div>` : ""}
+    ${mine && !b ? `<h3>Proposer une loi</h3><ul class="rows">${Object.keys(LAWS).map((l) => law(l) + btn(C.laws[isl].includes(l) ? "Abroger" : "Proposer", "hall", {
+			op: "propose",
+			law: l
+		}, "ghost") + "</li>").join("")}</ul>` : ""}`;
+	}
 	return "";
+}
+var DAYS = [
+	"Lundi",
+	"Mardi",
+	"Mercredi",
+	"Jeudi",
+	"Vendredi",
+	"Samedi",
+	"Dimanche"
+];
+/** onglets du Journal : gazette du matin, radio, réseau social */
+function civicHTML(f, W, e) {
+	const S = W.S, C = civ(W), now = S.day * 24 + S.hour, ago = (h) => {
+		const d = Math.max(0, Math.floor(now - h));
+		return d < 1 ? "à l'instant" : d < 24 ? `il y a ${d} h` : `il y a ${Math.floor(d / 24)} j`;
+	};
+	if (f === "gazette") {
+		const p = C.paper;
+		if (!p) return "<li class=\"sys\">La Gazette paraît chaque matin à 7 h. Reviens demain !</li>";
+		return `<li class="paper"><small>📰 La Gazette de l'archipel · jour ${p.day}</small><b>${esc$1(p.title)}</b></li>` + p.lines.slice(p.lines[0] === p.title ? 1 : 0).map((l) => `<li>${esc$1(l)}</li>`).join("");
+	}
+	if (f === "radio") {
+		if (!C.radio.length) return "<li class=\"sys\">📻 Radio Archipel émet toutes les 3 heures, de 9 h à 21 h. Un habitant y raconte sa journée.</li>";
+		return C.radio.map((r) => `<li class="gram"><div><b>📻 ${esc$1(S.ents[r.who]?.name || "?")}</b> ${esc$1(r.t)}<small>${ago(r.h)}</small></div><button class="ghost" data-say="${esc$1(r.t)}">🔊 Écouter</button></li>`).join("");
+	}
+	const posts = C.posts.slice().reverse();
+	if (!posts.length) return "<li class=\"sys\">Personne n'a encore rien publié. Lance-toi !</li>";
+	return posts.map((p) => {
+		const by = S.ents[p.by], liked = p.likes.includes(e.id);
+		return `<li class="gram ${p.by === e.id ? "you" : ""}"><i>${p.pic}</i><div><b>${p.by === e.id ? "Toi" : esc$1(by?.name || "?")}</b> ${esc$1(p.t)}<small>${ago(p.h)}</small></div><button class="${liked ? "good" : "ghost"}" data-do="like" data-arg='${JSON.stringify({ id: p.id })}'>❤️ ${p.likes.length}</button></li>`;
+	}).join("");
 }
 // src/render/chars.ts
 var MODELS = [
@@ -56550,6 +57147,7 @@ async function boot(data) {
 	S = data?.v === 3 ? data : load() || fresh();
 	const isNew = !S.started;
 	W = new World(S);
+	installCivic(W);
 	showIntro(isNew);
 	const step0 = (t) => {
 		const e = document.getElementById("progT");
@@ -56709,11 +57307,10 @@ cvs.addEventListener("wheel", (e) => {
 var npcT = 0;
 var saveT = 0;
 var pend = null;
-var night = () => S.hour >= 22 || S.hour < 6;
 function wander(i) {
 	const e = W.E(i);
 	let tx, tz;
-	if (night() && e.house !== void 0 && Math.random() < .8) {
+	if (bedtime(W, islOfHome(e)) && e.house !== void 0 && Math.random() < .8) {
 		const d = doorOf(e.house);
 		tx = d.x + R(-1, 1);
 		tz = d.z + R(-1, 1);
@@ -56755,6 +57352,14 @@ function step(dt) {
 	}
 	const G = guest();
 	for (const e of S.ents) {
+		if (jailed(W, e) && (!remote(e) || e.you)) {
+			const c = cellOf(e);
+			e.route = [];
+			e.x = e.tx = c.x;
+			e.z = e.tz = c.z;
+			e.rid = false;
+			continue;
+		}
 		if (remote(e)) {
 			interp(e);
 			continue;
@@ -56778,7 +57383,7 @@ function step(dt) {
 		}
 		if (!moveStep(e, sp, dt, col, walkable)) e.route = [];
 	}
-	if (!G) separate(S.ents, (i) => !S.ents[i].you && !isHeld(i), dt, col, walkable);
+	if (!G) separate(S.ents, (i) => !S.ents[i].you && !isHeld(i) && !jailed(W, S.ents[i]), dt, col, walkable);
 	netTick(dt);
 	smsTick(dt);
 	if (G) {
@@ -56832,6 +57437,12 @@ function step(dt) {
 			syncChars();
 			W.assignHouses(LOTS);
 		}
+	}
+	{
+		const cn = civicTick(W);
+		for (const n of cn) if (n.to === W.meId) toastText(n.t);
+		else if (n.all) news(n.t);
+		if (cn.length) civicChanged();
 	}
 	const pl = placeOf(m.x, m.z);
 	if (Math.hypot(pl.x - m.x, pl.z - m.z) < pl.r + 2) W.habit(pl.n, dt);
@@ -57136,9 +57747,19 @@ function journalAdd(ev, dist) {
 		$("jBadge").hidden = false;
 	}
 }
+var CIVIC_TABS = [
+	"gazette",
+	"radio",
+	"gram"
+];
 function renderJournal() {
+	$("gramForm").hidden = jFilter !== "gram";
+	if (CIVIC_TABS.includes(jFilter)) {
+		H("journal").h = civicHTML(jFilter, W, W.me());
+		return;
+	}
 	const L = journal.filter((j) => jFilter === "ile" || (jFilter === "moi" ? j.ev.you : j.ev.you || j.dist < 25)).slice(0, 60);
-	$("journal").innerHTML = L.length ? L.map((j) => `<li class="${j.ev.you ? "you" : ""}">${esc(j.ev.t)}<small>Jour ${j.ev.day}, ${String(Math.floor(j.ev.hour)).padStart(2, "0")} h${j.ev.place ? " · " + esc(j.ev.place) : ""}</small></li>`).join("") : `<li class="sys">${jFilter === "moi" ? "Rien ne t'est encore arrivé. Va voir les habitants !" : "Rien pour le moment."}</li>`;
+	H("journal").h = L.length ? L.map((j) => `<li class="${j.ev.you ? "you" : ""}">${esc(j.ev.t)}<small>Jour ${j.ev.day}, ${String(Math.floor(j.ev.hour)).padStart(2, "0")} h${j.ev.place ? " · " + esc(j.ev.place) : ""}</small></li>`).join("") : `<li class="sys">${jFilter === "moi" ? "Rien ne t'est encore arrivé. Va voir les habitants !" : "Rien pour le moment."}</li>`;
 }
 $("jFilter").addEventListener("click", (e) => {
 	const t = e.target.closest(".tab");
@@ -57146,6 +57767,28 @@ $("jFilter").addEventListener("click", (e) => {
 	jFilter = t.dataset.f;
 	$("jFilter").querySelectorAll(".tab").forEach((x) => x.classList.toggle("on", x === t));
 	renderJournal();
+});
+$("journal").addEventListener("click", (e) => {
+	const t = e.target.closest("button");
+	if (!t) return;
+	unlock();
+	if (t.dataset.say && "speechSynthesis" in window) {
+		speechSynthesis.cancel();
+		const u = new SpeechSynthesisUtterance(t.dataset.say);
+		u.lang = "fr-FR";
+		speechSynthesis.speak(u);
+		return;
+	}
+	if (t.dataset.do) runAct(t.dataset.do, JSON.parse(t.dataset.arg || "null"));
+});
+$("gramIn").addEventListener("keydown", (e) => e.stopPropagation());
+$("gramForm").addEventListener("submit", (e) => {
+	e.preventDefault();
+	const i = $("gramIn"), t = i.value.trim();
+	if (!t) return;
+	unlock();
+	runAct("post", { t });
+	i.value = "";
 });
 var rFilter = "tous";
 function renderRels() {
@@ -57356,7 +57999,19 @@ $("emotes").addEventListener("click", (e) => {
 	document.body.classList.remove("emoOn");
 });
 function refreshTags() {
-	for (const c of chars) c.refreshTag(c.e.you ? S.playerName : c.e.name, c.e.partner >= 0, !c.e.you && player(c.e));
+	for (const c of chars) c.refreshTag((isMayor(W, c.e.id) ? "👑 " : "") + (jailed(W, c.e) ? "⛓️ " : "") + (c.e.you ? S.playerName : c.e.name), c.e.partner >= 0, !c.e.you && player(c.e));
+}
+var civKey = "";
+/** maires, prisonniers, gazette : on rafraîchit ce qui en dépend */
+function civicChanged() {
+	const k = (S.civic?.mayors || []).join() + "|" + S.ents.filter((e) => jailed(W, e)).map((e) => e.id).join();
+	if (k !== civKey) {
+		civKey = k;
+		refreshTags();
+		spotKey = "";
+	}
+	if (pane === "journal" && CIVIC_TABS.includes(jFilter)) renderJournal();
+	if (panelK === "hall") renderPanel();
 }
 function relWord(v) {
 	return v > 60 ? "t'adore" : v > 25 ? "t'apprécie" : v > -10 ? "neutre" : v > -50 ? "se méfie de toi" : "te déteste";
@@ -57773,6 +58428,19 @@ var myCtx = () => {
 	return ctxOf(W, m, isleAt(m.x, m.z), new Set(S.chests || []));
 };
 function renderSpot() {
+	if (jailed(W, W.me()) && !paused) {
+		const me = W.me(), left = Math.max(1, Math.ceil(me.jail - (S.day * 24 + S.hour))), key = [
+			"jail",
+			left,
+			me.pleaded === me.jail,
+			me.gold >= 500
+		].join();
+		if (key === spotKey) return;
+		spotKey = key;
+		$("spot").hidden = false;
+		H("spot").h = `<b>⛓️ En prison</b><small>encore ${left} h au Château</small><button data-do="plead" ${me.pleaded === me.jail ? "disabled" : ""}>⚖️ Plaider au tribunal</button><button data-do="bail" class="good" ${me.gold < 500 ? "disabled" : ""}>🔓 Payer la caution (${money(500, true)})</button>`;
+		return;
+	}
 	const m = W.me(), p = placeOf(m.x, m.z), at = Math.hypot(p.x - m.x, p.z - m.z) < p.r + 4 && !paused;
 	const jobs = at ? JOBS.filter((j) => j.at.includes(p.n)) : [], shop = at && BIKE_SHOPS.includes(p.n) && !m.bike;
 	const c = myCtx(), acts = paused ? [] : available(c, m), tr = travellerOf(S.day), now = performance.now();
@@ -57807,6 +58475,7 @@ function did(r, k) {
 	if (!r.t) {
 		renderHud();
 		save();
+		civicChanged();
 		return;
 	}
 	toastText(r.t);
@@ -57829,6 +58498,7 @@ function did(r, k) {
 	renderBag();
 	syncChests();
 	save();
+	civicChanged();
 	if (panelK) {
 		renderPanel();
 		const el = $("pRes");
@@ -57848,6 +58518,10 @@ $("spot").addEventListener("click", (e) => {
 		if (!a || working) return;
 		if (a.ui) {
 			openPanel(k);
+			return;
+		}
+		if (k === "plead" || k === "bail") {
+			runAct(k, null);
 			return;
 		}
 		const quick = k === "buy" || k === "sellbag";
@@ -58843,10 +59517,12 @@ function applyState(src, full) {
 		"auctions",
 		"debts",
 		"album",
-		"famTies"
+		"famTies",
+		"civic"
 	]) S[k] = src[k];
 	for (const e of S.ents) e.you = e.id === W.meId;
 	syncChars();
+	civicChanged();
 }
 var chatCh = "monde";
 var unread = 0;
@@ -59060,6 +59736,9 @@ window.__double = {
 	forceWx: "",
 	get col() {
 		return col;
+	},
+	get net() {
+		return net;
 	},
 	chars: () => chars
 };
