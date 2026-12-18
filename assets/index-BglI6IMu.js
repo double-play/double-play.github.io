@@ -51218,6 +51218,41 @@ async function buildHouse(o) {
 	});
 	return g;
 }
+// src/render/seethrough.ts
+var seeU = {
+	uSee: { value: new Vector3(0, -999, 0) },
+	uSeeR: { value: 2.4 }
+};
+var done = /* @__PURE__ */ new WeakSet();
+function seeThrough(m) {
+	for (const mat of [].concat(m)) {
+		if (done.has(mat) || mat.isShaderMaterial) continue;
+		done.add(mat);
+		const prev = mat.onBeforeCompile, prevKey = mat.customProgramCacheKey?.bind(mat);
+		mat.onBeforeCompile = (sh, r) => {
+			prev?.call(mat, sh, r);
+			Object.assign(sh.uniforms, seeU);
+			sh.vertexShader = "varying vec3 vSeeW;\n" + sh.vertexShader.replace("#include <project_vertex>", `#include <project_vertex>
+        vec4 seeW = vec4(transformed, 1.);
+        #ifdef USE_INSTANCING
+          seeW = instanceMatrix * seeW;
+        #endif
+        vSeeW = (modelMatrix * seeW).xyz;`);
+			sh.fragmentShader = "uniform vec3 uSee; uniform float uSeeR; varying vec3 vSeeW;\n" + sh.fragmentShader.replace("void main() {", `void main() {
+        {
+          vec3 d = uSee - cameraPosition, w = vSeeW - cameraPosition; float L = dot(d, d), t = dot(w, d) / L;
+          if (t > 0. && t < .94 && vSeeW.y > uSee.y - .5) {
+            float r = length(w - d * t), R = uSeeR * (.55 + t * .6), k = clamp((R - r) / (R * .45), 0., 1.);
+            vec2 q = floor(mod(gl_FragCoord.xy, 4.));
+            float b = (mod(q.x + q.y * 2., 4.) * 4. + mod(q.x * 2. + q.y, 4.) + .5) / 16.;
+            if (k > b) discard;
+          }
+        }`);
+		};
+		mat.customProgramCacheKey = () => (prevKey ? prevKey() : "") + "|see";
+		mat.needsUpdate = true;
+	}
+}
 // src/render/merge.ts
 /** Fusionne les objets immobiles en quelques gros maillages (un par matière et par zone) : beaucoup moins d'appels de dessin. */
 function mergeStatics(root, scene, cell = 64) {
@@ -51232,7 +51267,7 @@ function mergeStatics(root, scene, cell = 64) {
 			return;
 		}
 		const p = new Vector3().setFromMatrixPosition(o.matrixWorld);
-		const m = mat, sig = m.map ? (o.userData.pack || m.map.uuid) + ":" + m.name : "c" + (m.color?.getHexString() ?? "") + (m.flatShading ? "f" : "") + m.side + (m.map ? m.map.uuid : "");
+		const m = mat, sig = m.map ? (o.userData.pack || m.map.uuid) + ":" + m.name + (m.color?.getHexString() ?? "") : "c" + (m.color?.getHexString() ?? "") + (m.flatShading ? "f" : "") + m.side + (m.map ? m.map.uuid : "");
 		const key = Math.floor(p.x / cell) + "," + Math.floor(p.z / cell) + "|" + mat.type + sig + "|" + (o.castShadow ? 1 : 0);
 		let g = o.geometry;
 		g = g.index ? g.toNonIndexed() : g.clone();
@@ -51266,6 +51301,7 @@ function mergeStatics(root, scene, cell = 64) {
 	for (const { mat, cast, geos } of groups.values()) {
 		const merged = mergeGeometries(geos, false);
 		if (!merged) continue;
+		seeThrough(mat);
 		const m = new Mesh(merged, mat);
 		m.castShadow = cast;
 		m.receiveShadow = true;
@@ -51539,6 +51575,7 @@ async function loadModel(url) {
 		u8.set(b0, o + 8);
 	}
 	const g = await loader.parseAsync(out, url.slice(0, url.lastIndexOf("/") + 1));
+	const tree = /tree|pine|palm|bush|plant/.test(url), pack = url.split("/").slice(-2)[0];
 	g.scene.traverse((c) => {
 		if (c.isMesh) for (const m of [].concat(c.material)) {
 			const mm = m;
@@ -51546,10 +51583,28 @@ async function loadModel(url) {
 				mm.metalness = 0;
 				mm.roughness = Math.max(.75, mm.roughness ?? 1);
 			}
+			const nc = pack === "nature" ? NATURE[mm.name] : void 0;
+			if (nc && mm.color) mm.color.set(nc);
+			if (tree && pack !== "nature" && mm.color && !/snow/.test(url)) mm.color.multiply(LEAF_TINT);
 		}
 	});
 	return g;
 }
+var NATURE = {
+	leafsGreen: "#5dbb45",
+	leafsDark: "#2f8f47",
+	grass: "#66c24a",
+	leafsFall: "#e8893a",
+	woodBark: "#8f5d3d",
+	woodBarkDark: "#6e4733",
+	wood: "#b07a50",
+	woodDark: "#7d5034",
+	stone: "#aab0b2",
+	stoneDark: "#808688",
+	dirt: "#9c6c46",
+	dirtDark: "#7a5338"
+};
+var LEAF_TINT = new Color(1.02, .98, .78);
 function loadGLB(path) {
 	if (!cache$1.has(path)) cache$1.set(path, loadModel("models/" + path.replace(/\.glb$/, ".json")));
 	return cache$1.get(path);
@@ -51620,6 +51675,11 @@ async function place(scene, path, x, z, o = {}) {
 	});
 	return m;
 }
+var TC = new Color();
+var hash2 = (x, z) => {
+	const s = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453;
+	return s - Math.floor(s);
+};
 async function scatter(scene, path, items, o = {}) {
 	if (!items.length) return;
 	const root = (await loadGLB(path)).scene;
@@ -51640,6 +51700,8 @@ async function scatter(scene, path, items, o = {}) {
 		const mat = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
 		const im = new InstancedMesh(mesh.geometry, o.sway ? swayMaterial(mat, o.sway) : mat, list.length);
 		im.name = path;
+		const big = /tree|pine|palm/.test(path);
+		if (big) seeThrough(im.material);
 		list.forEach((it, k) => {
 			const s = it.s ?? (it.h ? it.h / size.y : 1);
 			E.set(it.tilt ?? 0, it.rot ?? 0, 0, "YXZ");
@@ -51648,6 +51710,11 @@ async function scatter(scene, path, items, o = {}) {
 			Sc.setScalar(s);
 			M.compose(P, Q, Sc).multiply(mesh.matrixWorld);
 			im.setMatrixAt(k, M);
+			if (big) {
+				const v = hash2(it.x, it.z);
+				TC.setRGB(.86 + v * .2, .9 + v * 7.3 % 1 * .16, .84 + v * 3.1 % 1 * .14);
+				im.setColorAt(k, TC);
+			}
 		});
 		im.castShadow = o.cast !== false;
 		im.receiveShadow = true;
@@ -53621,8 +53688,8 @@ var Stage = class {
 	/** heure 0-24 : soleil, couleurs du ciel, lampes */
 	setTime(hour, t, dt = .016) {
 		const sunUp = Math.sin((hour - 6) / 12 * Math.PI);
-		const day = MathUtils.smoothstep(sunUp, -.15, .25);
-		const dusk = Math.max(0, 1 - Math.abs(sunUp - .05) / .3) * (hour > 12 ? 1 : .6);
+		const day = MathUtils.smoothstep(sunUp, -.42, .22);
+		const dusk = Math.max(0, 1 - Math.abs(sunUp + .02) / .42) * (hour > 12 ? 1 : .6);
 		this.night = 1 - day;
 		this.day = day;
 		const ang = (hour - 6) / 12 * Math.PI;
@@ -53631,10 +53698,10 @@ var Stage = class {
 		const cDay = new Color("#fff3dd"), cDusk = new Color("#ff9a52"), cNight = new Color("#7f95ff");
 		this.sun.color.copy(cNight).lerp(cDay, day).lerp(cDusk, dusk * .8);
 		this.sunCol.copy(this.sun.color);
-		this.sun.intensity = (.45 + day * 2.3) * (1 - this.wxDim * .75);
-		this.hemi.intensity = (.5 + day * .7) * (1 - this.wxDim * .25);
-		this.hemi.color.set("#3a4a8a").lerp(new Color("#bde8ff"), day);
-		this.hemi.groundColor.set("#1d2b3a").lerp(new Color("#6a8f4e"), day);
+		this.sun.intensity = (.7 + day * 2.1) * (1 - this.wxDim * .75);
+		this.hemi.intensity = (.8 + day * .4) * (1 - this.wxDim * .25);
+		this.hemi.color.set("#5468b0").lerp(new Color("#bde8ff"), day);
+		this.hemi.groundColor.set("#2a3b52").lerp(new Color("#6a8f4e"), day);
 		const top = new Color("#050a24").lerp(new Color("#2f9be0"), day), bot = new Color("#16244f").lerp(new Color("#c4f1ff"), day).lerp(new Color("#ffae78"), dusk * .75);
 		this.skyU.top.value.copy(top);
 		this.skyU.bot.value.copy(bot);
@@ -53651,7 +53718,7 @@ var Stage = class {
 		}
 		this.scene.fog.color.copy(bot);
 		this.stars.material.opacity = this.night * .95;
-		this.renderer.toneMappingExposure = .95 + day * .15;
+		this.renderer.toneMappingExposure = 1.02 + day * .06;
 		this.bloom.strength = .18 + this.night * .75;
 		this.bloom.threshold = .92 - this.night * .35;
 		this.glowMat.opacity = Math.max(0, this.night - .15) * (.9 + Math.sin(t * 7) * .05);
@@ -65037,6 +65104,522 @@ function syncHomes(scene, ents, nameOf, gardenOf) {
 function homesNear(x, z) {
 	for (const m of made.values()) m.sign.style.visibility = Math.hypot(m.x - x, m.z - z) < 26 ? "" : "hidden";
 }
+// src/render/chars.ts
+var MODELS = [
+	"female-a",
+	"female-b",
+	"female-c",
+	"female-d",
+	"female-e",
+	"female-f",
+	"male-a",
+	"male-b",
+	"male-c",
+	"male-d",
+	"male-e",
+	"male-f"
+];
+var HEIGHT = 1.5;
+var bikeMats = /* @__PURE__ */ new Map();
+var BIKE_COL = [
+	"#e63946",
+	"#2a9d8f",
+	"#f4a261",
+	"#457b9d",
+	"#8e44ad",
+	"#2ecc71"
+];
+function bikeMat(id) {
+	const k = id < 0 ? -1 : id % BIKE_COL.length;
+	if (!bikeMats.has(k)) bikeMats.set(k, new MeshStandardMaterial({
+		color: k < 0 ? "#22252b" : BIKE_COL[k],
+		roughness: .5,
+		metalness: .2
+	}));
+	return bikeMats.get(k);
+}
+var loaded = {};
+async function loadModels() {
+	await Promise.all(MODELS.map(async (m, i) => {
+		loaded[i] = await loadGLB(`mini-characters/character-${m}.glb`);
+	}));
+}
+var ONCE = /* @__PURE__ */ new Set([
+	"emote-yes",
+	"emote-no",
+	"attack-melee-right",
+	"attack-kick-right",
+	"interact-right",
+	"pick-up",
+	"jump"
+]);
+var blobMat = null;
+function blob() {
+	if (!blobMat) {
+		const c = document.createElement("canvas");
+		c.width = c.height = 64;
+		const x = c.getContext("2d");
+		const g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+		g.addColorStop(0, "rgba(0,0,0,.55)");
+		g.addColorStop(.55, "rgba(0,0,0,.28)");
+		g.addColorStop(1, "rgba(0,0,0,0)");
+		x.fillStyle = g;
+		x.fillRect(0, 0, 64, 64);
+		blobMat = new MeshBasicMaterial({
+			map: new CanvasTexture(c),
+			transparent: true,
+			depthWrite: false,
+			polygonOffset: true,
+			polygonOffsetFactor: -2
+		});
+	}
+	const m = new Mesh(new PlaneGeometry(1.1, 1.1).rotateX(-Math.PI / 2), blobMat);
+	m.position.y = .04;
+	m.renderOrder = 1;
+	return m;
+}
+/** liseré lumineux sur le contour des personnages : ils se détachent du décor, de jour comme de nuit */
+var rimU = { value: new Color(.35, .32, .28) };
+var rimmed = /* @__PURE__ */ new WeakSet();
+function rim(m) {
+	if (rimmed.has(m)) return;
+	rimmed.add(m);
+	const prev = m.onBeforeCompile;
+	m.onBeforeCompile = (sh, r) => {
+		prev?.call(m, sh, r);
+		sh.uniforms.uRim = rimU;
+		sh.fragmentShader = "uniform vec3 uRim;\n" + sh.fragmentShader.replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
+    float rimF = 1. - abs(dot(normalize(vViewPosition), normal)); totalEmissiveRadiance += uRim * pow(rimF, 3.);`);
+	};
+	m.customProgramCacheKey = () => "rim";
+	m.needsUpdate = true;
+}
+var bx = (w, h, d) => new BoxGeometry(w, h, d);
+var cy = (a, b, h, n = 14) => new CylinderGeometry(a, b, h, n);
+var sp = (r) => new SphereGeometry(r, 10, 8);
+/** accessoires : chapeaux (posés sur la tête) et objets portés dans le dos */
+/** coiffure posée sur la tête (cachée sous un chapeau) */
+function hairMesh(k, col) {
+	const g = new Group(), cap = () => part(new SphereGeometry(.3, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), col, 0, 1.3, -.02);
+	if (k === 1) for (let i = 0; i < 5; i++) g.add(part(bx(.08, .16 - Math.abs(i - 2) * .03, .1), col, 0, 1.51, -.2 + i * .1));
+	else if (k === 2) g.add(cap(), part(sp(.13), col, 0, 1.55, -.08));
+	else if (k === 3) g.add(cap(), part(bx(.56, .5, .1), col, 0, 1.0899999999999999, -.27), part(bx(.08, .4, .3), col, -.29, 1.14, -.1), part(bx(.08, .4, .3), col, .29, 1.14, -.1));
+	else if (k === 4) g.add(part(sp(.37), col, 0, 1.3699999999999999, -.05));
+	else if (k === 5) g.add(cap(), part(sp(.12), col, -.36, 1.25, -.02), part(sp(.12), col, .36, 1.25, -.02));
+	return g;
+}
+/** détail du visage : lunettes, moustache, barbe, joues */
+function faceMesh(k) {
+	const g = new Group(), Z = .285;
+	if (k === 1) {
+		for (const x of [-.11, .11]) {
+			const r = part(new TorusGeometry(.075, .016, 6, 14), "#222222", x, 1.17, Z);
+			g.add(r);
+		}
+		g.add(part(bx(.07, .02, .02), "#222222", 0, 1.17, Z));
+	} else if (k === 2) g.add(part(bx(.15, .09, .03), "#111111", -.11, 1.17, Z), part(bx(.15, .09, .03), "#111111", .11, 1.17, Z), part(bx(.08, .02, .02), "#111111", 0, 1.19, Z));
+	else if (k === 3) g.add(part(bx(.24, .045, .04), "#4a3222", 0, 1.04, Z));
+	else if (k === 4) g.add(part(bx(.3, .17, .07), "#4a3222", 0, .97, .255), part(bx(.24, .045, .04), "#4a3222", 0, 1.04, Z));
+	else if (k === 5) g.add(part(sp(.05), "#ff8fa3", -.18, 1.0699999999999998, .24499999999999997), part(sp(.05), "#ff8fa3", .18, 1.0699999999999998, .24499999999999997));
+	return g;
+}
+function wearMesh(k) {
+	const g = new Group(), GOLD = "#f2c230";
+	switch (k) {
+		case "paille":
+			g.add(part(cy(.44, .44, .03, 18), "#e8c96a", 0, 1.45), part(cy(.2, .25, .17), "#e8c96a", 0, 1.54), part(cy(.255, .255, .05), "#b5533c", 0, 1.49));
+			break;
+		case "haut":
+			g.add(part(cy(.36, .36, .03, 18), "#222222", 0, 1.45), part(cy(.21, .21, .36), "#222222", 0, 1.64), part(cy(.215, .215, .06), "#c0392b", 0, 1.5));
+			break;
+		case "casquette":
+			g.add(part(new SphereGeometry(.29, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), "#d2453b", 0, 1.33), part(bx(.34, .03, .24), "#d2453b", 0, 1.3699999999999999, .34));
+			break;
+		case "bonnet":
+			g.add(part(new ConeGeometry(.28, .38, 14), "#d2453b", 0, 1.6), part(cy(.29, .29, .09), "#ffffff", 0, 1.43), part(sp(.08), "#ffffff", 0, 1.81));
+			break;
+		case "sorcier":
+			g.add(part(cy(.42, .42, .03, 18), "#5b3fa0", 0, 1.45), part(new ConeGeometry(.25, .62, 14), "#5b3fa0", 0, 1.77), part(cy(.255, .255, .05), GOLD, 0, 1.5));
+			break;
+		case "couronne":
+			g.add(part(cy(.23, .21, .13), GOLD, 0, 1.5, 0, .25));
+			for (let i = 0; i < 6; i++) {
+				const a = i / 6 * Math.PI * 2;
+				g.add(part(new ConeGeometry(.045, .13, 6), GOLD, Math.cos(a) * .2, 1.6199999999999999, Math.sin(a) * .2, .25));
+			}
+			g.add(part(sp(.045), "#e2574c", 0, 1.51, .23));
+			break;
+		case "aureole": {
+			const t = part(new TorusGeometry(.21, .03, 8, 22), "#ffe27a", 0, 1.73, 0, 1.6);
+			t.rotation.x = Math.PI / 2;
+			g.add(t);
+			break;
+		}
+		case "fleur":
+			g.add(part(sp(.05), "#ffd166", .24, 1.35, .14));
+			for (let i = 0; i < 5; i++) {
+				const a = i / 5 * Math.PI * 2;
+				g.add(part(sp(.05), "#ff8fab", .24 + Math.cos(a) * .07, 1.35 + Math.sin(a) * .07, .13));
+			}
+			break;
+		case "sac":
+			g.add(part(bx(.34, .38, .17), "#8a5a33", 0, .74, -.24), part(bx(.36, .12, .19), "#5d4037", 0, .9, -.24), part(bx(.2, .14, .04), "#c98a4a", 0, .68, -.34));
+			break;
+		case "cape": {
+			const c = part(bx(.5, .7, .03), "#c0392b", 0, .62, -.22);
+			c.rotation.x = .14;
+			g.add(c, part(bx(.5, .06, .1), GOLD, 0, .98, -.14));
+			break;
+		}
+		case "ailes": for (const s of [-1, 1]) {
+			const w = part(sp(.26), "#ffffff", s * .3, .92, -.22, .15);
+			w.scale.set(1, .6, .14);
+			w.rotation.z = s * -.55;
+			g.add(w);
+		}
+	}
+	return g;
+}
+var Char = class Char {
+	e;
+	acc = new Group();
+	look;
+	lookKey = "{}";
+	size = 1;
+	boat;
+	/** en mer : une barque ou un voilier sous les pieds */
+	setBoat(on) {
+		if (this.boat) {
+			this.root.remove(this.boat);
+			this.boat = void 0;
+			this.model.position.y = 0;
+		}
+		if (!on) return;
+		const g = new Group(), W = "#9a6b3f", big = this.e.boat === "voilier";
+		g.add(part(bx(1.1, .35, 2.6), W, 0, .1, 0), part(bx(.8, .35, .7), W, 0, .1, 1.5), part(bx(.5, .3, .5), W, 0, .12, 2), part(bx(1.2, .08, 2.7), "#6b4a2f", 0, .3, 0), part(bx(.9, .08, .3), "#c9a27a", 0, .36, -.6));
+		if (big) {
+			g.add(part(cy(.05, .06, 3.4, 6), "#5d4037", 0, 1.9, .4));
+			const s = part(new ConeGeometry(1.1, 2.6, 3), "#f4f4f4", 0, 2.1, -.2);
+			s.rotation.y = Math.PI / 6;
+			s.scale.z = .15;
+			g.add(s, part(bx(.5, .3, .02), "#e2574c", .28, 3.5, .4));
+		} else {
+			const o = part(cy(.03, .03, 2, 6), "#5d4037", .75, .45, 0);
+			o.rotation.z = 1.2;
+			const o2 = part(cy(.03, .03, 2, 6), "#5d4037", -.75, .45, 0);
+			o2.rotation.z = -1.2;
+			g.add(o, o2);
+		}
+		this.boat = g;
+		this.root.add(g);
+		this.model.position.y = .28;
+	}
+	/** accessoires, teinte et taille choisis par le joueur */
+	setLook(l, force = false) {
+		const key = JSON.stringify(l || {});
+		if (key === this.lookKey && !force) return;
+		this.lookKey = key;
+		this.look = l;
+		this.acc.clear();
+		if (l?.hat) this.acc.add(wearMesh(l.hat));
+		if (l?.back) this.acc.add(wearMesh(l.back));
+		if (l?.hair && !l.hat) this.acc.add(hairMesh(l.hair, HAIRC[l.hairC || 0] || HAIRC[0]));
+		if (l?.face) this.acc.add(faceMesh(l.face));
+		this.size = SIZES[l?.size ?? 1]?.s || 1;
+		this.root.scale.setScalar(this.grow * this.size);
+		const tint = TINTS[l?.tint || 0] || "#ffffff";
+		this.model.traverse((c) => {
+			if (!c.isMesh) return;
+			c.userData.m0 ??= c.material;
+			if (c.material !== c.userData.m0) c.material.dispose();
+			if (tint === "#ffffff") c.material = c.userData.m0;
+			else {
+				c.material = c.userData.m0.clone();
+				c.material.color.multiply(new Color(tint));
+				rimmed.delete(c.material);
+				rim(c.material);
+			}
+		});
+	}
+	/** geste animé (toupie, disco, salut, sauts, bravo, sieste) joué par-dessus l'animation */
+	gest = "";
+	gestT = 0;
+	gestD = 1;
+	startGest(k, secs) {
+		if (this.boat || this.bike) return;
+		this.gest = k;
+		this.gestT = this.gestD = secs;
+	}
+	gesture(dt, t) {
+		if (this.gestT <= 0) return;
+		this.gestT -= dt;
+		const u = 1 - Math.max(0, this.gestT) / this.gestD, m = this.model, a = this.acc;
+		let rx = 0, rz = 0, y = 0;
+		if (this.gest === "spin") this.facing += dt * 11;
+		else if (this.gest === "disco") {
+			rz = Math.sin(t * 9) * .28;
+			y = Math.abs(Math.sin(t * 9)) * .12;
+		} else if (this.gest === "bow") rx = Math.sin(u * Math.PI) * .8;
+		else if (this.gest === "hops") y = Math.abs(Math.sin(t * 8)) * .45;
+		else if (this.gest === "clap") {
+			rz = Math.sin(t * 22) * .07;
+			y = Math.abs(Math.sin(t * 11)) * .06;
+		} else if (this.gest === "nap") {
+			rx = -1.45 * Math.min(1, u * 8, (1 - u) * 8);
+			y = .22 * Math.min(1, u * 8, (1 - u) * 8);
+		}
+		if (this.gestT <= 0 || this.boat || this.bike) {
+			rx = rz = y = 0;
+			this.gestT = 0;
+		}
+		m.rotation.x = a.rotation.x = rx;
+		m.rotation.z = a.rotation.z = rz;
+		if (!this.boat && !this.bike) {
+			m.position.y = y;
+			a.position.y = y;
+		}
+	}
+	/** jour de jeu courant (pour la taille des enfants) */
+	static day = 0;
+	grow = 1;
+	root = new Group();
+	model;
+	mixer;
+	acts = {};
+	cur = "";
+	lock = 0;
+	facing = 0;
+	spd = 0;
+	tag;
+	bubble;
+	bubbleT = 0;
+	ring;
+	constructor(e, scene) {
+		this.e = e;
+		this.setModel(e.model);
+		scene.add(this.root);
+		this.root.add(blob());
+		this.root.add(this.acc);
+		this.tag = document.createElement("div");
+		this.tag.className = "tag" + (e.you ? " you" : "");
+		const lab = new CSS2DObject(this.tag);
+		lab.position.y = 1.95;
+		this.root.add(lab);
+		this.bubble = document.createElement("div");
+		this.bubble.className = "bubble";
+		const bo = new CSS2DObject(this.bubble);
+		bo.position.y = 2.55;
+		this.root.add(bo);
+		this.setYou(!!e.you);
+		this.root.position.set(e.x, walkY(e.x, e.z), e.z);
+		this.refreshTag();
+	}
+	setModel(i) {
+		if (this.model) this.root.remove(this.model);
+		const g = loaded[i] || loaded[0];
+		this.model = clone(g.scene);
+		const s = HEIGHT / new Box3().setFromObject(this.model).getSize(new Vector3()).y;
+		this.model.scale.setScalar(s);
+		this.model.traverse((c) => {
+			if (c.isMesh) {
+				c.castShadow = true;
+				c.receiveShadow = false;
+				c.frustumCulled = false;
+				for (const m of [].concat(c.material)) rim(m);
+			}
+		});
+		this.root.add(this.model);
+		this.mixer = new AnimationMixer(this.model);
+		this.acts = {};
+		this.cur = "";
+		for (const clip of g.animations) {
+			const a = this.mixer.clipAction(clip);
+			this.acts[clip.name] = a;
+			if (ONCE.has(clip.name)) {
+				a.setLoop(LoopOnce, 1);
+				a.clampWhenFinished = true;
+			}
+		}
+		this.play("idle");
+		if (this.lookKey !== "{}") this.setLook(this.look, true);
+	}
+	play(name, fade = .18) {
+		const a = this.acts[name];
+		if (!a || this.cur === name && !ONCE.has(name)) return;
+		const prev = this.acts[this.cur];
+		a.reset().setEffectiveWeight(1).fadeIn(fade).play();
+		if (prev && prev !== a) prev.fadeOut(fade);
+		this.cur = name;
+		if (ONCE.has(name)) this.lock = a.getClip().duration * .95;
+	}
+	say(icon, secs = 2.2, text = false) {
+		this.bubble.textContent = icon;
+		this.bubble.classList.toggle("txt", text);
+		this.bubble.classList.add("on");
+		this.bubbleT = secs;
+	}
+	face(x, z) {
+		this.facing = Math.atan2(x - this.root.position.x, z - this.root.position.z);
+	}
+	near = true;
+	skip = 0;
+	/** anneau et étiquette rouges : c'est toi */
+	setYou(on) {
+		this.tag.classList.toggle("you", on);
+		if (on && !this.ring) {
+			this.ring = new Mesh(new RingGeometry(.42, .55, 32).rotateX(-Math.PI / 2), new MeshBasicMaterial({
+				color: "#ff5a4e",
+				transparent: true,
+				opacity: .9
+			}));
+			this.ring.position.y = .03;
+			this.root.add(this.ring);
+		} else if (!on && this.ring) {
+			this.root.remove(this.ring);
+			this.ring = void 0;
+		}
+	}
+	dispose() {
+		this.root.parent?.remove(this.root);
+		this.tag.remove();
+		this.bubble.remove();
+	}
+	setLabel(on) {
+		if (on !== this.near) {
+			this.near = on;
+			this.tag.style.visibility = on ? "" : "hidden";
+		}
+	}
+	refreshTag(name, partnerHeart = false, player = false) {
+		this.tag.classList.toggle("pl", player);
+		this.tag.textContent = (player ? "🎮 " : "") + (name ?? this.e.name) + (partnerHeart ? " ♥" : "") + ((this.e.dnd || 0) > Date.now() ? " 🔕" : "");
+	}
+	bike;
+	wheels = [];
+	setBike(on) {
+		if (this.bike) {
+			this.root.remove(this.bike);
+			this.bike = void 0;
+			this.wheels = [];
+			this.model.position.y = 0;
+		}
+		if (!on) return;
+		if (this.e.horse) {
+			const g = new Group(), C = [
+				"#8b5a2b",
+				"#5a3a1c",
+				"#c9a27a",
+				"#3b3b3b"
+			][this.e.id % 4], D = "#2b1d14";
+			g.add(part(bx(.5, .5, 1.25), C, 0, .9, 0), part(bx(.26, .6, .3), C, 0, 1.3, .6), part(bx(.28, .28, .5), C, 0, 1.6, .82), part(bx(.08, .5, .5), D, 0, 1.42, .44), part(bx(.1, .5, .1), D, 0, .85, -.68));
+			for (const [x, z] of [
+				[-.17, .45],
+				[.17, .45],
+				[-.17, -.45],
+				[.17, -.45]
+			]) g.add(part(cy(.07, .06, .68, 6), C, x, .34, z));
+			g.add(part(bx(.1, .12, .06), D, -.1, 1.8, .7), part(bx(.1, .12, .06), D, .1, 1.8, .7));
+			if (this.e.cart) {
+				g.add(part(bx(.9, .35, 1.1), "#8a5a33", 0, .62, -1.75), part(bx(.06, .06, .7), "#5d4037", -.2, .7, -.95), part(bx(.06, .06, .7), "#5d4037", .2, .7, -.95));
+				for (const x of [-.5, .5]) {
+					const w = part(new TorusGeometry(.3, .05, 6, 14), D, x, .32, -1.75);
+					w.rotation.y = Math.PI / 2;
+					g.add(w);
+					this.wheels.push(w);
+				}
+			}
+			this.bike = g;
+			this.root.add(g);
+			this.model.position.y = .78;
+			return;
+		}
+		const g = new Group(), frame = bikeMat(this.e.id), dark = bikeMat(-1);
+		for (const z of [-.46, .46]) {
+			const w = new Mesh(new TorusGeometry(.3, .05, 6, 16), dark);
+			w.rotation.y = Math.PI / 2;
+			w.position.set(0, .34, z);
+			const hub = new Mesh(new CylinderGeometry(.05, .05, .08, 6), frame);
+			hub.rotation.z = Math.PI / 2;
+			w.add(hub);
+			g.add(w);
+			this.wheels.push(w);
+		}
+		const bar = (len, x, y, z, rx) => {
+			const m = new Mesh(new CylinderGeometry(.03, .03, len, 6), frame);
+			m.position.set(x, y, z);
+			m.rotation.x = rx;
+			g.add(m);
+		};
+		bar(.95, 0, .6, 0, Math.PI / 2);
+		bar(.5, 0, .55, -.25, .6);
+		bar(.45, 0, .62, .38, -.3);
+		const seat = new Mesh(new BoxGeometry(.14, .05, .24), dark);
+		seat.position.set(0, .82, -.22);
+		g.add(seat);
+		const hb = new Mesh(new CylinderGeometry(.025, .025, .5, 6), dark);
+		hb.rotation.z = Math.PI / 2;
+		hb.position.set(0, .86, .42);
+		g.add(hb);
+		g.traverse((c) => {
+			if (c.isMesh) c.castShadow = true;
+		});
+		this.bike = g;
+		this.root.add(g);
+		this.model.position.y = .32;
+	}
+	update(dt, t) {
+		const e = this.e, p = this.root.position;
+		const dx = e.x - p.x, dz = e.z - p.z, raw = Math.hypot(dx, dz) / Math.max(dt, .001);
+		p.x = e.x;
+		p.z = e.z;
+		if (!!e.sail !== !!this.boat) this.setBoat(!!e.sail);
+		if (this.boat) {
+			this.boat.rotation.y = this.model.rotation.y;
+			this.boat.rotation.z = Math.sin(t * 1.7 + e.id) * .05;
+		}
+		const gy = e.sail ? -.12 + Math.sin(t * 1.3 + e.id) * .04 : walkY(e.x, e.z);
+		p.y = raw > 12 || Math.abs(gy - p.y) > 1.5 ? gy : p.y + (gy - p.y) * Math.min(1, dt * 14);
+		if (raw > 12) this.spd = 0;
+		else this.spd += (raw - this.spd) * Math.min(1, dt * 7);
+		const sp = this.spd;
+		const gr = e.born === void 0 ? 1 : Char.day - e.born < 7 ? .58 : Char.day - e.born < 14 ? .8 : 1;
+		if (gr !== this.grow) {
+			this.grow = gr;
+			this.root.scale.setScalar(gr * this.size);
+		}
+		if (!!e.rid !== !!this.bike) this.setBike(!!e.rid);
+		if (this.bike) {
+			this.bike.rotation.y = this.model.rotation.y;
+			for (const w of this.wheels) w.rotation.x += sp * dt / .32;
+		}
+		if (raw <= 12 && raw > .4 && sp > .3) this.facing = Math.atan2(dx, dz);
+		let d = this.facing - this.model.rotation.y;
+		d = Math.atan2(Math.sin(d), Math.cos(d));
+		this.model.rotation.y += d * Math.min(1, dt * 12);
+		this.acc.rotation.y = this.model.rotation.y;
+		this.gesture(dt, t);
+		if (this.lock > 0) this.lock -= dt;
+		else {
+			const c = this.cur, run = c === "sprint" ? sp > 3.1 : sp > 3.9, walk = c === "walk" || c === "sprint" ? sp > .18 : sp > .45;
+			this.play(this.boat ? "idle" : this.bike ? "drive" : run ? "sprint" : walk ? "walk" : "idle");
+			const a = this.acts[this.cur];
+			if (a && (this.cur === "walk" || this.cur === "sprint")) a.timeScale = MathUtils.clamp(sp / (this.cur === "walk" ? 1.9 : 5.4), .6, 1.5);
+		}
+		this.skip += dt;
+		if (this.near || this.skip > .1) {
+			this.mixer.update(this.skip);
+			this.skip = 0;
+		}
+		if (this.bubbleT > 0) {
+			this.bubbleT -= dt;
+			if (this.bubbleT <= 0) this.bubble.classList.remove("on");
+		}
+		if (this.ring) {
+			const s = 1 + Math.sin(t * 4) * .08;
+			this.ring.scale.set(s, 1, s);
+		}
+	}
+};
 // src/render/isles.ts
 var box = (w, h, d) => new BoxGeometry(w, h, d);
 var cyl = (a, b, h, n = 10) => new CylinderGeometry(a, b, h, n);
@@ -65239,503 +65822,6 @@ function syncWorks(scene, S) {
 	});
 	scene.add(workGrp);
 }
-// src/render/chars.ts
-var MODELS = [
-	"female-a",
-	"female-b",
-	"female-c",
-	"female-d",
-	"female-e",
-	"female-f",
-	"male-a",
-	"male-b",
-	"male-c",
-	"male-d",
-	"male-e",
-	"male-f"
-];
-var HEIGHT = 1.5;
-var bikeMats = /* @__PURE__ */ new Map();
-var BIKE_COL = [
-	"#e63946",
-	"#2a9d8f",
-	"#f4a261",
-	"#457b9d",
-	"#8e44ad",
-	"#2ecc71"
-];
-function bikeMat(id) {
-	const k = id < 0 ? -1 : id % BIKE_COL.length;
-	if (!bikeMats.has(k)) bikeMats.set(k, new MeshStandardMaterial({
-		color: k < 0 ? "#22252b" : BIKE_COL[k],
-		roughness: .5,
-		metalness: .2
-	}));
-	return bikeMats.get(k);
-}
-var loaded = {};
-async function loadModels() {
-	await Promise.all(MODELS.map(async (m, i) => {
-		loaded[i] = await loadGLB(`mini-characters/character-${m}.glb`);
-	}));
-}
-var ONCE = /* @__PURE__ */ new Set([
-	"emote-yes",
-	"emote-no",
-	"attack-melee-right",
-	"attack-kick-right",
-	"interact-right",
-	"pick-up",
-	"jump"
-]);
-var blobMat = null;
-function blob() {
-	if (!blobMat) {
-		const c = document.createElement("canvas");
-		c.width = c.height = 64;
-		const x = c.getContext("2d");
-		const g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
-		g.addColorStop(0, "rgba(0,0,0,.55)");
-		g.addColorStop(.55, "rgba(0,0,0,.28)");
-		g.addColorStop(1, "rgba(0,0,0,0)");
-		x.fillStyle = g;
-		x.fillRect(0, 0, 64, 64);
-		blobMat = new MeshBasicMaterial({
-			map: new CanvasTexture(c),
-			transparent: true,
-			depthWrite: false,
-			polygonOffset: true,
-			polygonOffsetFactor: -2
-		});
-	}
-	const m = new Mesh(new PlaneGeometry(1.1, 1.1).rotateX(-Math.PI / 2), blobMat);
-	m.position.y = .04;
-	m.renderOrder = 1;
-	return m;
-}
-var bx = (w, h, d) => new BoxGeometry(w, h, d);
-var cy = (a, b, h, n = 14) => new CylinderGeometry(a, b, h, n);
-var sp = (r) => new SphereGeometry(r, 10, 8);
-/** accessoires : chapeaux (posés sur la tête) et objets portés dans le dos */
-/** coiffure posée sur la tête (cachée sous un chapeau) */
-function hairMesh(k, col) {
-	const g = new Group(), cap = () => part(new SphereGeometry(.3, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), col, 0, 1.3, -.02);
-	if (k === 1) for (let i = 0; i < 5; i++) g.add(part(bx(.08, .16 - Math.abs(i - 2) * .03, .1), col, 0, 1.51, -.2 + i * .1));
-	else if (k === 2) g.add(cap(), part(sp(.13), col, 0, 1.55, -.08));
-	else if (k === 3) g.add(cap(), part(bx(.56, .5, .1), col, 0, 1.0899999999999999, -.27), part(bx(.08, .4, .3), col, -.29, 1.14, -.1), part(bx(.08, .4, .3), col, .29, 1.14, -.1));
-	else if (k === 4) g.add(part(sp(.37), col, 0, 1.3699999999999999, -.05));
-	else if (k === 5) g.add(cap(), part(sp(.12), col, -.36, 1.25, -.02), part(sp(.12), col, .36, 1.25, -.02));
-	return g;
-}
-/** détail du visage : lunettes, moustache, barbe, joues */
-function faceMesh(k) {
-	const g = new Group(), Z = .285;
-	if (k === 1) {
-		for (const x of [-.11, .11]) {
-			const r = part(new TorusGeometry(.075, .016, 6, 14), "#222222", x, 1.17, Z);
-			g.add(r);
-		}
-		g.add(part(bx(.07, .02, .02), "#222222", 0, 1.17, Z));
-	} else if (k === 2) g.add(part(bx(.15, .09, .03), "#111111", -.11, 1.17, Z), part(bx(.15, .09, .03), "#111111", .11, 1.17, Z), part(bx(.08, .02, .02), "#111111", 0, 1.19, Z));
-	else if (k === 3) g.add(part(bx(.24, .045, .04), "#4a3222", 0, 1.04, Z));
-	else if (k === 4) g.add(part(bx(.3, .17, .07), "#4a3222", 0, .97, .255), part(bx(.24, .045, .04), "#4a3222", 0, 1.04, Z));
-	else if (k === 5) g.add(part(sp(.05), "#ff8fa3", -.18, 1.0699999999999998, .24499999999999997), part(sp(.05), "#ff8fa3", .18, 1.0699999999999998, .24499999999999997));
-	return g;
-}
-function wearMesh(k) {
-	const g = new Group(), GOLD = "#f2c230";
-	switch (k) {
-		case "paille":
-			g.add(part(cy(.44, .44, .03, 18), "#e8c96a", 0, 1.45), part(cy(.2, .25, .17), "#e8c96a", 0, 1.54), part(cy(.255, .255, .05), "#b5533c", 0, 1.49));
-			break;
-		case "haut":
-			g.add(part(cy(.36, .36, .03, 18), "#222222", 0, 1.45), part(cy(.21, .21, .36), "#222222", 0, 1.64), part(cy(.215, .215, .06), "#c0392b", 0, 1.5));
-			break;
-		case "casquette":
-			g.add(part(new SphereGeometry(.29, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), "#d2453b", 0, 1.33), part(bx(.34, .03, .24), "#d2453b", 0, 1.3699999999999999, .34));
-			break;
-		case "bonnet":
-			g.add(part(new ConeGeometry(.28, .38, 14), "#d2453b", 0, 1.6), part(cy(.29, .29, .09), "#ffffff", 0, 1.43), part(sp(.08), "#ffffff", 0, 1.81));
-			break;
-		case "sorcier":
-			g.add(part(cy(.42, .42, .03, 18), "#5b3fa0", 0, 1.45), part(new ConeGeometry(.25, .62, 14), "#5b3fa0", 0, 1.77), part(cy(.255, .255, .05), GOLD, 0, 1.5));
-			break;
-		case "couronne":
-			g.add(part(cy(.23, .21, .13), GOLD, 0, 1.5, 0, .25));
-			for (let i = 0; i < 6; i++) {
-				const a = i / 6 * Math.PI * 2;
-				g.add(part(new ConeGeometry(.045, .13, 6), GOLD, Math.cos(a) * .2, 1.6199999999999999, Math.sin(a) * .2, .25));
-			}
-			g.add(part(sp(.045), "#e2574c", 0, 1.51, .23));
-			break;
-		case "aureole": {
-			const t = part(new TorusGeometry(.21, .03, 8, 22), "#ffe27a", 0, 1.73, 0, 1.6);
-			t.rotation.x = Math.PI / 2;
-			g.add(t);
-			break;
-		}
-		case "fleur":
-			g.add(part(sp(.05), "#ffd166", .24, 1.35, .14));
-			for (let i = 0; i < 5; i++) {
-				const a = i / 5 * Math.PI * 2;
-				g.add(part(sp(.05), "#ff8fab", .24 + Math.cos(a) * .07, 1.35 + Math.sin(a) * .07, .13));
-			}
-			break;
-		case "sac":
-			g.add(part(bx(.34, .38, .17), "#8a5a33", 0, .74, -.24), part(bx(.36, .12, .19), "#5d4037", 0, .9, -.24), part(bx(.2, .14, .04), "#c98a4a", 0, .68, -.34));
-			break;
-		case "cape": {
-			const c = part(bx(.5, .7, .03), "#c0392b", 0, .62, -.22);
-			c.rotation.x = .14;
-			g.add(c, part(bx(.5, .06, .1), GOLD, 0, .98, -.14));
-			break;
-		}
-		case "ailes": for (const s of [-1, 1]) {
-			const w = part(sp(.26), "#ffffff", s * .3, .92, -.22, .15);
-			w.scale.set(1, .6, .14);
-			w.rotation.z = s * -.55;
-			g.add(w);
-		}
-	}
-	return g;
-}
-var Char = class Char {
-	e;
-	acc = new Group();
-	look;
-	lookKey = "{}";
-	size = 1;
-	boat;
-	/** en mer : une barque ou un voilier sous les pieds */
-	setBoat(on) {
-		if (this.boat) {
-			this.root.remove(this.boat);
-			this.boat = void 0;
-			this.model.position.y = 0;
-		}
-		if (!on) return;
-		const g = new Group(), W = "#9a6b3f", big = this.e.boat === "voilier";
-		g.add(part(bx(1.1, .35, 2.6), W, 0, .1, 0), part(bx(.8, .35, .7), W, 0, .1, 1.5), part(bx(.5, .3, .5), W, 0, .12, 2), part(bx(1.2, .08, 2.7), "#6b4a2f", 0, .3, 0), part(bx(.9, .08, .3), "#c9a27a", 0, .36, -.6));
-		if (big) {
-			g.add(part(cy(.05, .06, 3.4, 6), "#5d4037", 0, 1.9, .4));
-			const s = part(new ConeGeometry(1.1, 2.6, 3), "#f4f4f4", 0, 2.1, -.2);
-			s.rotation.y = Math.PI / 6;
-			s.scale.z = .15;
-			g.add(s, part(bx(.5, .3, .02), "#e2574c", .28, 3.5, .4));
-		} else {
-			const o = part(cy(.03, .03, 2, 6), "#5d4037", .75, .45, 0);
-			o.rotation.z = 1.2;
-			const o2 = part(cy(.03, .03, 2, 6), "#5d4037", -.75, .45, 0);
-			o2.rotation.z = -1.2;
-			g.add(o, o2);
-		}
-		this.boat = g;
-		this.root.add(g);
-		this.model.position.y = .28;
-	}
-	/** accessoires, teinte et taille choisis par le joueur */
-	setLook(l, force = false) {
-		const key = JSON.stringify(l || {});
-		if (key === this.lookKey && !force) return;
-		this.lookKey = key;
-		this.look = l;
-		this.acc.clear();
-		if (l?.hat) this.acc.add(wearMesh(l.hat));
-		if (l?.back) this.acc.add(wearMesh(l.back));
-		if (l?.hair && !l.hat) this.acc.add(hairMesh(l.hair, HAIRC[l.hairC || 0] || HAIRC[0]));
-		if (l?.face) this.acc.add(faceMesh(l.face));
-		this.size = SIZES[l?.size ?? 1]?.s || 1;
-		this.root.scale.setScalar(this.grow * this.size);
-		const tint = TINTS[l?.tint || 0] || "#ffffff";
-		this.model.traverse((c) => {
-			if (!c.isMesh) return;
-			c.userData.m0 ??= c.material;
-			if (c.material !== c.userData.m0) c.material.dispose();
-			if (tint === "#ffffff") c.material = c.userData.m0;
-			else {
-				c.material = c.userData.m0.clone();
-				c.material.color.multiply(new Color(tint));
-			}
-		});
-	}
-	/** geste animé (toupie, disco, salut, sauts, bravo, sieste) joué par-dessus l'animation */
-	gest = "";
-	gestT = 0;
-	gestD = 1;
-	startGest(k, secs) {
-		if (this.boat || this.bike) return;
-		this.gest = k;
-		this.gestT = this.gestD = secs;
-	}
-	gesture(dt, t) {
-		if (this.gestT <= 0) return;
-		this.gestT -= dt;
-		const u = 1 - Math.max(0, this.gestT) / this.gestD, m = this.model, a = this.acc;
-		let rx = 0, rz = 0, y = 0;
-		if (this.gest === "spin") this.facing += dt * 11;
-		else if (this.gest === "disco") {
-			rz = Math.sin(t * 9) * .28;
-			y = Math.abs(Math.sin(t * 9)) * .12;
-		} else if (this.gest === "bow") rx = Math.sin(u * Math.PI) * .8;
-		else if (this.gest === "hops") y = Math.abs(Math.sin(t * 8)) * .45;
-		else if (this.gest === "clap") {
-			rz = Math.sin(t * 22) * .07;
-			y = Math.abs(Math.sin(t * 11)) * .06;
-		} else if (this.gest === "nap") {
-			rx = -1.45 * Math.min(1, u * 8, (1 - u) * 8);
-			y = .22 * Math.min(1, u * 8, (1 - u) * 8);
-		}
-		if (this.gestT <= 0 || this.boat || this.bike) {
-			rx = rz = y = 0;
-			this.gestT = 0;
-		}
-		m.rotation.x = a.rotation.x = rx;
-		m.rotation.z = a.rotation.z = rz;
-		if (!this.boat && !this.bike) {
-			m.position.y = y;
-			a.position.y = y;
-		}
-	}
-	/** jour de jeu courant (pour la taille des enfants) */
-	static day = 0;
-	grow = 1;
-	root = new Group();
-	model;
-	mixer;
-	acts = {};
-	cur = "";
-	lock = 0;
-	facing = 0;
-	spd = 0;
-	tag;
-	bubble;
-	bubbleT = 0;
-	ring;
-	constructor(e, scene) {
-		this.e = e;
-		this.setModel(e.model);
-		scene.add(this.root);
-		this.root.add(blob());
-		this.root.add(this.acc);
-		this.tag = document.createElement("div");
-		this.tag.className = "tag" + (e.you ? " you" : "");
-		const lab = new CSS2DObject(this.tag);
-		lab.position.y = 1.95;
-		this.root.add(lab);
-		this.bubble = document.createElement("div");
-		this.bubble.className = "bubble";
-		const bo = new CSS2DObject(this.bubble);
-		bo.position.y = 2.55;
-		this.root.add(bo);
-		this.setYou(!!e.you);
-		this.root.position.set(e.x, walkY(e.x, e.z), e.z);
-		this.refreshTag();
-	}
-	setModel(i) {
-		if (this.model) this.root.remove(this.model);
-		const g = loaded[i] || loaded[0];
-		this.model = clone(g.scene);
-		const s = HEIGHT / new Box3().setFromObject(this.model).getSize(new Vector3()).y;
-		this.model.scale.setScalar(s);
-		this.model.traverse((c) => {
-			if (c.isMesh) {
-				c.castShadow = true;
-				c.receiveShadow = false;
-				c.frustumCulled = false;
-			}
-		});
-		this.root.add(this.model);
-		this.mixer = new AnimationMixer(this.model);
-		this.acts = {};
-		this.cur = "";
-		for (const clip of g.animations) {
-			const a = this.mixer.clipAction(clip);
-			this.acts[clip.name] = a;
-			if (ONCE.has(clip.name)) {
-				a.setLoop(LoopOnce, 1);
-				a.clampWhenFinished = true;
-			}
-		}
-		this.play("idle");
-		if (this.lookKey !== "{}") this.setLook(this.look, true);
-	}
-	play(name, fade = .18) {
-		const a = this.acts[name];
-		if (!a || this.cur === name && !ONCE.has(name)) return;
-		const prev = this.acts[this.cur];
-		a.reset().setEffectiveWeight(1).fadeIn(fade).play();
-		if (prev && prev !== a) prev.fadeOut(fade);
-		this.cur = name;
-		if (ONCE.has(name)) this.lock = a.getClip().duration * .95;
-	}
-	say(icon, secs = 2.2, text = false) {
-		this.bubble.textContent = icon;
-		this.bubble.classList.toggle("txt", text);
-		this.bubble.classList.add("on");
-		this.bubbleT = secs;
-	}
-	face(x, z) {
-		this.facing = Math.atan2(x - this.root.position.x, z - this.root.position.z);
-	}
-	near = true;
-	skip = 0;
-	/** anneau et étiquette rouges : c'est toi */
-	setYou(on) {
-		this.tag.classList.toggle("you", on);
-		if (on && !this.ring) {
-			this.ring = new Mesh(new RingGeometry(.42, .55, 32).rotateX(-Math.PI / 2), new MeshBasicMaterial({
-				color: "#ff5a4e",
-				transparent: true,
-				opacity: .9
-			}));
-			this.ring.position.y = .03;
-			this.root.add(this.ring);
-		} else if (!on && this.ring) {
-			this.root.remove(this.ring);
-			this.ring = void 0;
-		}
-	}
-	dispose() {
-		this.root.parent?.remove(this.root);
-		this.tag.remove();
-		this.bubble.remove();
-	}
-	setLabel(on) {
-		if (on !== this.near) {
-			this.near = on;
-			this.tag.style.visibility = on ? "" : "hidden";
-		}
-	}
-	refreshTag(name, partnerHeart = false, player = false) {
-		this.tag.classList.toggle("pl", player);
-		this.tag.textContent = (player ? "🎮 " : "") + (name ?? this.e.name) + (partnerHeart ? " ♥" : "") + ((this.e.dnd || 0) > Date.now() ? " 🔕" : "");
-	}
-	bike;
-	wheels = [];
-	setBike(on) {
-		if (this.bike) {
-			this.root.remove(this.bike);
-			this.bike = void 0;
-			this.wheels = [];
-			this.model.position.y = 0;
-		}
-		if (!on) return;
-		if (this.e.horse) {
-			const g = new Group(), C = [
-				"#8b5a2b",
-				"#5a3a1c",
-				"#c9a27a",
-				"#3b3b3b"
-			][this.e.id % 4], D = "#2b1d14";
-			g.add(part(bx(.5, .5, 1.25), C, 0, .9, 0), part(bx(.26, .6, .3), C, 0, 1.3, .6), part(bx(.28, .28, .5), C, 0, 1.6, .82), part(bx(.08, .5, .5), D, 0, 1.42, .44), part(bx(.1, .5, .1), D, 0, .85, -.68));
-			for (const [x, z] of [
-				[-.17, .45],
-				[.17, .45],
-				[-.17, -.45],
-				[.17, -.45]
-			]) g.add(part(cy(.07, .06, .68, 6), C, x, .34, z));
-			g.add(part(bx(.1, .12, .06), D, -.1, 1.8, .7), part(bx(.1, .12, .06), D, .1, 1.8, .7));
-			if (this.e.cart) {
-				g.add(part(bx(.9, .35, 1.1), "#8a5a33", 0, .62, -1.75), part(bx(.06, .06, .7), "#5d4037", -.2, .7, -.95), part(bx(.06, .06, .7), "#5d4037", .2, .7, -.95));
-				for (const x of [-.5, .5]) {
-					const w = part(new TorusGeometry(.3, .05, 6, 14), D, x, .32, -1.75);
-					w.rotation.y = Math.PI / 2;
-					g.add(w);
-					this.wheels.push(w);
-				}
-			}
-			this.bike = g;
-			this.root.add(g);
-			this.model.position.y = .78;
-			return;
-		}
-		const g = new Group(), frame = bikeMat(this.e.id), dark = bikeMat(-1);
-		for (const z of [-.46, .46]) {
-			const w = new Mesh(new TorusGeometry(.3, .05, 6, 16), dark);
-			w.rotation.y = Math.PI / 2;
-			w.position.set(0, .34, z);
-			const hub = new Mesh(new CylinderGeometry(.05, .05, .08, 6), frame);
-			hub.rotation.z = Math.PI / 2;
-			w.add(hub);
-			g.add(w);
-			this.wheels.push(w);
-		}
-		const bar = (len, x, y, z, rx) => {
-			const m = new Mesh(new CylinderGeometry(.03, .03, len, 6), frame);
-			m.position.set(x, y, z);
-			m.rotation.x = rx;
-			g.add(m);
-		};
-		bar(.95, 0, .6, 0, Math.PI / 2);
-		bar(.5, 0, .55, -.25, .6);
-		bar(.45, 0, .62, .38, -.3);
-		const seat = new Mesh(new BoxGeometry(.14, .05, .24), dark);
-		seat.position.set(0, .82, -.22);
-		g.add(seat);
-		const hb = new Mesh(new CylinderGeometry(.025, .025, .5, 6), dark);
-		hb.rotation.z = Math.PI / 2;
-		hb.position.set(0, .86, .42);
-		g.add(hb);
-		g.traverse((c) => {
-			if (c.isMesh) c.castShadow = true;
-		});
-		this.bike = g;
-		this.root.add(g);
-		this.model.position.y = .32;
-	}
-	update(dt, t) {
-		const e = this.e, p = this.root.position;
-		const dx = e.x - p.x, dz = e.z - p.z, raw = Math.hypot(dx, dz) / Math.max(dt, .001);
-		p.x = e.x;
-		p.z = e.z;
-		if (!!e.sail !== !!this.boat) this.setBoat(!!e.sail);
-		if (this.boat) {
-			this.boat.rotation.y = this.model.rotation.y;
-			this.boat.rotation.z = Math.sin(t * 1.7 + e.id) * .05;
-		}
-		const gy = e.sail ? -.12 + Math.sin(t * 1.3 + e.id) * .04 : walkY(e.x, e.z);
-		p.y = raw > 12 || Math.abs(gy - p.y) > 1.5 ? gy : p.y + (gy - p.y) * Math.min(1, dt * 14);
-		if (raw > 12) this.spd = 0;
-		else this.spd += (raw - this.spd) * Math.min(1, dt * 7);
-		const sp = this.spd;
-		const gr = e.born === void 0 ? 1 : Char.day - e.born < 7 ? .58 : Char.day - e.born < 14 ? .8 : 1;
-		if (gr !== this.grow) {
-			this.grow = gr;
-			this.root.scale.setScalar(gr * this.size);
-		}
-		if (!!e.rid !== !!this.bike) this.setBike(!!e.rid);
-		if (this.bike) {
-			this.bike.rotation.y = this.model.rotation.y;
-			for (const w of this.wheels) w.rotation.x += sp * dt / .32;
-		}
-		if (raw <= 12 && raw > .4 && sp > .3) this.facing = Math.atan2(dx, dz);
-		let d = this.facing - this.model.rotation.y;
-		d = Math.atan2(Math.sin(d), Math.cos(d));
-		this.model.rotation.y += d * Math.min(1, dt * 12);
-		this.acc.rotation.y = this.model.rotation.y;
-		this.gesture(dt, t);
-		if (this.lock > 0) this.lock -= dt;
-		else {
-			const c = this.cur, run = c === "sprint" ? sp > 3.1 : sp > 3.9, walk = c === "walk" || c === "sprint" ? sp > .18 : sp > .45;
-			this.play(this.boat ? "idle" : this.bike ? "drive" : run ? "sprint" : walk ? "walk" : "idle");
-			const a = this.acts[this.cur];
-			if (a && (this.cur === "walk" || this.cur === "sprint")) a.timeScale = MathUtils.clamp(sp / (this.cur === "walk" ? 1.9 : 5.4), .6, 1.5);
-		}
-		this.skip += dt;
-		if (this.near || this.skip > .1) {
-			this.mixer.update(this.skip);
-			this.skip = 0;
-		}
-		if (this.bubbleT > 0) {
-			this.bubbleT -= dt;
-			if (this.bubbleT <= 0) this.bubble.classList.remove("on");
-		}
-		if (this.ring) {
-			const s = 1 + Math.sin(t * 4) * .08;
-			this.ring.scale.set(s, 1, s);
-		}
-	}
-};
 // src/render/fx.ts
 var texCache = {};
 function emojiTex(ch) {
@@ -70241,6 +70327,7 @@ function loop(now) {
 		windU.value = t;
 		stage.setTime(S.hour, t, dt);
 		props.update(t, stage.night);
+		rimU.value.setRGB(.3 - stage.night * .08, .28 - stage.night * .02, .24 + stage.night * .2);
 		water.update(t, stage.sunDir, stage.skyBot, stage.sunCol, stage.day, tideOf(S.hour) * .09);
 		clouds.update(dt, stage.night, stage.camera.position.y);
 		birds.update(t, stage.night);
@@ -70256,7 +70343,12 @@ function loop(now) {
 				c.setLabel(c.e.you || player(c.e) && d < far * 2 || d < far);
 			}
 		}
-		stage.follow((chars[specId] || chars[W.meId]).root.position, dt);
+		{
+			const fp = (chars[specId] || chars[W.meId]).root.position;
+			stage.follow(fp, dt);
+			seeU.uSee.value.set(fp.x, fp.y + 1.1, fp.z);
+			seeU.uSeeR.value = 1.6 + stage.zoom * .05;
+		}
 		specTick(dt);
 		stage.cull(dt);
 		stage.adapt(dt);
