@@ -48407,7 +48407,7 @@ function travellerOf(day) {
 	};
 }
 /** prix du voyageur : 1,6 × la valeur */
-var travelPrice = (k) => Math.round(ITEM[k].v * 1.6);
+var travelPrice = (k, e) => Math.round(ITEM[k].v * 1.6 * (e?.dipl?.includes("eloquence") ? .8 : 1));
 var nightId = (day, hour) => hour < 6 ? day - 1 : day;
 var isNight = (hour) => hour >= 21 || hour < 6;
 function chestsOf(night) {
@@ -48432,9 +48432,10 @@ function chestsOf(night) {
 	}
 	return out;
 }
-var rollFish = (c) => {
+var extra = (e) => e.dipl?.includes("artisanat") ? 1 : 0;
+var rollFish = (c, e) => {
 	const storm = eventOf(c.day)?.k === "tempete" || c.weather === "orage", night = isNight(c.hour), cold = ISLANDS[c.isl]?.biome === "snow", dark = ISLANDS[c.isl]?.biome === "dark";
-	const r = Math.random() * (storm ? 1.35 : 1) + (night ? .08 : 0);
+	const r = Math.random() * (storm ? 1.35 : 1) + (night ? .08 : 0) + (e.dipl?.includes("peche") ? .1 : 0) + Math.min(4, levelOf(e, "fish") - 1) * .025;
 	if (r < .08) return "botte";
 	if (r > 1.18) return dark || night ? "anguille" : "koi";
 	if (r > .97) return cold ? "saumon" : "espadon";
@@ -48455,7 +48456,7 @@ var ACTIVITIES = [
 			"Plage"
 		],
 		run: (_W, e, c) => {
-			const k = rollFish(c), it = ITEM[k];
+			const k = rollFish(c, e), it = ITEM[k];
 			addItem(e, k);
 			return {
 				ok: true,
@@ -48475,7 +48476,7 @@ var ACTIVITIES = [
 			"Crique"
 		],
 		run: (_W, e) => {
-			const perle = Math.random() < .06, n = perle ? 1 : 1 + Math.floor(Math.random() * 3);
+			const perle = Math.random() < .06, n = perle ? 1 : 1 + Math.floor(Math.random() * 3) + extra(e);
 			addItem(e, perle ? "perle" : "coquillage", n);
 			return {
 				ok: true,
@@ -48520,7 +48521,7 @@ var ACTIVITIES = [
 			"Chalets"
 		],
 		run: (_W, e) => {
-			const n = 1 + Math.floor(Math.random() * 3);
+			const n = 1 + Math.floor(Math.random() * 3) + extra(e);
 			addItem(e, "bois", n);
 			return {
 				ok: true,
@@ -48539,7 +48540,7 @@ var ACTIVITIES = [
 			"Jardins"
 		],
 		run: (_W, e, c) => {
-			const k = c.place.n === "Jardins" ? "fleur" : c.place.n === "Ferme" ? "ble" : "pomme", n = 1 + Math.floor(Math.random() * 3);
+			const k = c.place.n === "Jardins" ? "fleur" : c.place.n === "Ferme" ? "ble" : "pomme", n = 1 + Math.floor(Math.random() * 3) + extra(e);
 			addItem(e, k, n);
 			return {
 				ok: true,
@@ -48613,7 +48614,7 @@ var ACTIVITIES = [
 				ok: false,
 				t: "Le voyageur ne vend pas ça."
 			};
-			const p = travelPrice(k);
+			const p = travelPrice(k, e);
 			if (e.gold < p) return {
 				ok: false,
 				t: `Il te manque ${money(p - e.gold)}.`
@@ -48654,7 +48655,7 @@ var ACTIVITIES = [
 ];
 var ACT = Object.fromEntries(ACTIVITIES.map((a) => [a.k, a]));
 function sellValue(c, e) {
-	const bonus = eventOf(c.day)?.k === "marche" && c.hour >= 18 ? 1.5 : 1;
+	const bonus = (eventOf(c.day)?.k === "marche" && c.hour >= 18 ? 1.5 : 1) * (e.dipl?.includes("commerce") ? 1.2 : 1);
 	return Math.round(invValue(e, [
 		"poisson",
 		"tresor",
@@ -48675,22 +48676,36 @@ function ctxOf(W, e, isl, opened) {
 		place,
 		isl,
 		weather: weatherOf(S.day, S.hour, isl),
-		opened
+		opened,
+		W
 	};
 }
 var nearPlace$1 = (c, e) => Math.hypot(c.place.x - e.x, c.place.z - e.z) <= c.place.r + 5;
 /** les activités possibles ici */
 function available(c, e) {
-	return ACTIVITIES.filter((a) => (a.k === "chest" || a.k === "buy" ? true : !!a.at?.includes(c.place.n) && nearPlace$1(c, e)) && (!a.when || a.when(c, e)) && (a.k !== "buy" || nearPlace$1(c, e)));
+	const near = nearPlace$1(c, e);
+	return ACTIVITIES.filter((a) => !a.hidden && (a.at ? a.at.includes(c.place.n) && near : a.k !== "buy" || near) && (!a.when || a.when(c, e)));
 }
+var XP_FOR = [
+	"fish",
+	"dig",
+	"wood",
+	"pick",
+	"shell"
+];
 /** faire une activité (vérifie le lieu) */
 function perform(W, e, c, k, arg) {
 	const a = ACT[k];
-	if (!a || !available(c, e).includes(a)) return {
+	if (!a || (a.hidden ? !!a.when && !a.when(c, e) : !available(c, e).includes(a))) return {
 		ok: false,
 		t: "Impossible ici."
 	};
-	return a.run(W, e, c, arg);
+	const r = a.run(W, e, c, arg);
+	if (r.ok && XP_FOR.includes(k)) {
+		e.xp ??= {};
+		e.xp[k] = (e.xp[k] || 0) + 1;
+	}
+	return r;
 }
 function pickPlace(e, day, hour, isl) {
 	const w = weatherOf(day, hour, isl), ev = eventOf(day);
@@ -49106,6 +49121,30 @@ var JOBS = [
 		v: "a fait un spectacle"
 	}
 ];
+var RANKS = [
+	"Apprenti",
+	"Commis",
+	"Compagnon",
+	"Expert",
+	"Maître"
+];
+var XP_AT = [
+	0,
+	3,
+	8,
+	16,
+	30
+];
+function levelOf(e, k) {
+	const x = e.xp?.[k] || 0;
+	let l = 1;
+	for (let i = 1; i < XP_AT.length; i++) if (x >= XP_AT[i]) l = i + 1;
+	return l;
+}
+var nextXp = (e, k) => {
+	const l = levelOf(e, k);
+	return l >= 5 ? 0 : XP_AT[l] - (e.xp?.[k] || 0);
+};
 var BIKE_SHOPS = [
 	"Marché",
 	"Bazar",
@@ -50232,9 +50271,16 @@ var World = class {
 		]);
 	}
 	/** une journée de travail (pêche, récolte…) : renvoie le gain en bronze */
+	/** message de promotion après le dernier travail (vide sinon) */
+	promo = "";
 	work(id, job) {
-		const g = Math.round(R(job.min, job.max) * (job.k === "show" && eventOf(this.S.day)?.k === "foire" ? 2 : 1));
-		this.E(id).gold += g;
+		const e = this.E(id), l0 = levelOf(e, job.k);
+		e.xp ??= {};
+		e.xp[job.k] = (e.xp[job.k] || 0) + 1;
+		const l1 = levelOf(e, job.k);
+		this.promo = l1 > l0 ? `🎖️ Promotion ! Tu deviens ${RANKS[l1 - 1]} (${job.l.toLowerCase()}) : paie +${(l1 - 1) * 15} %.` : "";
+		const g = Math.round(R(job.min, job.max) * (job.k === "show" && eventOf(this.S.day)?.k === "foire" ? 2 : 1) * (1 + .15 * (l1 - 1)));
+		e.gold += g;
 		return g;
 	}
 	/** ce dont un habitant se souvient à ton sujet (pour l'afficher) */
@@ -54796,6 +54842,705 @@ update(dt, t, w, s, night) {
 		return bolt;
 	} };
 }
+// src/sim/money.ts
+var no = (t) => ({
+	ok: false,
+	t
+});
+var amtOf = (v, max) => Math.max(0, Math.min(max, Math.floor(+v || 0)));
+var has = (e, d) => !!e.dipl?.includes(d);
+var COURSES = [
+	{
+		k: "peche",
+		n: "Pêche",
+		e: "🎣",
+		cost: 120,
+		perk: "Plus de poissons rares"
+	},
+	{
+		k: "commerce",
+		n: "Commerce",
+		e: "🛒",
+		cost: 150,
+		perk: "Ton sac se vend 20 % plus cher"
+	},
+	{
+		k: "finance",
+		n: "Finance",
+		e: "🏦",
+		cost: 200,
+		perk: "Intérêts de la banque doublés"
+	},
+	{
+		k: "artisanat",
+		n: "Artisanat",
+		e: "🪓",
+		cost: 100,
+		perk: "+1 bûche, fruit ou coquillage à chaque récolte"
+	},
+	{
+		k: "eloquence",
+		n: "Éloquence",
+		e: "🎓",
+		cost: 180,
+		perk: "Le voyageur te fait 20 % de remise"
+	},
+	{
+		k: "chance",
+		n: "Jeux de hasard",
+		e: "🎲",
+		cost: 250,
+		perk: "Une relance gratuite aux dés du casino"
+	}
+];
+var BANK_RATE = .01;
+var LOAN_MAX = 1e3;
+/** applique les intérêts dus depuis la dernière visite */
+function accrue(e, day) {
+	if ((e.bank || 0) > 0) {
+		const d = Math.max(0, day - (e.bankDay ?? day));
+		if (d) e.bank = Math.round(e.bank + Math.min(300 * d, e.bank * ((1 + BANK_RATE * (has(e, "finance") ? 2 : 1)) ** d - 1)));
+	}
+	e.bankDay = day;
+	if ((e.loan || 0) > 0) {
+		const d = Math.max(0, day - (e.loanDay ?? day));
+		if (d) e.loan = Math.round(e.loan * 1.05 ** d);
+		e.loanDay = day;
+	}
+}
+var BETS = [
+	50,
+	100,
+	500,
+	1e3
+];
+var CARD = [
+	"2",
+	"3",
+	"4",
+	"5",
+	"6",
+	"7",
+	"8",
+	"9",
+	"10",
+	"Valet",
+	"Dame",
+	"Roi",
+	"As"
+];
+var bidOf = (a) => a.bidder < 0 ? a.price : Math.max(a.price + 10, Math.round(a.price * 1.1));
+var nowH = (W) => W.S.day * 24 + W.S.hour;
+function shopNear(W, e, doorOf) {
+	return W.S.ents.find((o) => o.id !== e.id && o.house !== void 0 && o.shop && Object.keys(o.shop).length && Math.hypot(doorOf(o.house).x - e.x, doorOf(o.house).z - e.z) < 5) || null;
+}
+var doorOfFn = () => ({
+	x: 1e9,
+	z: 1e9
+});
+function setDoors(f) {
+	doorOfFn = f;
+}
+var atHome = (e) => e.house !== void 0 && Math.hypot(doorOfFn(e.house).x - e.x, doorOfFn(e.house).z - e.z) < 5;
+ACTIVITIES.push({
+	k: "bank",
+	l: "Banque",
+	e: "🏦",
+	cd: 0,
+	ui: true,
+	at: [
+		"Grand-Place",
+		"Marché",
+		"Bazar"
+	],
+	run: (W, e, _c, a) => {
+		accrue(e, W.S.day);
+		const op = a?.op;
+		if (op === "dep") {
+			const v = amtOf(a.amt, e.gold);
+			if (!v) return no("Rien à déposer.");
+			e.gold -= v;
+			e.bank = (e.bank || 0) + v;
+			return {
+				ok: true,
+				t: `🏦 Dépôt de ${money(v)}. Ton compte : ${money(e.bank)}.`
+			};
+		}
+		if (op === "wd") {
+			const v = amtOf(a.amt, e.bank || 0);
+			if (!v) return no("Ton compte est vide.");
+			e.bank -= v;
+			e.gold += v;
+			return {
+				ok: true,
+				t: `🏦 Retrait de ${money(v)}.`,
+				g: v
+			};
+		}
+		if (op === "borrow") {
+			const v = amtOf(a.amt, LOAN_MAX - (e.loan || 0));
+			if (!v) return no(`La banque ne prête pas plus de ${money(LOAN_MAX)}.`);
+			e.loan = (e.loan || 0) + v;
+			e.loanDay = W.S.day;
+			e.gold += v;
+			return {
+				ok: true,
+				t: `🏦 La banque te prête ${money(v)} (5 % d'intérêts par jour).`,
+				g: v
+			};
+		}
+		if (op === "repay") {
+			const v = amtOf(a.amt ?? e.loan, Math.min(e.gold, e.loan || 0));
+			if (!v) return no("Rien à rembourser.");
+			e.gold -= v;
+			e.loan -= v;
+			return {
+				ok: true,
+				t: e.loan ? `🏦 Remboursé ${money(v)}. Il reste ${money(e.loan)}.` : "🏦 Emprunt entièrement remboursé !"
+			};
+		}
+		return no("Opération inconnue.");
+	}
+}, {
+	k: "casino",
+	l: "Casino",
+	e: "🎰",
+	cd: 0,
+	ui: true,
+	at: [
+		"Taverne",
+		"Arènes",
+		"Bazar"
+	],
+	run: (_W, e, _c, a) => {
+		const bet = BETS.includes(+a?.bet) ? +a.bet : 0;
+		if (!bet) return no("Mise inconnue.");
+		if (e.gold < bet) return no(`Il te faut ${money(bet)} pour miser.`);
+		let win = 0, t = "";
+		if (a.g === "des") {
+			const roll = () => [1 + Math.floor(Math.random() * 6), 1 + Math.floor(Math.random() * 6)];
+			let d = roll(), s = d[0] + d[1];
+			const ok = (x) => a.pick === "haut" ? x > 7 : a.pick === "bas" ? x < 7 : x === 7;
+			let re = "";
+			if (!ok(s) && has(e, "chance")) {
+				d = roll();
+				s = d[0] + d[1];
+				re = " (relance gratuite)";
+			}
+			win = ok(s) ? bet * (a.pick === "sept" ? 5 : 2) : 0;
+			t = `🎲 ${d[0]} + ${d[1]} = ${s}${re}.`;
+		} else if (a.g === "roulette") {
+			const n = Math.floor(Math.random() * 37), red = n > 0 && [
+				1,
+				3,
+				5,
+				7,
+				9,
+				12,
+				14,
+				16,
+				18,
+				19,
+				21,
+				23,
+				25,
+				27,
+				30,
+				32,
+				34,
+				36
+			].includes(n), col = n === 0 ? "vert" : red ? "rouge" : "noir";
+			win = a.pick === col ? bet * 2 : a.pick === "pair" && n > 0 && n % 2 === 0 ? bet * 2 : a.pick === "impair" && n % 2 === 1 ? bet * 2 : +a.pick === n && a.pick !== "" && !isNaN(+a.pick) ? bet * 36 : 0;
+			t = `🎡 La bille s'arrête sur le ${n} (${col}).`;
+		} else if (a.g === "cartes") {
+			const me = Math.floor(Math.random() * 13), cr = Math.floor(Math.random() * 13);
+			win = me > cr ? bet * 2 : me === cr ? bet : 0;
+			t = `🃏 Toi : ${CARD[me]}. Le croupier : ${CARD[cr]}.`;
+		} else return no("Jeu inconnu.");
+		e.gold += win - bet;
+		return {
+			ok: true,
+			t: `${t} ${win > bet ? `Gagné : +${money(win - bet)} !` : win === bet ? "Égalité, mise rendue." : `Perdu : −${money(bet)}.`}`,
+			g: win > bet ? win - bet : 0,
+			ev: win >= bet * 5 && bet >= 500 ? `a touché le gros lot au casino (+${money(win - bet)})` : void 0
+		};
+	}
+}, {
+	k: "auction",
+	l: "Salle des enchères",
+	e: "🔨",
+	cd: 0,
+	ui: true,
+	at: [
+		"Grand-Place",
+		"Bazar",
+		"Marché"
+	],
+	run: (W, e, _c, a) => {
+		const S = W.S;
+		S.auctions ??= [];
+		if (a?.op === "sell") {
+			const it = ITEM[a.item], price = amtOf(a.price, 1e5);
+			if (!it || (e.inv?.[a.item] || 0) <= 0 || price < 1) return no("Impossible de mettre cet objet en vente.");
+			if (S.auctions.filter((x) => x.seller === e.id).length >= 3) return no("Trois enchères à la fois au maximum.");
+			addItem(e, a.item, -1);
+			S.aucN = (S.aucN || 0) + 1;
+			S.auctions.push({
+				id: S.aucN,
+				seller: e.id,
+				item: a.item,
+				price,
+				bidder: -1,
+				end: nowH(W) + 24
+			});
+			return {
+				ok: true,
+				t: `🔨 ${it.e} ${it.n} mis aux enchères à ${money(price)} pour 24 h.`,
+				ev: `met aux enchères : ${it.n}`
+			};
+		}
+		if (a?.op === "bid") {
+			const x = S.auctions.find((q) => q.id === +a.id);
+			if (!x) return no("Cette enchère est terminée.");
+			if (x.seller === e.id) return no("C'est ta propre enchère.");
+			if (x.bidder === e.id) return no("Tu es déjà en tête.");
+			const p = bidOf(x);
+			if (e.gold < p) return no(`Il te faut ${money(p)}.`);
+			if (x.bidder >= 0) S.ents[x.bidder].gold += x.price;
+			e.gold -= p;
+			x.price = p;
+			x.bidder = e.id;
+			x.end = Math.max(x.end, nowH(W) + 1);
+			return {
+				ok: true,
+				t: `🔨 Tu enchéris à ${money(p)} sur ${ITEM[x.item].e} ${ITEM[x.item].n}.`
+			};
+		}
+		return no("Opération inconnue.");
+	}
+}, {
+	k: "school",
+	l: "École",
+	e: "🎓",
+	cd: 0,
+	ui: true,
+	at: ["Château", "Grand-Place"],
+	run: (_W, e, _c, a) => {
+		const c = COURSES.find((x) => x.k === a?.c);
+		if (!c) return no("Cours inconnu.");
+		if (has(e, c.k)) return no("Tu as déjà ce diplôme.");
+		if (e.gold < c.cost) return no(`La leçon coûte ${money(c.cost)}.`);
+		e.gold -= c.cost;
+		e.study ??= {};
+		const n = e.study[c.k] = (e.study[c.k] || 0) + 1;
+		if (n >= 3) {
+			e.dipl = [...e.dipl || [], c.k];
+			delete e.study[c.k];
+			return {
+				ok: true,
+				t: `🎓 Diplôme de ${c.n} obtenu ! ${c.perk}.`,
+				ev: `a obtenu son diplôme de ${c.n}`
+			};
+		}
+		return {
+			ok: true,
+			t: `${c.e} Leçon ${n}/3 de ${c.n} suivie.`
+		};
+	}
+}, {
+	k: "shop",
+	l: "Ma boutique",
+	e: "🏪",
+	cd: 0,
+	ui: true,
+	when: (_c, e) => atHome(e),
+	run: (_W, e, _c, a) => {
+		e.shop ??= {};
+		if (a?.op === "stock") {
+			const it = ITEM[a.item], p = amtOf(a.price, 1e5);
+			if (!it || (e.inv?.[a.item] || 0) <= 0 || p < 1) return no("Impossible de mettre cet objet en rayon.");
+			addItem(e, a.item, -1);
+			const s = e.shop[a.item] ??= {
+				n: 0,
+				p
+			};
+			s.n++;
+			s.p = p;
+			return {
+				ok: true,
+				t: `🏪 ${it.e} ${it.n} en rayon à ${money(p)}.`
+			};
+		}
+		if (a?.op === "unstock") {
+			const s = e.shop[a.item];
+			if (!s) return no("Pas en rayon.");
+			addItem(e, a.item, s.n);
+			delete e.shop[a.item];
+			return {
+				ok: true,
+				t: "🏪 Objet retiré du rayon."
+			};
+		}
+		if (a?.op === "collect") {
+			const v = e.till || 0;
+			if (!v) return no("La caisse est vide.");
+			e.gold += v;
+			e.till = 0;
+			return {
+				ok: true,
+				t: `🏪 Tu récupères la caisse : ${money(v)} !`,
+				g: v
+			};
+		}
+		return no("Opération inconnue.");
+	}
+}, {
+	k: "shopbuy",
+	l: (c, e) => {
+		const o = c.W ? shopNear(c.W, e, doorOfFn) : null;
+		return o ? `Boutique de ${o.name}` : "Boutique";
+	},
+	e: "🛍️",
+	cd: 0,
+	ui: true,
+	when: (c, e) => !!c.W && !!shopNear(c.W, e, doorOfFn),
+	run: (W, e, _c, a) => {
+		const o = shopNear(W, e, doorOfFn), s = o?.shop?.[a?.item];
+		if (!o || !s) return no("Cet objet n'est plus en vente.");
+		if (e.gold < s.p) return no(`Il te faut ${money(s.p)}.`);
+		e.gold -= s.p;
+		o.till = (o.till || 0) + s.p;
+		addItem(e, a.item);
+		if (--s.n <= 0) delete o.shop[a.item];
+		return {
+			ok: true,
+			t: `🛍️ Acheté chez ${o.name} : ${ITEM[a.item].e} ${ITEM[a.item].n} pour ${money(s.p)}.`
+		};
+	}
+}, {
+	k: "lend",
+	l: "Prêter",
+	e: "🤝",
+	cd: 0,
+	hidden: true,
+	when: () => true,
+	run: (W, e, _c, a) => {
+		const b = W.S.ents[+a?.to], v = [100, 500].includes(+a?.amt) ? +a.amt : 0;
+		if (!b || b.id === e.id || !v || Math.hypot(b.x - e.x, b.z - e.z) > 6) return no("Prêt impossible.");
+		if (e.gold < v) return no(`Il te faut ${money(v)}.`);
+		e.gold -= v;
+		b.gold += v;
+		(W.S.debts ??= []).push({
+			from: e.id,
+			to: b.id,
+			amt: Math.round(v * 1.1),
+			day: W.S.day
+		});
+		W.addRel(b.id, e.id, 8);
+		return {
+			ok: true,
+			t: `🤝 Tu prêtes ${money(v)} à ${b.name}. Il te devra ${money(Math.round(v * 1.1))}.`,
+			ev: `a prêté ${money(v)} à ${b.name}`
+		};
+	}
+}, {
+	k: "payback",
+	l: "Rembourser",
+	e: "💸",
+	cd: 0,
+	hidden: true,
+	when: () => true,
+	run: (W, e, _c, a) => {
+		const i = (W.S.debts || []).findIndex((d) => d.to === e.id && d.from === +a?.to);
+		if (i < 0) return no("Tu ne lui dois rien.");
+		const d = W.S.debts[i];
+		if (e.gold < d.amt) return no(`Il te faut ${money(d.amt)}.`);
+		e.gold -= d.amt;
+		W.S.ents[d.from].gold += d.amt;
+		W.S.debts.splice(i, 1);
+		W.addRel(d.from, e.id, 10);
+		return {
+			ok: true,
+			t: `💸 Tu rembourses ${money(d.amt)} à ${W.S.ents[d.from].name}.`
+		};
+	}
+});
+for (const a of ACTIVITIES) ACT[a.k] = a;
+function moneyTick(W) {
+	const S = W.S, out = [], h = Math.floor(nowH(W));
+	if (S.lifeH === void 0) {
+		S.lifeH = h;
+		return out;
+	}
+	if (h <= S.lifeH) return out;
+	const steps = Math.min(48, h - S.lifeH);
+	S.lifeH = h;
+	const isPlayer = (e) => !!e.pid || !!e.you || !!e.guest;
+	for (let k = 0; k < steps; k++) {
+		const hh = h - steps + 1 + k, day = Math.floor(hh / 24), hour = hh % 24;
+		S.auctions ??= [];
+		for (const a of S.auctions.filter((x) => x.end <= hh)) {
+			const it = ITEM[a.item], seller = S.ents[a.seller];
+			if (a.bidder >= 0) {
+				const w = S.ents[a.bidder];
+				addItem(w, a.item);
+				if (seller) seller.gold += a.price;
+				out.push({
+					t: `🔨 Tu remportes l'enchère : ${it.e} ${it.n} pour ${money(a.price)} !`,
+					to: w.id
+				});
+				if (seller) out.push({
+					t: `🔨 Ton enchère est vendue : ${it.n} pour ${money(a.price)} !`,
+					to: seller.id
+				});
+			} else if (seller) {
+				addItem(seller, a.item);
+				out.push({
+					t: `🔨 Personne n'a enchéri sur ton ${it.n}. Il revient dans ton sac.`,
+					to: seller.id
+				});
+			}
+		}
+		S.auctions = S.auctions.filter((x) => x.end > hh);
+		if (hour === 8) {
+			const npcs = S.ents.filter((e) => !isPlayer(e)), pool = ITEMS.filter((i) => i.v >= 50);
+			for (let n = 0; n < 2 && S.auctions.length < 8; n++) {
+				const it = pool[Math.floor(hash$1(day, n, 31) * pool.length)], s = npcs[Math.floor(hash$1(day, n, 37) * npcs.length)];
+				if (!s) break;
+				S.aucN = (S.aucN || 0) + 1;
+				S.auctions.push({
+					id: S.aucN,
+					seller: s.id,
+					item: it.k,
+					price: Math.round(it.v * (.5 + hash$1(day, n, 41) * .5)),
+					bidder: -1,
+					end: hh + 24
+				});
+			}
+		}
+		for (const a of S.auctions) {
+			const it = ITEM[a.item], p = bidOf(a);
+			if (p > it.v * 1.15 || Math.random() > .22) continue;
+			const cands = S.ents.filter((e) => !isPlayer(e) && e.id !== a.seller && e.id !== a.bidder && e.gold >= p);
+			if (!cands.length) continue;
+			const b = pick(cands);
+			if (a.bidder >= 0) {
+				S.ents[a.bidder].gold += a.price;
+				if (isPlayer(S.ents[a.bidder])) out.push({
+					t: `🔨 ${b.name} a surenchéri sur ${it.n} (${money(p)}). Ta mise t'est rendue.`,
+					to: a.bidder
+				});
+			}
+			b.gold -= p;
+			a.price = p;
+			a.bidder = b.id;
+		}
+		for (const o of S.ents) {
+			if (!o.shop) continue;
+			for (const [key, s] of Object.entries(o.shop)) {
+				const it = ITEM[key];
+				if (!it || s.p > it.v * 2) continue;
+				if (Math.random() < Math.min(.6, .28 * it.v / Math.max(1, s.p))) {
+					o.till = (o.till || 0) + s.p;
+					if (--s.n <= 0) delete o.shop[key];
+					if (isPlayer(o)) out.push({
+						t: `🏪 Un client a acheté ${it.e} ${it.n} dans ta boutique (+${money(s.p)} en caisse).`,
+						to: o.id
+					});
+				}
+			}
+		}
+		if (hour === 9) {
+			S.debts ??= [];
+			for (const d of [...S.debts]) {
+				const b = S.ents[d.to], l = S.ents[d.from];
+				if (!b || !l) {
+					S.debts.splice(S.debts.indexOf(d), 1);
+					continue;
+				}
+				if (isPlayer(b) || day - d.day < 2) continue;
+				if ((b.tr.loy > .35 || S.rel[b.id][l.id] > 20) && b.gold >= d.amt) {
+					b.gold -= d.amt;
+					l.gold += d.amt;
+					W.addRel(l.id, b.id, 6);
+					out.push({
+						t: `💸 ${b.name} t'a remboursé ${money(d.amt)}, intérêts compris.`,
+						to: l.id
+					});
+					S.debts.splice(S.debts.indexOf(d), 1);
+				} else if (day - d.day >= 5) {
+					W.addRel(l.id, b.id, -25);
+					W.remember(l.id, {
+						who: b.id,
+						type: "steal",
+						v: -1,
+						g: d.amt
+					});
+					out.push({
+						t: `😤 ${b.name} ne t'a jamais remboursé tes ${money(d.amt)}…`,
+						to: l.id
+					});
+					S.debts.splice(S.debts.indexOf(d), 1);
+				}
+			}
+			for (const e of S.ents) if ((e.loan || 0) > 0) {
+				accrue(e, day);
+				if (day - (e.loanDay ?? day) >= 0 && e.loan > 1600) {
+					const v = Math.min(e.gold + (e.bank || 0), e.loan);
+					const fromBank = Math.min(e.bank || 0, v);
+					e.bank = (e.bank || 0) - fromBank;
+					e.gold -= v - fromBank;
+					e.loan -= v;
+					out.push({
+						t: `🏦 La banque a saisi ${money(v)} pour ton emprunt en retard.`,
+						to: e.id
+					});
+				}
+			}
+		}
+	}
+	return out;
+}
+/** total d'une liste de dettes qu'on te doit ou que tu dois */
+var debtsOf = (W, id) => ({
+	owed: (W.S.debts || []).filter((d) => d.from === id),
+	owe: (W.S.debts || []).filter((d) => d.to === id)
+});
+// src/ui/panels.ts
+var esc$1 = (s) => s.replace(/[&<>"]/g, (c) => ({
+	"&": "&amp;",
+	"<": "&lt;",
+	">": "&gt;",
+	"\"": "&quot;"
+})[c]);
+var btn = (label, k, arg, cls = "", off = false) => `<button class="${cls}" data-do="${k}" data-arg='${esc$1(JSON.stringify(arg))}' ${off ? "disabled" : ""}>${label}</button>`;
+var m$ = (v) => money(v, true);
+var bagItems = (e) => Object.entries(e.inv || {}).filter(([k, n]) => ITEM[k] && n > 0);
+/** état local des panneaux (onglet du casino, mise choisie…) */
+var ui = {
+	game: "des",
+	bet: 100,
+	doors: (_) => ({
+		x: 1e9,
+		z: 1e9
+	})
+};
+var TITLES = {
+	bank: "🏦 Banque de l'archipel",
+	casino: "🎰 Casino",
+	auction: "🔨 Salle des enchères",
+	school: "🎓 École",
+	shop: "🏪 Ma boutique",
+	shopbuy: "🛍️ Boutique"
+};
+function panelHTML(k, W, e, _c) {
+	const S = W.S;
+	if (k === "bank") {
+		const copy = { ...e };
+		accrue(copy, S.day);
+		const bank = copy.bank || 0, loan = copy.loan || 0, d = debtsOf(W, e.id);
+		const amts = (max) => [
+			100,
+			500,
+			1e3
+		].filter((a) => a <= max);
+		return `<div class="stats"><div class="stat"><b>${m$(e.gold)}</b><small>sur toi</small></div><div class="stat"><b>${m$(bank)}</b><small>à la banque</small></div><div class="stat"><b style="color:${loan ? "#ff8a80" : "inherit"}">${m$(loan)}</b><small>emprunt</small></div></div>
+    <p class="note">Ton dépôt rapporte ${has(e, "finance") ? 2 : 1} % par jour. Un emprunt coûte 5 % par jour (maximum ${m$(LOAN_MAX)}).</p>
+    <h3>Déposer</h3><div class="acts">${amts(e.gold).map((a) => btn(m$(a), "bank", {
+			op: "dep",
+			amt: a
+		})).join("")}${btn("Tout", "bank", {
+			op: "dep",
+			amt: e.gold
+		}, "good", e.gold <= 0)}</div>
+    <h3>Retirer</h3><div class="acts">${amts(bank).map((a) => btn(m$(a), "bank", {
+			op: "wd",
+			amt: a
+		})).join("")}${btn("Tout", "bank", {
+			op: "wd",
+			amt: bank
+		}, "good", bank <= 0)}</div>
+    <h3>Emprunter</h3><div class="acts">${[100, 500].map((a) => btn(m$(a), "bank", {
+			op: "borrow",
+			amt: a
+		}, "", loan + a > LOAN_MAX)).join("")}${btn("Rembourser", "bank", { op: "repay" }, "good", !loan || e.gold <= 0)}</div>
+    <h3>Prêts entre habitants</h3>${d.owed.length || d.owe.length ? `<ul class="rows">${d.owed.map((x) => `<li>🤝 ${esc$1(S.ents[x.to].name)} te doit <b>${m$(x.amt)}</b><small>depuis ${S.day - x.day} j</small></li>`).join("")}${d.owe.map((x) => `<li>💸 Tu dois <b>${m$(x.amt)}</b> à ${esc$1(S.ents[x.from].name)}<small>approche-toi pour rembourser</small></li>`).join("")}</ul>` : "<p class=\"note\">Aucun prêt en cours. Pour prêter, approche-toi de quelqu'un : Toutes les actions, Argent.</p>"}`;
+	}
+	if (k === "casino") {
+		const g = ui.game, bet = ui.bet, tabs = [
+			["des", "🎲 Dés"],
+			["roulette", "🎡 Roulette"],
+			["cartes", "🃏 Cartes"]
+		];
+		const play = (l, pick, cls = "") => btn(l, "casino", {
+			g,
+			bet,
+			pick
+		}, cls, e.gold < bet);
+		return `<header class="seg">${tabs.map(([t, l]) => `<button class="tab ${t === g ? "on" : ""}" data-ui="game" data-v="${t}">${l}</button>`).join("")}</header>
+    <p class="note">Tu as ${m$(e.gold)}. Mise :</p><div class="acts">${BETS.map((b) => `<button class="${b === bet ? "good" : "ghost"}" data-ui="bet" data-v="${b}">${m$(b)}</button>`).join("")}</div>
+    ${g === "des" ? `<p>Deux dés. Devine la somme :</p><div class="acts">${play("Moins de 7 (×2)", "bas")}${play("Pile 7 (×5)", "sept", "good")}${play("Plus de 7 (×2)", "haut")}</div>` : g === "roulette" ? `<p>Où tombera la bille ?</p><div class="acts">${play("🔴 Rouge (×2)", "rouge")}${play("⚫ Noir (×2)", "noir")}${play("Pair (×2)", "pair")}${play("Impair (×2)", "impair")}</div><p class="note">Ou un numéro plein, payé 36 fois la mise :</p><div class="acts nums">${Array.from({ length: 37 }, (_, n) => play(String(n), String(n), "ghost")).join("")}</div>` : `<p>Tire une carte. Si elle bat celle du croupier, tu doubles ta mise.</p><div class="acts">${play("🃏 Tirer une carte (×2)", "x", "good")}</div>`}
+`;
+	}
+	if (k === "auction") {
+		const list = (S.auctions || []).slice().sort((a, b) => a.end - b.end), now = S.day * 24 + S.hour;
+		const row = (a) => {
+			const it = ITEM[a.item], mine = a.seller === e.id, lead = a.bidder === e.id, p = bidOf(a), left = Math.max(0, Math.ceil(a.end - now));
+			return `<li><i>${it.e}</i><div><b>${esc$1(it.n)}</b><small>${mine ? "ta vente" : "par " + esc$1(S.ents[a.seller]?.name || "?")} · vaut ${m$(it.v)} · fin dans ${left} h</small><small>${a.bidder < 0 ? "mise à prix " + m$(a.price) : `${lead ? "tu es en tête" : esc$1(S.ents[a.bidder].name) + " en tête"} à ${m$(a.price)}`}</small></div>${mine || lead ? "" : btn("Enchérir " + m$(p), "auction", {
+				op: "bid",
+				id: a.id
+			}, "good", e.gold < p)}</li>`;
+		};
+		return `<p class="note">Les ventes durent 24 h. Le meilleur enchérisseur remporte l'objet ; si on te dépasse, ta mise t'est rendue.</p>
+    <ul class="rows lots">${list.length ? list.map(row).join("") : "<li>Aucune vente en cours. Reviens demain matin !</li>"}</ul>
+    <h3>Vendre un objet de ton sac</h3>${bagItems(e).length ? `<div class="acts">${bagItems(e).map(([key]) => btn(`${ITEM[key].e} ${esc$1(ITEM[key].n)} dès ${m$(Math.round(ITEM[key].v * .6))}`, "auction", {
+			op: "sell",
+			item: key,
+			price: Math.round(ITEM[key].v * .6)
+		})).join("")}</div>` : "<p class=\"note\">Ton sac est vide.</p>"}`;
+	}
+	if (k === "school") return `<p class="note">Chaque cours demande 3 leçons payantes. Le diplôme te donne un avantage pour toujours. Tu as ${m$(e.gold)}.</p>
+    <ul class="rows">${COURSES.map((c) => {
+		const done = has(e, c.k), n = e.study?.[c.k] || 0;
+		return `<li><i>${c.e}</i><div><b>${c.n}</b><small>${c.perk}</small><small>${done ? "🎓 Diplôme obtenu" : `Leçons : ${n}/3`}</small></div>${done ? "" : btn(`Leçon · ${m$(c.cost)}`, "school", { c: c.k }, "good", e.gold < c.cost)}</li>`;
+	}).join("")}</ul>
+    <h3>Tes métiers</h3><ul class="rows">${JOBS.map((j) => {
+		const l = levelOf(e, j.k), nx = nextXp(e, j.k);
+		return `<li><i>${j.e}</i><div><b>${esc$1(j.l)} · ${RANKS[l - 1]}</b><small>paie +${(l - 1) * 15} %${nx ? ` · prochain rang dans ${nx} fois` : " · rang maximum"}</small></div></li>`;
+	}).join("")}</ul>`;
+	if (k === "shop") {
+		const stock = Object.entries(e.shop || {});
+		return `<p class="note">Mets des objets en rayon devant ta maison. Les habitants et les joueurs viennent acheter, même quand tu n'es pas là, et l'argent t'attend en caisse.</p>
+    <div class="stats"><div class="stat"><b>${m$(e.till || 0)}</b><small>en caisse</small></div><div class="stat"><b>${stock.reduce((a, [, s]) => a + s.n, 0)}</b><small>objets en rayon</small></div></div>
+    <div class="acts">${btn("💰 Récupérer la caisse", "shop", { op: "collect" }, "good", !(e.till || 0))}</div>
+    <h3>En rayon</h3>${stock.length ? `<ul class="rows">${stock.map(([key, s]) => `<li><i>${ITEM[key].e}</i><div><b>${esc$1(ITEM[key].n)} ×${s.n}</b><small>${m$(s.p)} pièce · vaut ${m$(ITEM[key].v)}</small></div>${btn("Retirer", "shop", {
+			op: "unstock",
+			item: key
+		}, "ghost")}</li>`).join("")}</ul>` : "<p class=\"note\">Rien en rayon.</p>"}
+    <h3>Ajouter depuis ton sac</h3>${bagItems(e).length ? `<ul class="rows">${bagItems(e).map(([key, n]) => {
+			const v = ITEM[key].v;
+			return `<li><i>${ITEM[key].e}</i><div><b>${esc$1(ITEM[key].n)} ×${n}</b><small>vaut ${m$(v)}</small></div>${btn(m$(v), "shop", {
+				op: "stock",
+				item: key,
+				price: v
+			}, "ghost")}${btn(m$(Math.round(v * 1.3)), "shop", {
+				op: "stock",
+				item: key,
+				price: Math.round(v * 1.3)
+			}, "good")}${btn(m$(Math.round(v * 1.6)), "shop", {
+				op: "stock",
+				item: key,
+				price: Math.round(v * 1.6)
+			}, "ghost")}</li>`;
+		}).join("")}</ul><p class="note">Plus le prix est bas, plus ça part vite. Au-delà du double de la valeur, personne n'achète.</p>` : "<p class=\"note\">Ton sac est vide.</p>"}`;
+	}
+	if (k === "shopbuy") {
+		const o = shopNear(W, e, ui.doors);
+		if (!o) return "<p class=\"note\">Cette boutique est fermée.</p>";
+		return `<p class="note">La boutique de ${esc$1(o.name)}. Tu as ${m$(e.gold)}.</p><ul class="rows">${Object.entries(o.shop || {}).map(([key, s]) => `<li><i>${ITEM[key].e}</i><div><b>${esc$1(ITEM[key].n)} ×${s.n}</b><small>vaut ${m$(ITEM[key].v)}</small></div>${btn("Acheter " + m$(s.p), "shopbuy", { item: key }, "good", e.gold < s.p)}</li>`).join("")}</ul>`;
+	}
+	return "";
+}
 // src/render/chars.ts
 var MODELS = [
 	"female-a",
@@ -55279,6 +56024,8 @@ var Online = class {
 };
 // src/main.ts
 setGround(heightAt);
+setDoors(doorOf);
+ui.doors = doorOf;
 var $ = (id) => document.getElementById(id);
 var esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({
 	"&": "&amp;",
@@ -55626,6 +56373,10 @@ function step(dt) {
 			if (ev) show(ev);
 			pend = null;
 		} else if (pend.w > 12) pend = null;
+	}
+	for (const n of moneyTick(W)) if (n.to === W.meId) {
+		toastText(n.t);
+		if (panelK) renderPanel();
 	}
 	const pl = placeOf(m.x, m.z);
 	if (Math.hypot(pl.x - m.x, pl.z - m.z) < pl.r + 2) W.habit(pl.n, dt);
@@ -56229,6 +56980,19 @@ function actList(id) {
 		c: "good",
 		amt
 	});
+	for (const [amt, l] of [[100, "1 or"], [500, "5 or"]]) if (m.gold >= amt) L.argent.push({
+		k: "lend" + amt,
+		l: "🤝 Prêter " + l + " (+10 %)",
+		c: ""
+	});
+	{
+		const owe = debtsOf(W, me).owe.find((d) => d.from === id);
+		if (owe) L.argent.push({
+			k: "payback",
+			l: "💸 Rembourser " + money(owe.amt, true),
+			c: "good"
+		});
+	}
 	L.argent.push({
 		k: "beg",
 		l: "🤲 Demander de l'argent",
@@ -56391,6 +57155,17 @@ $("near").addEventListener("click", (e) => {
 		openThread(id);
 		return;
 	}
+	if (k.startsWith("lend")) {
+		runAct("lend", {
+			to: id,
+			amt: +k.slice(4)
+		});
+		return;
+	}
+	if (k === "payback") {
+		runAct("payback", { to: id });
+		return;
+	}
 	doAct(k, id, t.dataset.amt ? +t.dataset.amt : void 0);
 });
 function animalAct(a, how) {
@@ -56516,11 +57291,17 @@ function did(r, k) {
 		}
 	} else sfx.bad();
 	spotKey = "";
+	nearKey = "";
 	renderSpot();
 	renderHud();
 	renderBag();
 	syncChests();
 	save();
+	if (panelK) {
+		renderPanel();
+		const el = $("pRes");
+		if (el) el.textContent = r.t;
+	}
 }
 $("spot").addEventListener("click", (e) => {
 	const t = e.target.closest("button");
@@ -56533,6 +57314,10 @@ $("spot").addEventListener("click", (e) => {
 	if (t.dataset.do) {
 		const k = t.dataset.do, a = ACT[k], arg = t.dataset.arg;
 		if (!a || working) return;
+		if (a.ui) {
+			openPanel(k);
+			return;
+		}
 		const quick = k === "buy" || k === "sellbag";
 		working = true;
 		spotKey = "";
@@ -56569,10 +57354,74 @@ $("spot").addEventListener("click", (e) => {
 		workT = performance.now() + 12e3;
 		spotKey = "";
 		if (guest()) net.send("work", { k: job.k });
-		else gain(job, W.work(W.meId, job));
+		else {
+			gain(job, W.work(W.meId, job));
+			if (W.promo) {
+				toastText(W.promo);
+				sfx.fanfare();
+			}
+		}
 		renderSpot();
 		renderHud();
 	}, 2500);
+});
+/** lancer une activité tout de suite (panneaux, prêts) */
+function runAct(k, arg) {
+	if (guest()) {
+		net.send("do", {
+			k,
+			arg
+		});
+		return;
+	}
+	const c = myCtx(), r = perform(W, W.me(), c, k, arg);
+	did(r, k);
+	if (r.ev) news(`${S.playerName} ${r.ev}`);
+}
+var panelK = "";
+var panelHtml = "";
+function openPanel(k) {
+	panelK = k;
+	panelHtml = "";
+	$("panel").hidden = false;
+	$("pTitle").textContent = TITLES[k] || "";
+	renderPanel();
+	sfx.click();
+}
+function closePanel() {
+	panelK = "";
+	$("panel").hidden = true;
+}
+function renderPanel() {
+	if (!panelK) return;
+	const html = panelHTML(panelK, W, W.me(), myCtx()) + "<p class=\"res\" id=\"pRes\"></p>";
+	if (html === panelHtml) return;
+	const body = $("pBody"), res = $("pRes")?.textContent || "", top = body.scrollTop;
+	panelHtml = html;
+	body.innerHTML = html;
+	const r = $("pRes");
+	if (r) r.textContent = res;
+	body.scrollTop = top;
+}
+$("pClose").onclick = () => {
+	closePanel();
+	sfx.click();
+};
+$("panel").addEventListener("click", (e) => {
+	if (e.target === $("panel")) {
+		closePanel();
+		return;
+	}
+	const t = e.target.closest("button");
+	if (!t || t.disabled) return;
+	unlock();
+	if (t.dataset.ui) {
+		ui[t.dataset.ui] = t.dataset.ui === "bet" ? +t.dataset.v : t.dataset.v;
+		sfx.click();
+		renderPanel();
+		return;
+	}
+	if (t.dataset.do) runAct(t.dataset.do, JSON.parse(t.dataset.arg || "null"));
 });
 /** une nouvelle de l'archipel (journal, et notification si elle te concerne) */
 function news(t, mine = false) {
@@ -57339,10 +58188,15 @@ function startOnline() {
 	n.on("did", (d) => {
 		if (!joined || !d) return;
 		const m = W.me();
-		m.inv = d.inv || {};
-		m.gold = d.gold | 0;
-		if (Array.isArray(d.chests)) S.chests = d.chests;
+		if (d.me) Object.assign(m, d.me);
+		if (d.sh) Object.assign(S, d.sh);
 		did(d.r, d.k);
+	});
+	n.on("tell", (d) => {
+		if (joined && d?.t) {
+			toastText(String(d.t));
+			if (/Promotion/.test(d.t)) sfx.fanfare();
+		}
 	});
 	n.on("news", (d) => {
 		if (joined && d?.t) news(String(d.t));
@@ -57360,6 +58214,7 @@ function startOnline() {
 	n.on("state", (d) => {
 		if (joined) try {
 			applyState(JSON.parse(d), false);
+			if (panelK) renderPanel();
 		} catch {}
 	});
 	n.on("pos", (d) => {
@@ -57641,6 +58496,7 @@ window.__double = {
 	walkable: (x, z) => walkable(x, z),
 	colliders,
 	places: PLACES,
+	doorOf,
 	forceWx: "",
 	get col() {
 		return col;
