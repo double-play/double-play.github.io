@@ -462,3 +462,4 @@ body.ts1 #hint{font-size:15px}body.ts2 #hint{font-size:16px}body.ts1 #tuto,body.
 #specBar button{min-height:46px;padding:0 18px}
 body.spec #dock,body.spec #spot,body.spec #near,body.spec .fab,body.spec #joy,body.spec #hint,body.spec #sheet,body.spec #toasts{display:none!important}
 .rows li>b:last-child{white-space:nowrap}
+.pane[data-p=moi]>*{flex-shrink:0}
