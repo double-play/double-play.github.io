@@ -455,3 +455,10 @@ body.ts1 #hint{font-size:15px}body.ts2 #hint{font-size:16px}body.ts1 #tuto,body.
 .pxg button{aspect-ratio:1;min-height:0;padding:0;border-radius:3px;border:0}
 .px{display:grid;grid-template-columns:repeat(8,1fr);width:96px;height:96px;border:3px solid #6b4a2f;border-radius:4px;flex:none}.px i{display:block}
 .prof{display:flex;gap:12px;align-items:center}.prof h3{margin:0}
+/* lot 10 : monde */
+#specBar{position:fixed;inset:0;z-index:11;display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:14px;box-sizing:border-box;background:linear-gradient(transparent 70%,rgba(4,18,30,.75));color:#fff;touch-action:none}
+#specBar[hidden]{display:none}
+#specBar div{display:flex;flex-direction:column;font-size:18px}#specBar small{opacity:.8;font-size:13px}
+#specBar button{min-height:46px;padding:0 18px}
+body.spec #dock,body.spec #spot,body.spec #near,body.spec .fab,body.spec #joy,body.spec #hint,body.spec #sheet,body.spec #toasts{display:none!important}
+.rows li>b:last-child{white-space:nowrap}
