@@ -550,3 +550,8 @@ body.cb #bigHud .mgBar{background:#e69f00}
 /* optimisation 7 : récit de l'absence */
 .story{background:linear-gradient(135deg,rgba(255,214,102,.16),rgba(124,77,255,.14));border:1px solid rgba(255,214,102,.35);border-radius:14px;padding:10px 12px;margin:10px 0}
 .story b{display:block;font-size:.9em;margin-bottom:4px}.story p{margin:0;line-height:1.45;font-size:.95em}
+/* optimisation 10 : comptes et boutique cosmétique */
+.acct{display:flex;flex-direction:column;gap:6px;margin:6px 0}
+.acct input{padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.25);color:inherit;font:inherit}
+.tag[data-col=c_or],.nm.c_or{color:#ffd54f!important}.tag[data-col=c_rose],.nm.c_rose{color:#ff8ac0!important}.tag[data-col=c_azur],.nm.c_azur{color:#6ec6ff!important}.tag[data-col=c_vert],.nm.c_vert{color:#7ee8b8!important}
+.tag[data-col=c_arc],.nm.c_arc{background:linear-gradient(90deg,#ff6b6b,#ffd93d,#6bcB77,#4d96ff,#c77dff);-webkit-background-clip:text;background-clip:text;color:transparent!important}
