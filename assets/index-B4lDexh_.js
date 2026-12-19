@@ -79082,7 +79082,7 @@ var padMove = false;
 function padStep(e, dx, dz, sp, dt) {
 	const ok = e.sail ? sailOk : walkOk, st = sp * dt, ox = e.x, oz = e.z;
 	let [nx, nz] = col.push(ox + dx * st, oz + dz * st);
-	if (!ok(nx, nz)) {
+	if (ok(ox, oz) && !ok(nx, nz)) {
 		if (ok(nx, oz)) nz = oz;
 		else if (ok(ox, nz)) nx = ox;
 		else {
@@ -79090,7 +79090,7 @@ function padStep(e, dx, dz, sp, dt) {
 			nz = oz;
 		}
 	}
-	if ((nx - ox) * dx + (nz - oz) * dz < 0) {
+	if (!col.blocked(ox, oz) && ok(ox, oz) && (nx - ox) * dx + (nz - oz) * dz < -st * .2) {
 		nx = ox;
 		nz = oz;
 	}
