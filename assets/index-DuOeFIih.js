@@ -53954,11 +53954,11 @@ var Stage = class Stage {
 		this.sun.castShadow = true;
 		const ms = LOW ? 1024 : 2048;
 		this.sun.shadow.mapSize.set(ms, ms);
-		const sc = this.sun.shadow.camera, SH = LOW ? 28 : 42;
-		sc.left = -SH;
-		sc.right = SH;
-		sc.top = SH;
-		sc.bottom = -SH;
+		const sc = this.sun.shadow.camera;
+		sc.left = -42;
+		sc.right = 42;
+		sc.top = 42;
+		sc.bottom = -42;
 		sc.near = 1;
 		sc.far = 200;
 		this.sun.shadow.bias = -4e-4;
@@ -54037,7 +54037,6 @@ var Stage = class Stage {
 		}
 		this.bloom = new UnrealBloomPass(new Vector2(256, 256), .25, .5, .92);
 		this.composer.addPass(this.bloom);
-		if (LOW) this.bloom.enabled = false;
 		const grade = new ShaderPass(Grade);
 		this.tint = grade.uniforms.uTint;
 		this.gradeU = grade.uniforms;
@@ -54151,7 +54150,7 @@ var Stage = class Stage {
 			this.camera.far = f.far + 30;
 			this.camera.updateProjectionMatrix();
 		}
-		const texel = (LOW ? 56 : 84) / this.sun.shadow.mapSize.x;
+		const texel = 84 / this.sun.shadow.mapSize.x;
 		const tx = Math.round(this.target.x / texel) * texel, tz = Math.round(this.target.z / texel) * texel;
 		this.sun.target.position.set(tx, 0, tz);
 		this.sun.position.set(tx + this.sunDir.x * 90, this.sunDir.y * 90, tz + this.sunDir.z * 90);
@@ -54159,32 +54158,31 @@ var Stage = class Stage {
 		this.stars.position.copy(this.camera.position);
 	}
 	/** résolution adaptative : si l'image rame, on baisse un peu la résolution (et le halo en dernier recours) */
-	/** images par seconde visées (la résolution s'adapte par rapport à elles) */
+	/** images par seconde visées : la résolution s'adapte par rapport à elles */
 	fpsGoal = 60;
-	shadowN = 0;
 	adapt(dt) {
 		this.ft += dt;
 		this.fn++;
 		if (this.ft < 1.5) return;
-		const fps = this.fn / this.ft;
+		const fps = this.fn / this.ft * 60 / this.fpsGoal;
 		this.ft = 0;
 		this.fn = 0;
+		if (this.fpsGoal < 20) return;
 		let pr = this.pr;
 		if (this.ao && !this.lowFx) {
-			if (this.ao.enabled && fps < this.fpsGoal * .75) {
+			if (this.ao.enabled && fps < 45) {
 				this.ao.enabled = false;
 				this.aoOff = 20 * 2 ** Math.min(4, this.aoFails++);
 				return;
 			}
-			if (!this.ao.enabled && fps > this.fpsGoal * .96 && pr >= this.maxPR && --this.aoOff <= 0) {
+			if (!this.ao.enabled && fps > 58 && pr >= this.maxPR && --this.aoOff <= 0) {
 				this.ao.enabled = true;
 				return;
 			}
 		}
-		if (this.fpsGoal < 20) return;
-		if (fps < this.fpsGoal * .8 && pr > .7) pr = Math.max(.7, pr - .15);
-		else if (fps > this.fpsGoal * .96 && pr < this.maxPR) pr = Math.min(this.maxPR, pr + .1);
-		this.bloom.enabled = !this.lowFx && !LOW && !(fps < this.fpsGoal * .67 && pr <= .7);
+		if (fps < 48 && pr > .7) pr = Math.max(.7, pr - .15);
+		else if (fps > 58 && pr < this.maxPR) pr = Math.min(this.maxPR, pr + .1);
+		this.bloom.enabled = !this.lowFx && !(fps < 40 && pr <= .7);
 		if (pr !== this.pr) {
 			this.pr = pr;
 			this.renderer.setPixelRatio(pr);
@@ -54201,7 +54199,7 @@ var Stage = class Stage {
 		if (this.lowFx) {
 			if (this.ao) this.ao.enabled = false;
 			this.bloom.enabled = false;
-		} else this.bloom.enabled = !LOW;
+		} else this.bloom.enabled = true;
 		this.sun.castShadow = !old;
 		if (pr !== this.pr) {
 			this.pr = pr;
@@ -54215,7 +54213,7 @@ var Stage = class Stage {
 		if (this.cullT > 0) return;
 		this.cullT = .3;
 		const tx = this.target.x, tz = this.target.z, k = this.zoom;
-		for (const c of this.cullables) c.o.visible = Math.hypot(c.x - tx, c.z - tz) - c.r < c.far * (1 + k / 40) * (LOW ? .65 : 1);
+		for (const c of this.cullables) c.o.visible = Math.hypot(c.x - tx, c.z - tz) - c.r < c.far * (1 + k / 40);
 	}
 	render() {
 		this.composer.render();
@@ -79148,7 +79146,7 @@ function step(dt) {
 			e.tz = z;
 		}
 		if (!e.you && e.rid && !e.route?.length && Math.hypot(e.tx - e.x, e.tz - e.z) < .3) e.rid = false;
-		const sp = e.you ? e.sail ? BOATS[e.boat || "barque"].sp : e.rid ? e.horse ? 13 : e.bike ? 10 : SCOOT_SP : heightAt(e.x, e.z) < -.3 ? 2.6 : 5.4 : e.rid ? 4.5 : NPC_SP;
+		const sp = e.you ? e.sail ? BOATS[e.boat || "barque"].sp : e.rid ? e.horse ? 13 : e.bike ? 10 : SCOOT_SP : walkY(e.x, e.z) < -.3 ? 2.6 : 5.4 : e.rid ? 4.5 : NPC_SP;
 		if (e.you && (dirX || dirZ)) {
 			padStep(e, dirX, dirZ, sp, dt);
 			continue;
