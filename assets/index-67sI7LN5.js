@@ -53766,12 +53766,14 @@ var Grade = {
 		tDiffuse: { value: null },
 		uSat: { value: 1.12 },
 		uVig: { value: .35 },
-		uTint: { value: new Vector3(1, 1, 1) }
+		uTint: { value: new Vector3(1, 1, 1) },
+		uLo: { value: new Vector3(.93, .97, 1.07) },
+		uHi: { value: new Vector3(1.05, 1, .93) }
 	},
 	vertexShader: "varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }",
-	fragmentShader: `uniform sampler2D tDiffuse; uniform float uSat, uVig; uniform vec3 uTint; varying vec2 vUv;
+	fragmentShader: `uniform sampler2D tDiffuse; uniform float uSat, uVig; uniform vec3 uTint, uLo, uHi; varying vec2 vUv;
     void main(){ vec4 c = texture2D(tDiffuse, vUv); float l = dot(c.rgb, vec3(.2126,.7152,.0722));
-      c.rgb = mix(vec3(l), c.rgb, uSat) * uTint; vec2 d = vUv - .5; c.rgb *= 1. - dot(d, d) * uVig * 1.6; gl_FragColor = c; }`
+      c.rgb = mix(vec3(l), c.rgb, uSat) * uTint * mix(uLo, uHi, smoothstep(.04, .7, l)); vec2 d = vUv - .5; c.rgb *= 1. - dot(d, d) * uVig * 1.6; gl_FragColor = c; }`
 };
 function glowTexture() {
 	const c = document.createElement("canvas");
@@ -53785,7 +53787,7 @@ function glowTexture() {
 	x.fillRect(0, 0, 64, 64);
 	return new CanvasTexture(c);
 }
-var Stage = class {
+var Stage = class Stage {
 	host;
 	renderer;
 	labels;
@@ -53817,6 +53819,102 @@ var Stage = class {
 	zoom = 24;
 	target = new Vector3();
 	yaw = 0;
+	/** optimisation 5 : chaque île a son ambiance de couleurs (saturation, teinte des ombres et des lumières) */
+	gradeU = null;
+	isle = 0;
+	static MOODS = [
+		[
+			1.12,
+			[
+				.93,
+				.97,
+				1.07
+			],
+			[
+				1.05,
+				1,
+				.93
+			]
+		],
+		[
+			1.18,
+			[
+				.98,
+				.95,
+				1
+			],
+			[
+				1.09,
+				1,
+				.88
+			]
+		],
+		[
+			1,
+			[
+				.9,
+				.97,
+				1.12
+			],
+			[
+				1,
+				1.01,
+				1.03
+			]
+		],
+		[
+			1.2,
+			[
+				.94,
+				1,
+				1.02
+			],
+			[
+				1.04,
+				1.03,
+				.92
+			]
+		],
+		[
+			.86,
+			[
+				.92,
+				.94,
+				1.12
+			],
+			[
+				1.02,
+				.97,
+				1
+			]
+		],
+		[
+			1.08,
+			[
+				.95,
+				.96,
+				1.05
+			],
+			[
+				1.06,
+				1,
+				.95
+			]
+		]
+	];
+	gradeTick(dt) {
+		const u = this.gradeU;
+		if (!u) return;
+		const M = Stage.MOODS[this.isle] || Stage.MOODS[0], k = Math.min(1, dt * 1.5);
+		u.uSat.value += (M[0] - u.uSat.value) * k;
+		const lo = u.uLo.value, hi = u.uHi.value;
+		lo.x += (M[1][0] - lo.x) * k;
+		lo.y += (M[1][1] - lo.y) * k;
+		lo.z += (M[1][2] - lo.z) * k;
+		hi.x += (M[2][0] - hi.x) * k;
+		hi.y += (M[2][1] - hi.y) * k;
+		hi.z += (M[2][2] - hi.z) * k;
+	}
 	maxPR = 1;
 	basePR = 1;
 	lowFx = false;
@@ -53939,6 +54037,7 @@ var Stage = class {
 		this.composer.addPass(this.bloom);
 		const grade = new ShaderPass(Grade);
 		this.tint = grade.uniforms.uTint;
+		this.gradeU = grade.uniforms;
 		this.composer.addPass(grade);
 		this.composer.addPass(new OutputPass());
 		if (LOW) this.composer.addPass(new FXAAPass());
@@ -56179,6 +56278,13 @@ async function loadModels() {
 		loaded[i] = await loadGLB(`mini-characters/character-${m}.glb`);
 	}));
 }
+var FIDGET = [
+	"interact-left",
+	"emote-yes",
+	"interact-right",
+	"crouch",
+	"pick-up"
+];
 var ONCE = /* @__PURE__ */ new Set([
 	"emote-yes",
 	"emote-no",
@@ -56256,6 +56362,22 @@ function faceMesh(k) {
 	else if (k === 3) g.add(part(bx(.24, .045, .04), "#4a3222", 0, 1.04, Z));
 	else if (k === 4) g.add(part(bx(.3, .17, .07), "#4a3222", 0, .97, .255), part(bx(.24, .045, .04), "#4a3222", 0, 1.04, Z));
 	else if (k === 5) g.add(part(sp$1(.05), "#ff8fa3", -.18, 1.0699999999999998, .24499999999999997), part(sp$1(.05), "#ff8fa3", .18, 1.0699999999999998, .24499999999999997));
+	return g;
+}
+/** optimisation 5 : visages expressifs selon l'humeur (joues roses, sourcils fâchés, larme) */
+function exprMesh(k) {
+	const g = new Group(), Z = .29;
+	if (k === "blush") g.add(part(sp$1(.055), "#ff7f9a", -.17, 1.0699999999999998, .24999999999999997), part(sp$1(.055), "#ff7f9a", .17, 1.0699999999999998, .24999999999999997));
+	else if (k === "angry" || k === "sad") for (const sx of [-1, 1]) {
+		const b = part(bx(.13, .03, .03), "#2b1d14", sx * .11, 1.27, Z);
+		b.rotation.z = sx * (k === "angry" ? -.45 : .4);
+		g.add(b);
+	}
+	if (k === "sad") g.add(part(sp$1(.035), "#7cc8ff", .14, 1.0899999999999999, .3));
+	if (k === "angry") g.add(part(bx(.12, .025, .03), "#ff5a4f", .24, 1.45, .16999999999999998));
+	g.traverse((o) => {
+		if (o.isMesh) o.castShadow = false;
+	});
 	return g;
 }
 function wearMesh(k) {
@@ -56343,6 +56465,8 @@ function wearMesh(k) {
 var Char = class Char {
 	e;
 	acc = new Group();
+	ex = new Group();
+	exK = "";
 	look;
 	lookKey = "{}";
 	size = 1;
@@ -56459,6 +56583,8 @@ var Char = class Char {
 	facing = 0;
 	spd = 0;
 	by = NaN;
+	idleT = 0;
+	idleN = 5 + Math.random() * 10;
 	tag;
 	bubble;
 	bubbleT = 0;
@@ -56469,6 +56595,7 @@ var Char = class Char {
 		scene.add(this.root);
 		this.root.add(blob());
 		this.root.add(this.acc);
+		this.root.add(this.ex);
 		this.tag = document.createElement("div");
 		this.tag.className = "tag" + (e.you ? " you" : "");
 		const lab = new CSS2DObject(this.tag);
@@ -56552,6 +56679,12 @@ var Char = class Char {
 		this.root.parent?.remove(this.root);
 		this.tag.remove();
 		this.bubble.remove();
+	}
+	setExpr(k) {
+		if (k === this.exK) return;
+		this.exK = k;
+		this.ex.clear();
+		if (k) this.ex.add(exprMesh(k));
 	}
 	setLabel(on) {
 		if (on !== this.near) {
@@ -56685,12 +56818,26 @@ var Char = class Char {
 		let d = this.facing - this.model.rotation.y;
 		d = Math.atan2(Math.sin(d), Math.cos(d));
 		this.model.rotation.y += d * Math.min(1, dt * 12);
-		this.acc.rotation.y = this.model.rotation.y;
+		this.acc.rotation.y = this.ex.rotation.y = this.model.rotation.y;
 		this.gesture(dt, t);
 		if (this.lock > 0) this.lock -= dt;
 		else {
 			const c = this.cur, run = c === "sprint" ? sp > 3.1 : sp > 3.9, walk = c === "walk" || c === "sprint" ? sp > .18 : sp > .45;
-			this.play(this.boat ? "idle" : this.bike ? "drive" : run ? "sprint" : walk ? "walk" : "idle");
+			const want = this.boat ? "idle" : this.bike ? "drive" : run ? "sprint" : walk ? "walk" : "idle";
+			if (want === "idle" && !this.e.you && !this.boat) {
+				this.idleT += dt;
+				if (this.idleT > this.idleN) {
+					this.idleT = 0;
+					this.idleN = 6 + Math.random() * 9;
+					const f = FIDGET[Math.floor(Math.random() * FIDGET.length)];
+					if (this.acts[f]) {
+						this.play(f);
+						this.lock = Math.min(this.lock || 1.4, 1.6);
+						return;
+					}
+				}
+			} else this.idleT = 0;
+			this.play(want);
 			const a = this.acts[this.cur];
 			if (a && (this.cur === "walk" || this.cur === "sprint")) a.timeScale = MathUtils.clamp(sp / (this.cur === "walk" ? 1.9 : 5.4), .6, 1.5);
 		}
@@ -66556,7 +66703,7 @@ var add = (k, n, e, v, cat) => {
 	ITEMS.push(it);
 	ITEM[k] = it;
 };
-var night = (h) => h >= 21 || h < 5;
+var night$1 = (h) => h >= 21 || h < 5;
 var roll = (T) => {
 	let r = Math.random() * T.reduce((s, x) => s + x[1], 0);
 	for (const [k, w] of T) {
@@ -66671,7 +66818,7 @@ ACTIVITIES.push({
 			ok: true,
 			t: "🦋 Il s'envole au dernier moment. Raté !"
 		};
-		const k = roll(night(c.hour) ? [
+		const k = roll(night$1(c.hour) ? [
 			["luciole", 6],
 			["scarabee", 3],
 			["sauterelle", .5]
@@ -66981,7 +67128,7 @@ function wildTick(W) {
 		}
 	}
 	if (S.sky && S.sky.until <= t) delete S.sky;
-	if (!S.sky && night(hour) && Math.random() < .22 && ![
+	if (!S.sky && night$1(hour) && Math.random() < .22 && ![
 		"pluie",
 		"orage",
 		"brouillard",
@@ -73034,6 +73181,7 @@ var muted = false;
 function setMuted(m) {
 	muted = m;
 }
+var actx = () => ac;
 function unlock() {
 	try {
 		ac ??= new AudioContext();
@@ -73789,6 +73937,393 @@ var FX = class {
 		});
 	}
 };
+// src/music.ts
+var MOODS = [
+	{
+		bpm: 96,
+		root: 60,
+		scale: [
+			0,
+			2,
+			4,
+			7,
+			9
+		],
+		chords: [
+			[
+				0,
+				4,
+				7
+			],
+			[
+				-3,
+				0,
+				4
+			],
+			[
+				-7,
+				-3,
+				0
+			],
+			[
+				-5,
+				-1,
+				2
+			]
+		],
+		lead: "triangle",
+		dens: .55
+	},
+	{
+		bpm: 84,
+		root: 62,
+		scale: [
+			0,
+			1,
+			4,
+			5,
+			7,
+			8,
+			10
+		],
+		chords: [
+			[
+				0,
+				4,
+				7
+			],
+			[
+				1,
+				5,
+				8
+			],
+			[
+				0,
+				4,
+				7
+			],
+			[
+				-2,
+				1,
+				5
+			]
+		],
+		lead: "square",
+		dens: .5,
+		swing: .12
+	},
+	{
+		bpm: 68,
+		root: 64,
+		scale: [
+			0,
+			3,
+			5,
+			7,
+			10
+		],
+		chords: [
+			[
+				0,
+				3,
+				7
+			],
+			[
+				-4,
+				0,
+				3
+			],
+			[
+				-7,
+				-4,
+				0
+			],
+			[
+				-2,
+				2,
+				5
+			]
+		],
+		lead: "sine",
+		bell: true,
+		dens: .4
+	},
+	{
+		bpm: 110,
+		root: 55,
+		scale: [
+			0,
+			2,
+			4,
+			5,
+			7,
+			9,
+			11
+		],
+		chords: [
+			[
+				0,
+				4,
+				7
+			],
+			[
+				5,
+				9,
+				12
+			],
+			[
+				7,
+				11,
+				14
+			],
+			[
+				0,
+				4,
+				7
+			]
+		],
+		lead: "triangle",
+		dens: .6,
+		swing: .18
+	},
+	{
+		bpm: 58,
+		root: 57,
+		scale: [
+			0,
+			2,
+			3,
+			5,
+			7,
+			8,
+			11
+		],
+		chords: [
+			[
+				0,
+				3,
+				7
+			],
+			[
+				-4,
+				0,
+				3
+			],
+			[
+				-7,
+				-4,
+				-1
+			],
+			[
+				-5,
+				-1,
+				2
+			]
+		],
+		lead: "sine",
+		dens: .28
+	},
+	{
+		bpm: 92,
+		root: 53,
+		scale: [
+			0,
+			2,
+			4,
+			7,
+			9,
+			11
+		],
+		chords: [
+			[
+				0,
+				4,
+				7,
+				11
+			],
+			[
+				2,
+				5,
+				9,
+				12
+			],
+			[
+				-3,
+				0,
+				4,
+				7
+			],
+			[
+				-5,
+				-1,
+				2,
+				5
+			]
+		],
+		lead: "sine",
+		dens: .5,
+		swing: .15
+	}
+];
+var hz = (m) => 440 * 2 ** ((m - 69) / 12);
+var bus = null;
+var amb$1 = null;
+var noise = null;
+var on = true;
+var isle = 0;
+var night = 0;
+var step$1 = 0;
+var nextT = 0;
+var mel = 2;
+var timer = null;
+var layers = {};
+function voice(ac, f, t, dur, type, vol, att = .01, out = bus) {
+	const o = ac.createOscillator(), g = ac.createGain();
+	o.type = type;
+	o.frequency.value = f;
+	g.gain.setValueAtTime(0, t);
+	g.gain.linearRampToValueAtTime(vol, t + att);
+	g.gain.exponentialRampToValueAtTime(1e-4, t + dur);
+	if (type === "square") {
+		const lp = ac.createBiquadFilter();
+		lp.type = "lowpass";
+		lp.frequency.value = 1400;
+		o.connect(lp).connect(g);
+	} else o.connect(g);
+	g.connect(out);
+	o.start(t);
+	o.stop(t + dur + .05);
+}
+function setup(ac) {
+	if (bus) return;
+	bus = ac.createGain();
+	bus.gain.value = 0;
+	bus.connect(ac.destination);
+	amb$1 = ac.createGain();
+	amb$1.gain.value = .9;
+	amb$1.connect(ac.destination);
+	noise = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate);
+	const d = noise.getChannelData(0);
+	for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+	for (const [k, type, f, q] of [
+		[
+			"waves",
+			"lowpass",
+			500,
+			.7
+		],
+		[
+			"wind",
+			"bandpass",
+			900,
+			.5
+		],
+		[
+			"rain",
+			"highpass",
+			2500,
+			.3
+		]
+	]) {
+		const src = ac.createBufferSource();
+		src.buffer = noise;
+		src.loop = true;
+		const fl = ac.createBiquadFilter();
+		fl.type = type;
+		fl.frequency.value = f;
+		fl.Q.value = q;
+		const g = ac.createGain();
+		g.gain.value = 0;
+		src.connect(fl).connect(g).connect(amb$1);
+		src.start();
+		layers[k] = {
+			g,
+			f: fl
+		};
+	}
+}
+/** planifie la musique un peu en avance (appelé régulièrement) */
+function schedule() {
+	const ac = actx();
+	if (!ac || !bus) return;
+	const M = MOODS[isle] || MOODS[0], spb = 60 / (M.bpm * (night > .5 ? .85 : 1)) / 2;
+	if (nextT < ac.currentTime) nextT = ac.currentTime + .05;
+	while (nextT < ac.currentTime + .6) {
+		const bar = Math.floor(step$1 / 8) % 4, beat = step$1 % 8, ch = M.chords[bar], t = nextT + (beat % 2 ? (M.swing || 0) * spb : 0);
+		if (beat === 0) {
+			for (const n of ch) voice(ac, hz(M.root - 12 + n), t, spb * 8.5, "sine", .028, .5);
+			voice(ac, hz(M.root - 24 + ch[0]), t, spb * 3, "triangle", .07);
+		}
+		if (beat === 4 && M.bpm > 80) voice(ac, hz(M.root - 24 + ch[ch.length > 2 ? 2 : 0]), t, spb * 2, "triangle", .05);
+		if (Math.random() < M.dens * (night > .5 ? .6 : 1) * (beat % 2 ? .6 : 1)) {
+			mel = Math.max(0, Math.min(M.scale.length * 2 - 1, mel + [
+				-2,
+				-1,
+				-1,
+				1,
+				1,
+				2,
+				0
+			][Math.floor(Math.random() * 7)]));
+			const n = M.scale[mel % M.scale.length] + 12 * Math.floor(mel / M.scale.length);
+			voice(ac, hz(M.root + n), t, M.bell ? 1.6 : spb * 1.8, M.lead, M.bell ? .045 : .04);
+			if (M.bell) voice(ac, hz(M.root + n + 12), t, .9, "sine", .012);
+		}
+		nextT += spb;
+		step$1++;
+	}
+}
+var music = {
+	get on() {
+		return on;
+	},
+	set(v) {
+		on = v;
+	},
+	start() {
+		const ac = actx();
+		if (!ac) return;
+		setup(ac);
+		if (timer === null) timer = window.setInterval(schedule, 200);
+	},
+	/** chaque image : l'île où l'on est, la nuit, la météo, la mer toute proche */
+	tick(dt, o) {
+		const ac = actx();
+		if (!ac || !bus) return;
+		const k = Math.min(1, dt * 1.2);
+		if (o.isle !== isle) {
+			isle = o.isle;
+			step$1 = step$1 - step$1 % 8;
+		}
+		night = o.night;
+		const want = muted || !on || document.hidden ? 0 : .55 * (1 - o.rain * .35);
+		bus.gain.value += (want - bus.gain.value) * k;
+		const mute = muted || document.hidden ? 0 : 1, lay = (n, v) => {
+			const L = layers[n];
+			if (L) L.g.gain.value += (v * mute - L.g.gain.value) * k;
+		};
+		lay("waves", .05 * o.sea);
+		lay("wind", .012 + o.wind * .03 + (isle === 2 ? .02 : 0));
+		lay("rain", o.rain * .07);
+		if (layers.waves) layers.waves.f.frequency.value = 380 + Math.sin(ac.currentTime * .35) * 160;
+		if (mute && Math.random() < dt * (o.night > .5 ? 2.2 : .45) && !o.rain) {
+			const t = ac.currentTime;
+			if (o.night > .5) for (let i = 0; i < 3; i++) voice(ac, 4200 + Math.random() * 300, t + i * .07, .05, "sine", .006, .005, amb$1);
+			else {
+				const f = 2200 + Math.random() * 1800;
+				const o2 = ac.createOscillator(), g = ac.createGain();
+				o2.frequency.setValueAtTime(f, t);
+				o2.frequency.exponentialRampToValueAtTime(f * (1.3 + Math.random() * .5), t + .12);
+				g.gain.setValueAtTime(0, t);
+				g.gain.linearRampToValueAtTime(.012, t + .02);
+				g.gain.exponentialRampToValueAtTime(1e-4, t + .16);
+				o2.connect(g).connect(amb$1);
+				o2.start(t);
+				o2.stop(t + .2);
+			}
+		}
+	}
+};
 // src/ui/i18n.ts
 var D = {
 	"2 heures": ["2 hours", "2 horas"],
@@ -74174,6 +74709,8 @@ Object.assign(D, {
 	"Outils": ["Tools", "Herramientas"],
 	"Vidéo récap à partager (15 s)": ["Shareable recap video (15 s)", "Vídeo resumen para compartir (15 s)"],
 	"Préparation des lumières…": ["Preparing the lights…", "Preparando las luces…"],
+	"Musique des îles": ["Island music", "Música de las islas"],
+	"Sans musique": ["No music", "Sin música"],
 	"Tout débloquer": ["Unlock everything", "Desbloquear todo"],
 	"✍️ Le récit de ton Double": ["✍️ Your Double's story", "✍️ El relato de tu Doble"],
 	"Ton Double écrit le récit de ton absence…": ["Your Double is writing the story of your absence…", "Tu Doble escribe el relato de tu ausencia…"]
@@ -74912,6 +75449,7 @@ function settingsHTML(install, muted, x) {
   <h3>Manette tactile</h3><div class="acts opts">${opt("joy", "non", "Sans", P.joy)}${opt("joy", "gauche", "À gauche", P.joy)}${opt("joy", "droite", "À droite (gaucher)", P.joy)}</div>
   <p class="note">Sans manette, touche le sol pour marcher. Avec la manette à droite, les boutons passent à gauche.</p>
   <h3>Sons et vibrations</h3><div class="acts opts">${opt("son", 1, "🔊 Sons", muted ? 0 : 1)}${opt("son", 0, "🔇 Muet", muted ? 0 : 1)}</div>
+  <div class="acts opts">${opt("mus", 1, "🎵 Musique des îles", P.mus !== false ? 1 : 0)}${opt("mus", 0, "Sans musique", P.mus !== false ? 1 : 0)}</div>
   <div class="acts opts">${opt("vib", 1, "📳 Vibrations", P.vib ? 1 : 0)}${opt("vib", 0, "Sans vibration", P.vib ? 1 : 0)}</div>
   <h3>Application</h3>${install === "ok" ? "<p class=\"note\">DOUBLE. est installé sur cet appareil.</p>" : install === "btn" ? "<div class=\"acts\"><button data-set=\"install\" data-v=\"1\" class=\"good\">📲 Installer DOUBLE. sur l'écran d'accueil</button></div>" : install === "ios" ? "<p class=\"note\">Sur iPhone : touche le bouton Partager de Safari, puis « Sur l'écran d'accueil ». DOUBLE. s'ouvrira alors en plein écran, comme une application.</p>" : "<p class=\"note\">Pour l'installer : ouvre le menu de ton navigateur, puis « Ajouter à l'écran d'accueil » ou « Installer ».</p>"}
   <h3>Notifications sur l'appareil</h3>${x.notif === "on" ? "<p class=\"note\">✓ Activées. Ton Double te prévient quand il se passe quelque chose pour toi (au plus toutes les deux heures).</p>" : x.notif === "denied" ? "<p class=\"note\">Bloquées par le navigateur : autorise-les dans ses réglages.</p>" : x.notif === "na" ? "<p class=\"note\">Ce navigateur ne gère pas les notifications. Sur iPhone, installe d'abord DOUBLE. sur l'écran d'accueil.</p>" : "<div class=\"acts\"><button data-set=\"notif\" data-v=\"1\" class=\"good\">🔔 Activer les notifications</button></div>"}
@@ -75230,6 +75768,7 @@ async function boot(data) {
 	go.onclick = () => {
 		unlock();
 		sfx.click();
+		music.start();
 		if (isNew) {
 			const n = $("pname").value.trim().slice(0, 16);
 			S.playerName = n || "Toi";
@@ -78444,6 +78983,7 @@ function jump() {
 	if (!m || jumpT0 || m.sail || m.rid || climbT0 || ride >= 0) return;
 	jumpT0 = performance.now();
 	sfx.whoosh();
+	chars[W.meId]?.play("jump", .08);
 }
 $("jumpBtn").onclick = () => {
 	unlock();
@@ -79080,6 +79620,7 @@ function applyPrefs() {
 	b.toggle("joyOn", P.joy !== "non");
 	$("joy").hidden = P.joy === "non";
 	setMuted(!!P.mute);
+	music.set(P.mus !== false);
 	stage.setQuality(P.old ? "bas" : P.q, P.eco || ecoAuto || P.old, P.old);
 	b.toggle("cb", !!P.cb);
 	meter.el.hidden = !P.meter;
@@ -79096,7 +79637,11 @@ function setPref(k, v) {
 		tutoFrom = null;
 		closePanel();
 	} else if (k === "son") P.mute = v === "0";
-	else if (k === "ts") P.ts = +v;
+	else if (k === "mus") {
+		P.mus = v === "1";
+		unlock();
+		music.start();
+	} else if (k === "ts") P.ts = +v;
 	else if (k === "eco") P.eco = v === "1";
 	else if (k === "vib") {
 		P.vib = v === "1";
@@ -80207,6 +80752,10 @@ function loop(now) {
 				const d = Math.hypot(c.root.position.x - stage.target.x, c.root.position.z - stage.target.z);
 				c.root.visible = c.e.you || d < vis && !(c.e.hid && Math.hypot(c.e.x - W.me().x, c.e.z - W.me().z) > 7);
 				c.setLabel(c.e.you || player(c.e) && d < far * 2 || d < far);
+				if (d < 22) {
+					const md = c.e.mood ?? 50, lv = c.e.partner !== void 0 && c.e.partner >= 0 && S.ents[c.e.partner] && Math.hypot(S.ents[c.e.partner].x - c.e.x, S.ents[c.e.partner].z - c.e.z) < 3;
+					c.setExpr(lv || md >= 82 ? "blush" : md < 35 && (c.e.tr?.agr ?? 0) > .62 ? "angry" : md <= 22 ? "sad" : "");
+				}
 			}
 		}
 		{
@@ -80220,6 +80769,16 @@ function loop(now) {
 		stage.adapt(dt);
 		renderNear();
 		renderSpot();
+		stage.isle = isleAt(stage.target.x, stage.target.z);
+		stage.gradeTick(dt);
+		music.tick(dt, {
+			isle: stage.isle,
+			night: stage.night,
+			rain: wxNow === "pluie" || wxNow === "orage" ? 1 : 0,
+			wind: wxNow === "orage" ? 1 : wxNow === "neige" ? .5 : 0,
+			sea: Math.max(0, Math.min(1, 1.6 - heightAt(stage.target.x, stage.target.z))),
+			hour: S.hour
+		});
 		frameFrustum(stage.camera);
 		for (const c of chars) if (c && c.root.visible) {
 			const q = c.root.position;
