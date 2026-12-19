@@ -66448,6 +66448,93 @@ update(dt, t, w, s, night) {
 		return bolt;
 	} };
 }
+// src/net.ts
+var SERVER = "wss://double-server.kelianhoupin.workers.dev/ws";
+/** identifiant secret du joueur, gardé dans son navigateur : il retrouve son Double à chaque retour */
+function playerId() {
+	try {
+		let p = localStorage.getItem("double-pid");
+		if (!p) {
+			const a = /* @__PURE__ */ new Uint8Array(18);
+			crypto.getRandomValues(a);
+			p = Array.from(a, (b) => b.toString(16).padStart(2, "0")).join("");
+			localStorage.setItem("double-pid", p);
+		}
+		return p;
+	} catch {
+		return "invite-" + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+	}
+}
+/** l'archipel du joueur (ile-1, ile-2…) : quand un archipel est plein, les nouveaux vont au suivant */
+function worldOf() {
+	try {
+		const w = localStorage.getItem("double-world");
+		if (w && /^ile-[1-9]\d{0,5}$/.test(w)) return w;
+	} catch {}
+	return "ile-1";
+}
+function setWorld(w) {
+	if (!/^ile-[1-9]\d{0,5}$/.test(w)) return false;
+	try {
+		localStorage.setItem("double-world", w);
+	} catch {
+		return false;
+	}
+	return true;
+}
+var Online = class {
+	ws;
+	open = false;
+	ready = false;
+	hs = {};
+	/** messages gardés pendant une coupure, renvoyés à la reconnexion */
+	q = [];
+	onOpen = () => {};
+	onClose = (_code) => {};
+	constructor(url = SERVER) {
+		this.ws = new WebSocket(url + (url.includes("?") ? "&" : "?") + "w=" + worldOf());
+		this.ws.onopen = () => {
+			this.open = true;
+			this.onOpen();
+		};
+		this.ws.onclose = (e) => {
+			const was = this.open;
+			this.open = false;
+			if (was || e.code) this.onClose(e.code);
+		};
+		this.ws.onmessage = (m) => {
+			try {
+				const { t, d } = JSON.parse(m.data);
+				this.hs[t]?.(d);
+			} catch (err) {
+				console.error("net", err?.stack || err);
+			}
+		};
+	}
+	send(t, d) {
+		if (this.open && (this.ready || t === "hello")) {
+			this.ws.send(JSON.stringify({
+				t,
+				d
+			}));
+			return;
+		}
+		if (t !== "me" && t !== "hello" && this.q.length < 30) this.q.push({
+			t,
+			d
+		});
+	}
+	/** l'île nous a accueillis : on vide la file */
+	flush() {
+		this.ready = true;
+		const q = this.q;
+		this.q = [];
+		for (const m of q) this.send(m.t, m.d);
+	}
+	on(t, h) {
+		this.hs[t] = h;
+	}
+};
 // src/sim/wild.ts
 var no$7 = (t) => ({
 	ok: false,
@@ -71398,7 +71485,7 @@ function panelHTML(k, W, e, _c) {
 			return tabs + `<p class="ask"><b>🌍 Défi mondial de la semaine</b><br>${D.e} ${D.n} : ${Math.min(G.n, D.need)}/${D.need}<span class="pbar" style="display:block"><i style="width:${Math.min(100, Math.round(G.n / D.need * 100))}%"></i></span><small>${G.done ? "Réussi ! Nouveau défi lundi." : `Tout l'archipel remplit la même jauge. Aide au moins 5 fois pour toucher 3 or et 30 points de saison.`} Ta part : ${mine}.</small></p>`;
 		}
 		if (tab === "amis") {
-			const F = friendsOf(W, e), on = online(W).filter((o) => o.id !== e.id), link = `https://double-play.github.io/?p=${e.id}`;
+			const F = friendsOf(W, e), on = online(W).filter((o) => o.id !== e.id), link = `https://double-play.github.io/?p=${e.id}` + (worldOf() !== "ile-1" ? `&w=${worldOf()}` : "");
 			return tabs + `<p class="note">${on.length ? `${on.length} joueur${on.length > 1 ? "s" : ""} en ligne maintenant : ${on.slice(0, 8).map((o) => esc$1(o.name)).join(", ")}.` : "Aucun autre joueur en ligne pour l'instant."}</p>
       ${F.length ? `<ul class="rows">${F.slice(0, 20).map((o) => `<li><i>${isPlayer(o) ? isOnline(o) ? "🟢" : "🧬" : "🏠"}</i><div><b>${esc$1(o.name)}</b><small>${isPlayer(o) ? isOnline(o) ? "en ligne maintenant" : "absent, son Double joue" : "habitant"} · relation ${S.rel[e.id][o.id]}</small></div><button data-fgo="${o.id}" aria-label="Rejoindre">🧭</button>${o.house !== void 0 ? `<button data-pan2="visit:${o.id}" aria-label="Sa maison">🏠</button>` : ""}<button data-spec="${o.id}" aria-label="Regarder">👁️</button></li>`).join("")}</ul>` : "<p>Pas encore d'amis. Une relation de 30 ou plus fait de quelqu'un ton ami.</p>"}
       <div class="acts"><button data-spec="-1">👁️ Mode spectateur</button></div>
@@ -74321,11 +74408,13 @@ function setupClip(d) {
 		}
 	};
 }
-var saveLink = (pid) => `${location.origin}${location.pathname}#k=${pid}`;
+var saveLink = (pid) => `${location.origin}${location.pathname}#k=${pid}` + (worldOf() !== "ile-1" ? `&w=${worldOf()}` : "");
 /** lit un lien de sauvegarde dans l'adresse ; rend la clé, et l'efface de l'adresse */
 function readSaveLink() {
 	const m = /[#&]k=([0-9a-f]{36})\b/.exec(location.hash);
 	if (!m) return null;
+	const w = /[#&]w=(ile-\d+)/.exec(location.hash);
+	setWorld(w ? w[1] : "ile-1");
 	try {
 		history.replaceState(null, "", location.pathname + location.search);
 	} catch {}
@@ -74778,76 +74867,6 @@ function unlockAll() {
 	P.unl = TIERS.length - 1;
 	saveP();
 }
-// src/net.ts
-var SERVER = "wss://double-server.kelianhoupin.workers.dev/ws";
-/** identifiant secret du joueur, gardé dans son navigateur : il retrouve son Double à chaque retour */
-function playerId() {
-	try {
-		let p = localStorage.getItem("double-pid");
-		if (!p) {
-			const a = /* @__PURE__ */ new Uint8Array(18);
-			crypto.getRandomValues(a);
-			p = Array.from(a, (b) => b.toString(16).padStart(2, "0")).join("");
-			localStorage.setItem("double-pid", p);
-		}
-		return p;
-	} catch {
-		return "invite-" + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
-	}
-}
-var Online = class {
-	ws;
-	open = false;
-	ready = false;
-	hs = {};
-	/** messages gardés pendant une coupure, renvoyés à la reconnexion */
-	q = [];
-	onOpen = () => {};
-	onClose = (_code) => {};
-	constructor(url = SERVER) {
-		this.ws = new WebSocket(url);
-		this.ws.onopen = () => {
-			this.open = true;
-			this.onOpen();
-		};
-		this.ws.onclose = (e) => {
-			const was = this.open;
-			this.open = false;
-			if (was || e.code) this.onClose(e.code);
-		};
-		this.ws.onmessage = (m) => {
-			try {
-				const { t, d } = JSON.parse(m.data);
-				this.hs[t]?.(d);
-			} catch (err) {
-				console.error("net", err?.stack || err);
-			}
-		};
-	}
-	send(t, d) {
-		if (this.open && (this.ready || t === "hello")) {
-			this.ws.send(JSON.stringify({
-				t,
-				d
-			}));
-			return;
-		}
-		if (t !== "me" && t !== "hello" && this.q.length < 30) this.q.push({
-			t,
-			d
-		});
-	}
-	/** l'île nous a accueillis : on vide la file */
-	flush() {
-		this.ready = true;
-		const q = this.q;
-		this.q = [];
-		for (const m of q) this.send(m.t, m.d);
-	}
-	on(t, h) {
-		this.hs[t] = h;
-	}
-};
 // src/main.ts
 setGround(heightAt);
 setDoors(doorOf);
@@ -77246,10 +77265,17 @@ function weekCard() {
 	}, "image/png");
 }
 {
-	const p = new URLSearchParams(location.search).get("p");
-	if (p && /^\d{1,5}$/.test(p)) try {
-		localStorage.setItem("double-ref", p);
+	const q = new URLSearchParams(location.search), p = q.get("p"), w = q.get("w");
+	let fresh0 = false;
+	try {
+		fresh0 = !localStorage.getItem("double-pid");
 	} catch {}
+	if (p && /^\d{1,5}$/.test(p) && fresh0) {
+		try {
+			localStorage.setItem("double-ref", p);
+		} catch {}
+		if (w) setWorld(w);
+	}
 }
 function useRef() {
 	let r = null;
@@ -79467,8 +79493,17 @@ function startOnline(silent = false, carry = []) {
 		model: W.me().model,
 		pid: playerId()
 	});
-	n.on("full", () => {
+	n.on("full", (d) => {
 		clearTimeout(fail);
+		try {
+			n.ws.close();
+		} catch {}
+		const nx = d?.next;
+		if (typeof nx === "string" && setWorld(nx)) {
+			toastText(`🏝️ Cet archipel est complet : tu rejoins l'archipel n°${nx.slice(4)}.`);
+			startOnline(silent, carry);
+			return;
+		}
 		net = null;
 		connecting("L'île est pleine pour le moment", true);
 	});
@@ -79487,6 +79522,7 @@ function startOnline(silent = false, carry = []) {
 		const back = reTry > 0;
 		reTry = 0;
 		reChip.hidden = true;
+		base = src;
 		applyState(src, true);
 		W.me().mind = d.mind || {};
 		setTimeout(useRef, 4e3);
@@ -79606,9 +79642,26 @@ function startOnline(silent = false, carry = []) {
 	});
 	n.on("state", (d) => {
 		if (joined) try {
-			applyState(JSON.parse(d), false);
+			base = JSON.parse(d);
+			applyState(base, false);
 			if (panelK) renderPanel();
 		} catch {}
+	});
+	n.on("sd", (d) => {
+		if (!joined || !base) return;
+		try {
+			const o = JSON.parse(d);
+			for (const k in o.k) if (o.k[k] === null) delete base[k];
+			else base[k] = o.k[k];
+			for (const i in o.e) base.ents[+i] = o.e[i];
+			base.ents.length = o.n;
+			for (const i in o.r) base.rel[+i] = o.r[i];
+			base.rel.length = o.m;
+			applyState(base, false);
+			if (panelK) renderPanel();
+		} catch (err) {
+			console.error("sd", err);
+		}
 	});
 	n.on("pos", (d) => {
 		if (!joined || !Array.isArray(d)) return;
@@ -79661,6 +79714,17 @@ function showAway(a) {
 	playTrail();
 }
 /** l'état du serveur remplace l'état local, sans casser les liens avec les personnages */
+/** dernier état reçu du serveur, complété par les différences */
+var base = null;
+var NOSYNC = /* @__PURE__ */ new Set([
+	"ents",
+	"rel",
+	"day",
+	"hour",
+	"playerName",
+	"rec",
+	"feed"
+]);
 function applyState(src, full) {
 	const keep = [
 		"x",
@@ -79668,7 +79732,12 @@ function applyState(src, full) {
 		"tx",
 		"tz",
 		"route",
-		"stuck"
+		"stuck",
+		"best",
+		"btx",
+		"btz",
+		"det",
+		"detT"
 	], mySail = W.me()?.sail, myMind = W.me()?.mind;
 	src.ents.forEach((n, i) => {
 		const e = S.ents[i];
@@ -79685,41 +79754,7 @@ function applyState(src, full) {
 	S.rel = src.rel;
 	S.day = src.day;
 	S.hour = src.hour;
-	for (const k of [
-		"chests",
-		"auctions",
-		"debts",
-		"album",
-		"famTies",
-		"civic",
-		"race",
-		"clans",
-		"works",
-		"crisis",
-		"isles",
-		"firms",
-		"strike",
-		"bonus",
-		"eow",
-		"mkt",
-		"mktP",
-		"lotto",
-		"fires",
-		"sky",
-		"fw",
-		"carn",
-		"fishC",
-		"tree",
-		"treeY",
-		"weds",
-		"derby",
-		"duels",
-		"signs",
-		"streets",
-		"statue",
-		"goal",
-		"ranksL"
-	]) S[k] = src[k];
+	for (const k of Object.keys(src)) if (!NOSYNC.has(k)) S[k] = src[k];
 	for (const e of S.ents) e.you = e.id === W.meId;
 	if (!full && W.me()) W.me().sail = mySail;
 	if (W.me() && myMind) W.me().mind = myMind;
