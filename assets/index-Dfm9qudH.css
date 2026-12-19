@@ -532,3 +532,13 @@ body.photo #bigHud,body.inside #bigHud,body.spec #bigHud{display:none}
 .mgZ{position:relative;height:34px;border-radius:17px;background:#2a4365;overflow:hidden}.mgZ b{position:absolute;top:0;bottom:0;width:22%;background:#35c46a}.mgZ u{position:absolute;top:-2px;bottom:-2px;width:6px;margin-left:-3px;background:#fff;border-radius:3px}
 .mgLR{justify-content:center}.mgLR .mgBig{flex:1}
 .pcGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}.pcGrid figure{margin:0;background:rgba(0,0,0,.05);border-radius:10px;overflow:hidden}.pcGrid img,.pcImg{width:100%;display:block;border-radius:8px}.pcGrid figcaption{padding:5px 6px;font-size:12px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}.pcGrid figcaption button{padding:3px 7px;font-size:12px}
+/* série 3, lot 10 : confort et croissance */
+body.cb .acts button.good,body.cb #nList button.good,body.cb #nBtns button.good,body.cb button.good{background:#b9dcf7}
+body.cb button.bad{background:#f6c77a}body.cb #pBody button.bad,body.cb .ccard button.bad{background:#d55e00;color:#fff}
+body.cb .mgBar{background:#e69f00}body.cb .mgBar i{background:#0072b2}body.cb .mgZ b{background:#56b4e9}
+#reChip,#clipChip{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 10px);z-index:40;background:rgba(20,24,38,.9);color:#fff;border-radius:20px;padding:7px 14px;font-weight:800;font-size:14px;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+#clipChip{background:#d62f2f;border:0;cursor:pointer}#reChip[hidden],#clipChip[hidden],#perfMeter[hidden]{display:none}
+#perfMeter{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom) + 4px);z-index:40;background:rgba(0,0,0,.65);color:#9cff9c;font:600 11px/1.3 ui-monospace,monospace;padding:3px 7px;border-radius:6px;pointer-events:none}
+a.btnlink{display:inline-flex;align-items:center;padding:8px 12px;border-radius:12px;background:#ffe3a3;color:#222;font-weight:800;text-decoration:none}
+.card2{background:rgba(255,255,255,.08);border-radius:14px;padding:10px 12px;margin:10px 0}.card2 p{margin:0 0 8px}
+body.cb #bigHud .mgBar{background:#e69f00}

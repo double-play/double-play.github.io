@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DOUBLE. · Ton Double vit ta vie quand tu n'es pas là</title>
+<meta name="description" content="DOUBLE. est un jeu social gratuit : un archipel en ligne où ton Double, une copie de toi, continue de vivre ta vie quand tu fermes le jeu.">
+<meta property="og:title" content="DOUBLE.">
+<meta property="og:description" content="Ferme le jeu. Ton Double continue de vivre ta vie. Reviens découvrir ce que tu as fait sans le savoir.">
+<meta property="og:image" content="decouvrir/1.jpg">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--ink:#0f1c2b;--sea:#0e3550;--sand:#ffe3a3;--coral:#ff6b5b;--mint:#4fd1a5}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;color:#fff;background:var(--ink);line-height:1.5}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+header.hero{position:relative;min-height:92vh;display:flex;align-items:flex-end;background:#0e3550 url(decouvrir/1.jpg) center/cover no-repeat}
+header.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,28,43,.15) 0%,rgba(15,28,43,.25) 45%,rgba(15,28,43,.95) 100%)}
+.hero .wrap{position:relative;z-index:1;padding-bottom:9vh}
+.logo{font-weight:900;font-size:clamp(56px,11vw,128px);letter-spacing:-2px;line-height:.9;margin:0}.logo span{color:var(--coral)}
+.tag{font-size:clamp(20px,3vw,30px);font-weight:800;max-width:720px;margin:18px 0 26px}
+.cta{display:inline-flex;align-items:center;gap:10px;background:var(--sand);color:var(--ink);font-weight:900;font-size:20px;padding:16px 26px;border-radius:18px;text-decoration:none;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.cta:hover{transform:translateY(-2px)}.small{opacity:.8;font-size:15px;margin-top:12px}
+nav.lang{position:absolute;top:16px;right:16px;z-index:2;display:flex;gap:6px}nav.lang button{background:rgba(0,0,0,.45);color:#fff;border:0;border-radius:10px;padding:6px 10px;font:700 14px inherit;cursor:pointer}nav.lang button.on{background:var(--sand);color:var(--ink)}
+section{padding:72px 0}section h2{font-size:clamp(28px,4vw,42px);margin:0 0 10px;font-weight:900}section .lead{font-size:19px;opacity:.85;max-width:720px;margin:0 0 34px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.step{background:rgba(255,255,255,.06);border-radius:20px;padding:22px}.step b{display:block;font-size:44px;line-height:1;color:var(--sand);margin-bottom:8px}.step h3{margin:0 0 6px;font-size:22px}.step p{margin:0;opacity:.85}
+.shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}.shots figure{margin:0;border-radius:18px;overflow:hidden;background:#000}.shots img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}.shots figcaption{padding:10px 14px;font-weight:700;background:rgba(255,255,255,.06)}
+.feat{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}.feat div{background:rgba(255,255,255,.05);border-radius:16px;padding:16px 18px}.feat i{font-style:normal;font-size:28px}.feat h4{margin:6px 0 4px;font-size:18px}.feat p{margin:0;opacity:.8;font-size:15px}
+.band{background:var(--sea)}
+.fair{display:flex;flex-wrap:wrap;gap:10px}.fair span{background:rgba(79,209,165,.15);color:var(--mint);border-radius:999px;padding:8px 14px;font-weight:800}
+footer{padding:40px 0 60px;opacity:.7;font-size:14px;text-align:center}
+.final{text-align:center}
+</style>
+</head>
+<body>
+<header class="hero">
+  <nav class="lang" aria-label="Langue"><button data-l="fr" class="on">FR</button><button data-l="en">EN</button><button data-l="es">ES</button></nav>
+  <div class="wrap">
+    <h1 class="logo">DOUBLE<span>.</span></h1>
+    <p class="tag" data-t="tag">Ferme le jeu. Ton Double continue de vivre ta vie. Reviens découvrir ce que tu as fait sans le savoir.</p>
+    <a class="cta" href="./" data-t="play">🏝️ Jouer gratuitement</a>
+    <p class="small" data-t="small">Dans le navigateur, sur téléphone ou ordinateur. Rien à installer.</p>
+  </div>
+</header>
+<section>
+  <div class="wrap">
+    <h2 data-t="h1">Comment ça marche</h2>
+    <p class="lead" data-t="l1">Chaque joueur a un Double : une copie qui apprend de chacun de tes gestes. Quand tu pars, c'est lui qui joue.</p>
+    <div class="steps">
+      <div class="step"><b>1</b><h3 data-t="s1">Vis ta vie</h3><p data-t="p1">Discute, offre, drague, travaille, trahis. Chaque geste apprend à ton Double qui tu es.</p></div>
+      <div class="step"><b>2</b><h3 data-t="s2">Pars</h3><p data-t="p2">L'île tourne 24 h sur 24. Ton Double prend le relais et vit ta vie à ta place, avec tes habitudes.</p></div>
+      <div class="step"><b>3</b><h3 data-t="s3">Reviens</h3><p data-t="p3">Le récit « Pendant ton absence » te raconte tout : amitiés, disputes, mariages, fortunes perdues.</p></div>
+    </div>
+  </div>
+</section>
+<section class="band">
+  <div class="wrap">
+    <h2 data-t="h2">Un archipel vivant</h2>
+    <p class="lead" data-t="l2">Six îles reliées par des ponts, une soixantaine d'habitants, la météo, les saisons, la nuit et ses lanternes.</p>
+    <div class="shots">
+      <figure><img src="decouvrir/1.jpg" alt="" loading="lazy"><figcaption data-t="c1">Le marché de Bellerive</figcaption></figure>
+      <figure><img src="decouvrir/2.jpg" alt="" loading="lazy"><figcaption data-t="c2">Le kraken attaque le port, chaque vendredi</figcaption></figure>
+      <figure><img src="decouvrir/3.jpg" alt="" loading="lazy"><figcaption data-t="c3">Givrebois sous la neige</figcaption></figure>
+      <figure><img src="decouvrir/4.jpg" alt="" loading="lazy"><figcaption data-t="c4">Le feu de camp du dimanche soir</figcaption></figure>
+    </div>
+  </div>
+</section>
+<section>
+  <div class="wrap">
+    <h2 data-t="h3">Tout ce qu'on peut y faire</h2>
+    <div class="feat">
+      <div><i>💞</i><h4 data-t="f1">Liens et rivalités</h4><p data-t="g1">Amis, amours, rivaux, mariages, familles, secrets et rumeurs.</p></div>
+      <div><i>🏠</i><h4 data-t="f2">Ta maison</h4><p data-t="g2">Décore l'intérieur, le jardin, la cave, invite tes amis à une fête.</p></div>
+      <div><i>💰</i><h4 data-t="f3">Les Doublons</h4><p data-t="g3">Métiers, boutique, bourse, enchères, coopératives et entreprise.</p></div>
+      <div><i>🏟️</i><h4 data-t="f4">Grands rendez-vous</h4><p data-t="g4">Quiz en direct, chasse au trésor, olympiades, grande course de bateaux.</p></div>
+      <div><i>📱</i><h4 data-t="f5">Téléphone</h4><p data-t="g5">SMS, messages vocaux, appels, groupes, Doublegram et radio.</p></div>
+      <div><i>🎬</i><h4 data-t="f6">Clips à partager</h4><p data-t="g6">Photos avec filtres et clips verticaux prêts pour TikTok et Reels.</p></div>
+    </div>
+  </div>
+</section>
+<section class="band">
+  <div class="wrap">
+    <h2 data-t="h4">Gratuit et honnête</h2>
+    <div class="fair"><span data-t="k1">✓ Gratuit</span><span data-t="k2">✓ Aucune limite de temps de jeu</span><span data-t="k3">✓ Jamais de pay-to-win</span><span data-t="k4">✓ Français, English, Español</span></div>
+  </div>
+</section>
+<section class="final">
+  <div class="wrap"><h2 data-t="h5">Ton Double t'attend.</h2><p class="lead" style="margin:0 auto 26px" data-t="l5">Crée-le en une minute. Il commencera à vivre dès ce soir.</p><a class="cta" href="./" data-t="play">🏝️ Jouer gratuitement</a></div>
+</section>
+<footer>DOUBLE. · <a href="./">double-play.github.io</a> · <span data-t="foot">Modèles 3D : Kenney (CC0)</span></footer>
+<script>
+const T={en:{tag:"Close the game. Your Double keeps living your life. Come back and discover what you did without knowing it.",play:"🏝️ Play for free",small:"In your browser, on phone or computer. Nothing to install.",h1:"How it works",l1:"Every player has a Double: a copy that learns from everything you do. When you leave, it plays for you.",s1:"Live your life",p1:"Chat, give, flirt, work, betray. Every move teaches your Double who you are.",s2:"Leave",p2:"The island runs 24/7. Your Double takes over and lives your life, with your habits.",s3:"Come back",p3:"The “While you were away” story tells you everything: friendships, fights, weddings, lost fortunes.",h2:"A living archipelago",l2:"Six islands linked by bridges, about sixty residents, weather, seasons, and lantern-lit nights.",c1:"Bellerive market",c2:"The kraken attacks the port every Friday",c3:"Givrebois under the snow",c4:"The Sunday night campfire",h3:"Everything you can do",f1:"Bonds and rivalries",g1:"Friends, lovers, rivals, weddings, families, secrets and rumours.",f2:"Your house",g2:"Decorate inside, the garden, the cellar, and throw a party.",f3:"Doublons",g3:"Jobs, shop, stock market, auctions, cooperatives and your own company.",f4:"Big events",g4:"Live quiz, treasure hunt, olympics, the great boat race.",f5:"Phone",g5:"Texts, voice messages, calls, groups, Doublegram and radio.",f6:"Clips to share",g6:"Photos with filters and vertical clips ready for TikTok and Reels.",h4:"Free and fair",k1:"✓ Free",k2:"✓ No playtime limit",k3:"✓ Never pay-to-win",k4:"✓ Français, English, Español",h5:"Your Double is waiting.",l5:"Create it in a minute. It starts living tonight.",foot:"3D models: Kenney (CC0)"},
+es:{tag:"Cierra el juego. Tu Doble sigue viviendo tu vida. Vuelve y descubre lo que hiciste sin saberlo.",play:"🏝️ Jugar gratis",small:"En el navegador, en móvil u ordenador. Nada que instalar.",h1:"Cómo funciona",l1:"Cada jugador tiene un Doble: una copia que aprende de todo lo que haces. Cuando te vas, juega por ti.",s1:"Vive tu vida",p1:"Charla, regala, liga, trabaja, traiciona. Cada gesto enseña a tu Doble quién eres.",s2:"Vete",p2:"La isla funciona 24 h. Tu Doble toma el relevo y vive tu vida con tus costumbres.",s3:"Vuelve",p3:"El relato «Mientras no estabas» te lo cuenta todo: amistades, peleas, bodas, fortunas perdidas.",h2:"Un archipiélago vivo",l2:"Seis islas unidas por puentes, unos sesenta habitantes, clima, estaciones y noches de farolillos.",c1:"El mercado de Bellerive",c2:"El kraken ataca el puerto cada viernes",c3:"Givrebois bajo la nieve",c4:"La fogata del domingo por la noche",h3:"Todo lo que puedes hacer",f1:"Lazos y rivalidades",g1:"Amigos, amores, rivales, bodas, familias, secretos y rumores.",f2:"Tu casa",g2:"Decora el interior, el jardín, la bodega y organiza una fiesta.",f3:"Los Doblones",g3:"Oficios, tienda, bolsa, subastas, cooperativas y tu empresa.",f4:"Grandes citas",g4:"Quiz en directo, búsqueda del tesoro, olimpiadas, gran regata.",f5:"Teléfono",g5:"SMS, mensajes de voz, llamadas, grupos, Doublegram y radio.",f6:"Clips para compartir",g6:"Fotos con filtros y clips verticales listos para TikTok y Reels.",h4:"Gratis y justo",k1:"✓ Gratis",k2:"✓ Sin límite de tiempo de juego",k3:"✓ Nunca pay-to-win",k4:"✓ Français, English, Español",h5:"Tu Doble te espera.",l5:"Créalo en un minuto. Empezará a vivir esta noche.",foot:"Modelos 3D: Kenney (CC0)"}};
+const FR={};document.querySelectorAll('[data-t]').forEach(e=>{FR[e.dataset.t]=e.textContent});
+function setL(l){document.documentElement.lang=l;document.querySelectorAll('[data-t]').forEach(e=>{const v=l==='fr'?FR[e.dataset.t]:T[l][e.dataset.t];if(v)e.textContent=v});document.querySelectorAll('nav.lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===l));try{const p=JSON.parse(localStorage.getItem('double-prefs')||'{}');p.lang=l;localStorage.setItem('double-prefs',JSON.stringify(p))}catch(e){}}
+document.querySelectorAll('nav.lang button').forEach(b=>b.onclick=()=>setL(b.dataset.l));
+try{const p=JSON.parse(localStorage.getItem('double-prefs')||'{}');const l=p.lang||((navigator.language||'fr').slice(0,2));if(l==='en'||l==='es')setL(l)}catch(e){}
+</script>
+</body>
+</html>

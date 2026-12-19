@@ -11,3 +11,13 @@ self.addEventListener('fetch', e => {
     e.respondWith(fetch(r).then(res => { if (res.ok) { const k = res.clone(); caches.open(C).then(c => c.put(r, k)); } return res; }).catch(() => caches.match(r).then(h => h || Response.error())));
   }
 });
+// notifications : le serveur envoie un signal sans contenu, on affiche un message général
+self.addEventListener('push', e => {
+  let body = 'Ton Double a vécu quelque chose pendant ton absence. Viens voir !';
+  try { const d = e.data && e.data.text(); if (d) body = d; } catch (_) { /* */ }
+  e.waitUntil(self.registration.showNotification('DOUBLE.', { body, icon: './icon-192.png', badge: './icon-192.png', tag: 'double' }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(L => { for (const c of L) if ('focus' in c) return c.focus(); return self.clients.openWindow('./'); }));
+});

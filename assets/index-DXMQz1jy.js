@@ -54085,10 +54085,10 @@ var Stage = class {
 		}
 	}
 	/** réglage de qualité choisi par le joueur (et économie de batterie) */
-	setQuality(q, eco) {
+	setQuality(q, eco, old = false) {
 		const dpr = window.devicePixelRatio || 1;
 		this.lowFx = q === "bas" || eco;
-		this.maxPR = this.lowFx ? Math.min(.85, dpr) : q === "haut" ? Math.min(2, dpr) : this.basePR;
+		this.maxPR = old ? Math.min(.6, dpr) : this.lowFx ? Math.min(.85, dpr) : q === "haut" ? Math.min(2, dpr) : this.basePR;
 		const pr = q === "haut" && !eco ? this.maxPR : Math.min(this.pr, this.maxPR);
 		if (this.lowFx) {
 			if (this.ao) this.ao.enabled = false;
@@ -58636,7 +58636,7 @@ function write(W, e, t, list) {
 	if (list === "notes") m.noteN = (m.noteN || 0) + 1;
 }
 /** ce que le Double écrit dans son journal, à la première personne */
-function mine(type, o, won) {
+function mine$1(type, o, won) {
 	return {
 		give: `J'ai offert un peu d'argent à ${o}. Ça m'a fait plaisir.`,
 		chat: `J'ai longuement parlé avec ${o}.`,
@@ -58704,7 +58704,7 @@ function after(W, ev, type, ai, bi, auto) {
 		"compliment",
 		"hug"
 	].includes(type) && Math.random() < .65;
-	if (auto && away(W, a) && !dull) write(W, a, mine(type, b.name, aWon), "diary");
+	if (auto && away(W, a) && !dull) write(W, a, mine$1(type, b.name, aWon), "diary");
 	if (away(W, b)) {
 		if (!dull) write(W, b, theirs(type, a.name, !aWon), "diary");
 		const m = b.mind ??= {};
@@ -64831,7 +64831,18 @@ function buildBig(scene) {
 		l.rotation.y = i / 6 * Math.PI;
 		camp.add(l);
 	}
-	const flame = part(new ConeGeometry(1.3, 3.4, 10), "#ff8a2a", 0, 1.9, 0, 1.4), flame2 = part(new ConeGeometry(.8, 2.4, 10), "#ffd23f", 0, 1.6, 0, 1.6);
+	const flame = new Group(), flame2 = new Group();
+	flame.position.y = .3;
+	flame2.position.y = .3;
+	for (let i = 0; i < 6; i++) {
+		const a = i / 6 * Math.PI * 2, r = .35, f = part(new ConeGeometry(.32, 1.3 + i % 3 * .35, 6), i % 2 ? "#ff8a2a" : "#ff5a1f", Math.cos(a) * r, .7, Math.sin(a) * r, 1.2);
+		f.rotation.z = Math.cos(a) * .25;
+		f.rotation.x = -Math.sin(a) * .25;
+		f.castShadow = false;
+		flame.add(f);
+	}
+	flame2.add(part(new ConeGeometry(.42, 1.9, 7), "#ffd23f", 0, .95, 0, 1.6), part(new SphereGeometry(.5, 8, 6), "#ffb347", 0, .2, 0, 1.4));
+	flame2.children.forEach((o) => o.castShadow = false);
 	camp.add(flame, flame2);
 	const light = new PointLight("#ff9a3c", 0, 26, 1.6);
 	light.position.y = 3;
@@ -73654,6 +73665,712 @@ var FX = class {
 		});
 	}
 };
+// src/ui/i18n.ts
+var D = {
+	"2 heures": ["2 hours", "2 horas"],
+	"Afficher ou réduire la carte": ["Show or hide the map", "Mostrar u ocultar el mapa"],
+	"Aide": ["Help", "Ayuda"],
+	"Amis": ["Friends", "Amigos"],
+	"Amour": ["Love", "Amor"],
+	"Appeler": ["Call", "Llamar"],
+	"Arrêter le guidage": ["Stop guiding", "Dejar de guiar"],
+	"Autour de moi": ["Around me", "A mi alrededor"],
+	"Bateau": ["Boat", "Barco"],
+	"Carte": ["Map", "Mapa"],
+	"Carte : toucher pour l'ouvrir en grand": ["Map: tap to open it full size", "Mapa: toca para ampliarlo"],
+	"Carte de l'archipel": ["Map of the archipelago", "Mapa del archipiélago"],
+	"Ce que ton Double a appris": ["What your Double has learned", "Lo que tu Doble ha aprendido"],
+	"Ce que tu as manqué": ["What you missed", "Lo que te perdiste"],
+	"Chat": ["Chat", "Chat"],
+	"Chercher un contact…": ["Search a contact…", "Buscar un contacto…"],
+	"Chercher un habitant…": ["Search a resident…", "Buscar un habitante…"],
+	"Dézoomer": ["Zoom out", "Alejar"],
+	"Ennemis": ["Enemies", "Enemigos"],
+	"Envoyer": ["Send", "Enviar"],
+	"Familles": ["Families", "Familias"],
+	"Fermer": ["Close", "Cerrar"],
+	"Heure sur l'île": ["Time on the island", "Hora en la isla"],
+	"Joueurs": ["Players", "Jugadores"],
+	"Joueurs en ligne": ["Players online", "Jugadores en línea"],
+	"Journal": ["Journal", "Diario"],
+	"L'île tourne 24 h/24 : ferme simplement le jeu, ton Double vivra ta vie et tu découvriras tout à ton retour.": ["The island runs 24/7: just close the game, your Double will live your life and you'll discover everything when you come back.", "La isla funciona 24 h: cierra el juego, tu Doble vivirá tu vida y lo descubrirás todo a tu regreso."],
+	"Laisser mon Double jouer": ["Let my Double play", "Dejar jugar a mi Doble"],
+	"Look précédent": ["Previous look", "Aspecto anterior"],
+	"Look suivant": ["Next look", "Aspecto siguiente"],
+	"Ma maison": ["My house", "Mi casa"],
+	"Ma vie": ["My life", "Mi vida"],
+	"Manette": ["Joystick", "Mando"],
+	"Me retrouver": ["Find me", "Encontrarme"],
+	"Message vocal": ["Voice message", "Mensaje de voz"],
+	"Message vocal (10 s)": ["Voice message (10 s)", "Mensaje de voz (10 s)"],
+	"Moi": ["Me", "Yo"],
+	"Mon Double": ["My Double", "Mi Doble"],
+	"Monter sur le vélo": ["Ride the bike", "Subir a la bici"],
+	"Ne pas déranger": ["Do not disturb", "No molestar"],
+	"Notifications manquées": ["Missed notifications", "Notificaciones perdidas"],
+	"Partir": ["Leave", "Irse"],
+	"Passer": ["Skip", "Saltar"],
+	"Passer les premiers pas": ["Skip the first steps", "Saltar los primeros pasos"],
+	"Prendre la mer ou accoster": ["Set sail or land", "Zarpar o atracar"],
+	"Publie un moment…": ["Post a moment…", "Publica un momento…"],
+	"Publier": ["Post", "Publicar"],
+	"Quitter le groupe": ["Leave the group", "Salir del grupo"],
+	"Relations": ["Relations", "Relaciones"],
+	"Retour": ["Back", "Volver"],
+	"Saison, météo et événements": ["Season, weather and events", "Estación, tiempo y eventos"],
+	"Sauter": ["Jump", "Saltar"],
+	"Sauter (espace)": ["Jump (space)", "Saltar (espacio)"],
+	"Tes Doublons (or, argent, bronze)": ["Your Doublons (gold, silver, bronze)", "Tus Doblones (oro, plata, bronce)"],
+	"Toi": ["You", "Tú"],
+	"Ton Double prend le relais pendant :": ["Your Double takes over for:", "Tu Doble toma el relevo durante:"],
+	"Ton look": ["Your look", "Tu aspecto"],
+	"Tous": ["All", "Todos"],
+	"Tout ce que tu peux faire": ["Everything you can do", "Todo lo que puedes hacer"],
+	"Toute l'île": ["The whole island", "Toda la isla"],
+	"Téléphone": ["Phone", "Teléfono"],
+	"Un week-end (3 jours)": ["A weekend (3 days)", "Un fin de semana (3 días)"],
+	"Une journée (24 h)": ["A day (24 h)", "Un día (24 h)"],
+	"Une nuit (8 h)": ["A night (8 h)", "Una noche (8 h)"],
+	"Voyage rapide": ["Fast travel", "Viaje rápido"],
+	"Vélo": ["Bike", "Bici"],
+	"Zoomer": ["Zoom in", "Acercar"],
+	"Écris un SMS…": ["Write a text…", "Escribe un SMS…"],
+	"Écris à toute l'île…": ["Write to the whole island…", "Escribe a toda la isla…"],
+	"Émotes": ["Emotes", "Emotes"],
+	"Clan": ["Clan", "Clan"],
+	"Réglages": ["Settings", "Ajustes"],
+	"Quitter": ["Quit", "Salir"],
+	"Monde": ["World", "Mundo"],
+	"Potager": ["Vegetable garden", "Huerto"],
+	"Nature": ["Nature", "Naturaleza"],
+	"Cuisine": ["Kitchen", "Cocina"],
+	"Fêtes": ["Festivals", "Fiestas"],
+	"Mon sac": ["My bag", "Mi bolsa"],
+	"Créer": ["Create", "Crear"],
+	"Jeux": ["Games", "Juegos"],
+	"Trophées": ["Trophies", "Trofeos"],
+	"Habitants": ["Residents", "Habitantes"],
+	"Rendez-vous": ["Big events", "Grandes citas"],
+	"Rentrer chez moi": ["Go home", "Volver a casa"],
+	"Garde-robe": ["Wardrobe", "Vestuario"],
+	"Se retrouver": ["Meet up", "Reencontrarse"],
+	"Mes liens": ["My bonds", "Mis lazos"],
+	"Carrière": ["Career", "Carrera"],
+	"Proximité": ["Nearby", "Cerca"],
+	"Carnet": ["Logbook", "Cuaderno"],
+	"Quêtes": ["Quests", "Misiones"],
+	"Inviter des amis": ["Invite friends", "Invitar amigos"],
+	"Gazette": ["Gazette", "Gaceta"],
+	"Économie": ["Economy", "Economía"],
+	"Photo": ["Photo", "Foto"],
+	"Capturer": ["Capture", "Capturar"],
+	"Doublegram": ["Doublegram", "Doublegram"],
+	"Radio": ["Radio", "Radio"],
+	"Notifications": ["Notifications", "Notificaciones"],
+	"Les liens de l'archipel": ["Bonds of the archipelago", "Lazos del archipiélago"],
+	"L'archipel": ["The archipelago", "El archipiélago"],
+	"Commerce": ["Trade", "Comercio"],
+	"Ton Double": ["Your Double", "Tu Doble"],
+	"Agressivité": ["Aggressiveness", "Agresividad"],
+	"Générosité": ["Generosity", "Generosidad"],
+	"Loyauté": ["Loyalty", "Lealtad"],
+	"Romantisme": ["Romance", "Romanticismo"],
+	"Ruse": ["Cunning", "Astucia"],
+	"Métiers": ["Jobs", "Oficios"],
+	"Querelles": ["Feuds", "Disputas"],
+	"Étal": ["Stall", "Puesto"],
+	"Pierre": ["Rock", "Piedra"],
+	"Pierre-feuille-ciseaux": ["Rock-paper-scissors", "Piedra-papel-tijera"],
+	"Feuille": ["Paper", "Papel"],
+	"Ciseaux": ["Scissors", "Tijera"],
+	"Quiz": ["Quiz", "Quiz"],
+	"Cartes": ["Cards", "Cartas"],
+	"Défi": ["Challenge", "Desafío"],
+	"Rêves": ["Dreams", "Sueños"],
+	"Dehors": ["Outdoors", "Afuera"],
+	"Jardin": ["Garden", "Jardín"],
+	"Cave": ["Cellar", "Bodega"],
+	"Taverne": ["Tavern", "Taberna"],
+	"Cadeau anonyme": ["Anonymous gift", "Regalo anónimo"],
+	"Bons plans": ["Deals", "Gangas"],
+	"Roulette": ["Roulette", "Ruleta"],
+	"Fléchettes": ["Darts", "Dardos"],
+	"Dés": ["Dice", "Dados"],
+	"Mélodie": ["Melody", "Melodía"],
+	"Olympiades": ["Olympics", "Olimpiadas"],
+	"Saison": ["Season", "Temporada"],
+	"Classements": ["Rankings", "Clasificaciones"],
+	"Podiums": ["Podiums", "Podios"],
+	"Tournoi": ["Tournament", "Torneo"],
+	"Paris": ["Bets", "Apuestas"],
+	"Impôts": ["Taxes", "Impuestos"],
+	"Musée": ["Museum", "Museo"],
+	"Île contre île": ["Island vs island", "Isla contra isla"],
+	"Façade": ["Front", "Fachada"],
+	"Entreprise": ["Company", "Empresa"],
+	"Vendre": ["Sell", "Vender"],
+	"Profil": ["Profile", "Perfil"],
+	"Vie": ["Life", "Vida"],
+	"Visage": ["Face", "Cara"],
+	"Admirateur": ["Admirer", "Admirador"],
+	"Bras de fer": ["Arm wrestling", "Pulso"],
+	"Agenda": ["Schedule", "Agenda"],
+	"Événements": ["Events", "Eventos"],
+	"Cours": ["Prices", "Cotizaciones"],
+	"Bilan": ["Summary", "Balance"],
+	"Annonces": ["Ads", "Anuncios"],
+	"Offres": ["Offers", "Ofertas"],
+	"Architecte": ["Architect", "Arquitecto"],
+	"Albums": ["Albums", "Álbumes"],
+	"Conteur": ["Storyteller", "Narrador"],
+	"Demandes": ["Requests", "Peticiones"],
+	"Album": ["Album", "Álbum"],
+	"Concours photo": ["Photo contest", "Concurso de fotos"],
+	"Chercher": ["Search", "Buscar"],
+	"Location": ["Rental", "Alquiler"],
+	"Assurance": ["Insurance", "Seguro"],
+	"Succès": ["Achievements", "Logros"],
+	"Feu de camp": ["Campfire", "Fogata"],
+	"Atelier": ["Workshop", "Taller"],
+	"Métiers rares": ["Rare jobs", "Oficios raros"],
+	"Tableau": ["Painting", "Cuadro"],
+	"Programme": ["Schedule", "Programa"],
+	"Rumeurs": ["Rumours", "Rumores"],
+	"Chasse": ["Hunt", "Caza"],
+	"Mémorial": ["Memorial", "Memorial"],
+	"Dons": ["Donations", "Donaciones"],
+	"Intérieur": ["Interior", "Interior"],
+	"Service": ["Favour", "Favor"],
+	"Coopératives": ["Cooperatives", "Cooperativas"],
+	"Miroir": ["Mirror", "Espejo"],
+	"Question du jour": ["Question of the day", "Pregunta del día"],
+	"Acheter au voyageur": ["Buy from the traveller", "Comprar al viajero"],
+	"Admirer la vue": ["Admire the view", "Admirar la vista"],
+	"Aimer": ["Like", "Me gusta"],
+	"Améliorer un outil": ["Upgrade a tool", "Mejorar una herramienta"],
+	"Apprivoiser": ["Tame", "Domesticar"],
+	"Attraper un lapin": ["Catch a rabbit", "Atrapar un conejo"],
+	"Banque": ["Bank", "Banco"],
+	"Bourse": ["Stock exchange", "Bolsa"],
+	"Brocante": ["Flea market", "Mercadillo"],
+	"Cabine téléphonique": ["Phone booth", "Cabina telefónica"],
+	"Calèche-taxi": ["Carriage taxi", "Calesa-taxi"],
+	"Casino": ["Casino", "Casino"],
+	"Chantier de l'île": ["Island building site", "Obra de la isla"],
+	"Chantier naval": ["Shipyard", "Astillero"],
+	"Chasser les insectes": ["Catch insects", "Cazar insectos"],
+	"Chercher des coquillages": ["Look for shells", "Buscar conchas"],
+	"Chercher l'œuf caché": ["Find the hidden egg", "Buscar el huevo escondido"],
+	"Contrats": ["Contracts", "Contratos"],
+	"Couper du bois": ["Chop wood", "Cortar leña"],
+	"Course contre la montre": ["Time trial", "Contrarreloj"],
+	"Creuser (carte au trésor)": ["Dig (treasure map)", "Cavar (mapa del tesoro)"],
+	"Creuser (rumeur du trésor)": ["Dig (treasure rumour)", "Cavar (rumor del tesoro)"],
+	"Cueillette sauvage": ["Wild foraging", "Recolección silvestre"],
+	"Cueillir": ["Pick", "Recoger"],
+	"Célébrer ton mariage": ["Celebrate your wedding", "Celebrar tu boda"],
+	"Danser au festival": ["Dance at the festival", "Bailar en el festival"],
+	"Demander en mariage": ["Propose", "Pedir matrimonio"],
+	"Demander une augmentation": ["Ask for a raise", "Pedir un aumento"],
+	"Divorcer": ["Divorce", "Divorciarse"],
+	"Donner rendez-vous": ["Arrange a date", "Dar una cita"],
+	"Décorer le sapin": ["Decorate the tree", "Decorar el árbol"],
+	"Défiler au carnaval": ["Parade at the carnival", "Desfilar en el carnaval"],
+	"Déplacements": ["Getting around", "Desplazamientos"],
+	"Embaucher": ["Hire", "Contratar"],
+	"Escalader le rocher": ["Climb the rock", "Escalar la roca"],
+	"Explorer l'Île des Brumes": ["Explore the Isle of Mists", "Explorar la Isla de las Brumas"],
+	"Explorer les profondeurs": ["Explore the depths", "Explorar las profundidades"],
+	"Fabriquer": ["Craft", "Fabricar"],
+	"Faire un spectacle": ["Put on a show", "Dar un espectáculo"],
+	"Faire un vœu": ["Make a wish", "Pedir un deseo"],
+	"Feu d'artifice": ["Fireworks", "Fuegos artificiales"],
+	"Fouiller": ["Search the ground", "Rebuscar"],
+	"Grands rendez-vous": ["Big events", "Grandes citas"],
+	"Grève": ["Strike", "Huelga"],
+	"Guider les visiteurs": ["Guide visitors", "Guiar a los visitantes"],
+	"Jardiner": ["Garden", "Cuidar el jardín"],
+	"Jeux de taverne": ["Tavern games", "Juegos de taberna"],
+	"Jouer": ["Play", "Jugar"],
+	"Lire le courrier": ["Read the mail", "Leer el correo"],
+	"Livraison": ["Delivery", "Entrega"],
+	"Loterie": ["Lottery", "Lotería"],
+	"Ma boutique": ["My shop", "Mi tienda"],
+	"Mairie": ["Town hall", "Ayuntamiento"],
+	"Maison 2.0": ["House 2.0", "Casa 2.0"],
+	"Maison de l'économie": ["House of economy", "Casa de la economía"],
+	"Marché de nuit": ["Night market", "Mercado nocturno"],
+	"Meilleur ami": ["Best friend", "Mejor amigo"],
+	"Miner": ["Mine", "Minar"],
+	"Mon entreprise": ["My company", "Mi empresa"],
+	"Mon étal": ["My stall", "Mi puesto"],
+	"Monter sur scène": ["Go on stage", "Subir al escenario"],
+	"Montgolfière (3 arg.)": ["Hot-air balloon (3 sil.)", "Globo (3 pla.)"],
+	"Mémorial de l'archipel": ["Memorial of the archipelago", "Memorial del archipiélago"],
+	"Offrir un cadeau": ["Give a gift", "Hacer un regalo"],
+	"Organiser sa fête": ["Throw a party", "Organizar su fiesta"],
+	"Ouvrir le coffre": ["Open the chest", "Abrir el cofre"],
+	"Ouvrir ton cadeau du jour": ["Open your daily gift", "Abrir tu regalo del día"],
+	"Ouvrir un cadeau": ["Open a gift", "Abrir un regalo"],
+	"Passage secret": ["Secret passage", "Pasaje secreto"],
+	"Payer la caution": ["Pay bail", "Pagar la fianza"],
+	"Percer son secret": ["Uncover their secret", "Descubrir su secreto"],
+	"Plaider au tribunal": ["Plead in court", "Defenderse en el tribunal"],
+	"Plonger": ["Dive", "Bucear"],
+	"Prêter": ["Lend", "Prestar"],
+	"Pêche à pied (marée basse)": ["Shore fishing (low tide)", "Marisqueo (marea baja)"],
+	"Pêcher": ["Fish", "Pescar"],
+	"Refuge des animaux": ["Animal shelter", "Refugio de animales"],
+	"Rembourser": ["Repay", "Devolver"],
+	"Retraite": ["Retirement", "Jubilación"],
+	"Rival": ["Rival", "Rival"],
+	"Récolter": ["Harvest", "Cosechar"],
+	"Régate : prendre le départ": ["Regatta: start", "Regata: tomar la salida"],
+	"Régler la personnalité": ["Tune the personality", "Ajustar la personalidad"],
+	"Répondre à un troc": ["Answer a swap", "Responder a un trueque"],
+	"Révéler son secret": ["Reveal their secret", "Revelar su secreto"],
+	"Salle des enchères": ["Auction house", "Sala de subastas"],
+	"Se reconvertir": ["Change careers", "Reconvertirse"],
+	"Servir à la taverne": ["Serve at the tavern", "Servir en la taberna"],
+	"Soigner les bêtes": ["Tend the animals", "Cuidar a los animales"],
+	"Souhaiter son anniversaire": ["Wish a happy birthday", "Felicitar el cumpleaños"],
+	"Troc": ["Swap", "Trueque"],
+	"Trouvé !": ["Found!", "¡Encontrado!"],
+	"Veiller les tombes": ["Watch over the graves", "Velar las tumbas"],
+	"École": ["School", "Escuela"],
+	"Écouter le concert": ["Listen to the concert", "Escuchar el concierto"],
+	"Écouter le conteur": ["Listen to the storyteller", "Escuchar al narrador"],
+	"Écrire une lettre": ["Write a letter", "Escribir una carta"],
+	"Écurie": ["Stable", "Establo"],
+	"Îlot à fonder": ["Islet to found", "Islote por fundar"],
+	"Interpeller": ["Call out", "Llamar la atención"],
+	"À deux": ["Together", "A dos"],
+	"Discuter": ["Chat", "Charlar"],
+	"SMS": ["Text", "SMS"],
+	"Demande": ["Request", "Petición"],
+	"Toutes les actions": ["All actions", "Todas las acciones"],
+	"Ignorer": ["Ignore", "Ignorar"],
+	"Entrer sur l'île": ["Enter the island", "Entrar en la isla"],
+	"Ton prénom": ["Your first name", "Tu nombre"],
+	"Chargement de l'île…": ["Loading the island…", "Cargando la isla…"],
+	"Réessayer": ["Try again", "Reintentar"],
+	"Jouer hors ligne": ["Play offline", "Jugar sin conexión"],
+	"Connexion à l'île en ligne…": ["Connecting to the online island…", "Conectando con la isla en línea…"],
+	"Connexion perdue": ["Connection lost", "Conexión perdida"],
+	"Reconnexion…": ["Reconnecting…", "Reconectando…"],
+	"Ton Double t'attend…": ["Your Double is waiting…", "Tu Doble te espera…"],
+	"1. Vis ta vie.": ["1. Live your life.", "1. Vive tu vida."],
+	"Discute, offre, drague, vole, trahis. Chaque geste apprend à ton Double qui tu es.": ["Chat, give, flirt, steal, betray. Every move teaches your Double who you are.", "Charla, regala, liga, roba, traiciona. Cada gesto enseña a tu Doble quién eres."],
+	"2. Pars.": ["2. Leave.", "2. Vete."],
+	"Ton Double prend le relais et vit ta vie à ta place.": ["Your Double takes over and lives your life for you.", "Tu Doble toma el relevo y vive tu vida por ti."],
+	"3. Reviens": ["3. Come back", "3. Vuelve"],
+	"découvrir ce que tu as fait sans le savoir.": ["and discover what you did without knowing it.", "y descubre lo que hiciste sin saberlo."],
+	"Un archipel de six îles reliées par des ponts, une soixantaine d'habitants. Chacun est le Double d'un joueur, et chacun a sa maison.": ["An archipelago of six islands linked by bridges, about sixty residents. Each one is a player's Double, and each one has a house.", "Un archipiélago de seis islas unidas por puentes, unos sesenta habitantes. Cada uno es el Doble de un jugador y cada uno tiene su casa."],
+	"Monnaie : les Doublons (or, argent, bronze). Modèles 3D : Kenney (CC0).": ["Currency: Doublons (gold, silver, bronze). 3D models: Kenney (CC0).", "Moneda: los Doblones (oro, plata, bronce). Modelos 3D: Kenney (CC0)."],
+	"Taille du texte": ["Text size", "Tamaño del texto"],
+	"Normale": ["Normal", "Normal"],
+	"Grande": ["Large", "Grande"],
+	"Très grande": ["Very large", "Muy grande"],
+	"Qualité de l'image": ["Image quality", "Calidad de imagen"],
+	"Automatique": ["Automatic", "Automática"],
+	"Fluide": ["Smooth", "Fluida"],
+	"Belle": ["Pretty", "Bonita"],
+	"Économie de batterie": ["Battery saver", "Ahorro de batería"],
+	"Non": ["No", "No"],
+	"Oui": ["Yes", "Sí"],
+	"Manette tactile": ["Touch joystick", "Mando táctil"],
+	"Sans": ["None", "Sin"],
+	"À gauche": ["Left", "A la izquierda"],
+	"À droite (gaucher)": ["Right (left-handed)", "A la derecha (zurdo)"],
+	"Sons et vibrations": ["Sounds and vibration", "Sonidos y vibración"],
+	"Sons": ["Sounds", "Sonidos"],
+	"Muet": ["Muted", "Silencio"],
+	"Vibrations": ["Vibration", "Vibración"],
+	"Sans vibration": ["No vibration", "Sin vibración"],
+	"Application": ["App", "Aplicación"],
+	"Revoir les premiers pas": ["Replay the first steps", "Repetir los primeros pasos"],
+	"Langue": ["Language", "Idioma"],
+	"Couleurs": ["Colours", "Colores"],
+	"Mode daltonien": ["Colour-blind mode", "Modo daltónico"],
+	"Touches du clavier": ["Keyboard keys", "Teclas del teclado"],
+	"Compteur de performance": ["Performance meter", "Medidor de rendimiento"],
+	"Mode vieux téléphone": ["Old phone mode", "Modo teléfono antiguo"],
+	"Notifications sur l'appareil": ["Device notifications", "Notificaciones del dispositivo"],
+	"Retrouver mon Double ailleurs": ["Find my Double elsewhere", "Encontrar mi Doble en otro sitio"],
+	"Clip vertical": ["Vertical clip", "Clip vertical"],
+	"Découvrir DOUBLE.": ["Discover DOUBLE.", "Descubrir DOUBLE."],
+	"Acheter une trottinette": ["Buy a scooter", "Comprar un patinete"],
+	"Acheter un vélo": ["Buy a bike", "Comprar una bici"],
+	"Louer une barque": ["Rent a rowboat", "Alquilar una barca"],
+	"Ton Double te guide": ["Your Double guides you", "Tu Doble te guía"],
+	"« Salut, c'est moi, ton Double ! Touche le sol pour marcher jusque-là, je te suis. »": ["“Hi, it's me, your Double! Tap the ground to walk there, I'll follow you.”", "«¡Hola, soy yo, tu Doble! Toca el suelo para caminar hasta allí, te sigo.»"],
+	"« Va dire bonjour à un habitant : approche-toi et touche « Discuter ». Je regarde comment tu fais. »": ["“Go say hello to a resident: get close and tap “Chat”. I'm watching how you do it.”", "«Ve a saludar a un habitante: acércate y toca «Charlar». Miro cómo lo haces.»"],
+	"« Ouvre l'onglet « Mon Double » : c'est moi ! Quand tu partiras, c'est moi qui vivrai ta vie. »": ["“Open the “My Double” tab: that's me! When you leave, I'll live your life.”", "«Abre la pestaña «Mi Doble»: ¡soy yo! Cuando te vayas, viviré tu vida.»"],
+	"« Ouvre la grande carte (la petite carte en haut à gauche, ou « DOUBLE. » sur téléphone) : six îles à visiter ! »": ["“Open the big map (the small map top left, or “DOUBLE.” on phone): six islands to visit!”", "«Abre el mapa grande (el mapa pequeño arriba a la izquierda, o «DOUBLE.» en el móvil): ¡seis islas que visitar!»"],
+	"« Il nous faut des Doublons : va sur un lieu (Port, Marché, Ferme…) et travaille. »": ["“We need Doublons: go to a place (Port, Market, Farm…) and work.”", "«Necesitamos Doblones: ve a un lugar (Puerto, Mercado, Granja…) y trabaja.»"],
+	"« Dernière chose : ouvre « Quêtes » dans Mon Double. Notre histoire commence ! »": ["“One last thing: open “Quests” in My Double. Our story begins!”", "«Una última cosa: abre «Misiones» en Mi Doble. ¡Nuestra historia empieza!»"],
+	"Ton Double t'attend.": ["Your Double is waiting.", "Tu Doble te espera."],
+	"Bon retour,": ["Welcome back,", "Bienvenido de nuevo,"],
+	"Normales": ["Normal", "Normales"],
+	"Le mode daltonien remplace le vert et le rouge par du bleu et de l'orange, partout dans l'interface.": ["Colour-blind mode replaces green and red with blue and orange throughout the interface.", "El modo daltónico sustituye el verde y el rojo por azul y naranja en toda la interfaz."],
+	"« Fluide » allège l'image sur un téléphone qui rame. « Belle » demande un appareil récent.": ["“Smooth” lightens the image on a slow phone. “Pretty” needs a recent device.", "«Fluida» aligera la imagen en un móvil lento. «Bonita» requiere un dispositivo reciente."],
+	"L'image est allégée et moins rapide pour ménager la batterie. S'active seule sous 20 % de batterie quand le téléphone le permet.": ["The image is lighter and slower to save battery. Turns on by itself below 20% battery when the phone allows it.", "La imagen es más ligera y lenta para ahorrar batería. Se activa sola por debajo del 20 % cuando el móvil lo permite."],
+	"Sans manette, touche le sol pour marcher. Avec la manette à droite, les boutons passent à gauche.": ["Without the joystick, tap the ground to walk. With the joystick on the right, buttons move to the left.", "Sin mando, toca el suelo para caminar. Con el mando a la derecha, los botones pasan a la izquierda."],
+	"DOUBLE. est installé sur cet appareil.": ["DOUBLE. is installed on this device.", "DOUBLE. está instalado en este dispositivo."],
+	"Installer DOUBLE. sur l'écran d'accueil": ["Install DOUBLE. on the home screen", "Instalar DOUBLE. en la pantalla de inicio"],
+	"Sur iPhone : touche le bouton Partager de Safari, puis « Sur l'écran d'accueil ». DOUBLE. s'ouvrira alors en plein écran, comme une application.": ["On iPhone: tap Safari's Share button, then “Add to Home Screen”. DOUBLE. will then open full screen, like an app.", "En iPhone: toca el botón Compartir de Safari y luego «Añadir a pantalla de inicio». DOUBLE. se abrirá a pantalla completa, como una app."],
+	"Pour l'installer : ouvre le menu de ton navigateur, puis « Ajouter à l'écran d'accueil » ou « Installer ».": ["To install it: open your browser menu, then “Add to Home screen” or “Install”.", "Para instalarlo: abre el menú del navegador y luego «Añadir a pantalla de inicio» o «Instalar»."],
+	"✓ Activées. Ton Double te prévient quand il se passe quelque chose pour toi (au plus toutes les deux heures).": ["✓ On. Your Double lets you know when something happens to you (at most every two hours).", "✓ Activadas. Tu Doble te avisa cuando te pasa algo (como mucho cada dos horas)."],
+	"Bloquées par le navigateur : autorise-les dans ses réglages.": ["Blocked by the browser: allow them in its settings.", "Bloqueadas por el navegador: permítelas en sus ajustes."],
+	"Ce navigateur ne gère pas les notifications. Sur iPhone, installe d'abord DOUBLE. sur l'écran d'accueil.": ["This browser doesn't support notifications. On iPhone, first install DOUBLE. on the home screen.", "Este navegador no admite notificaciones. En iPhone, instala primero DOUBLE. en la pantalla de inicio."],
+	"Activer les notifications": ["Turn on notifications", "Activar las notificaciones"],
+	"Ce lien ouvre ta partie sur un autre téléphone ou ordinateur. C'est ta clé : ne l'envoie qu'à toi-même.": ["This link opens your game on another phone or computer. It's your key: only send it to yourself.", "Este enlace abre tu partida en otro móvil u ordenador. Es tu llave: envíatelo solo a ti."],
+	"Copier mon lien secret": ["Copy my secret link", "Copiar mi enlace secreto"],
+	"Filme ce que tu vois en format TikTok, Reels ou Shorts, avec le logo. Sur téléphone, le clip s'ouvre directement dans le menu de partage.": ["Films what you see in TikTok, Reels or Shorts format, with the logo. On phone, the clip opens straight in the share menu.", "Graba lo que ves en formato TikTok, Reels o Shorts, con el logo. En el móvil, el clip se abre directamente en el menú de compartir."],
+	"Ton navigateur ne sait pas filmer l'écran.": ["Your browser can't record the screen.", "Tu navegador no puede grabar la pantalla."],
+	"Performance": ["Performance", "Rendimiento"],
+	"Le mode vieux téléphone baisse la netteté, coupe les ombres douces et les effets pour garder le jeu fluide.": ["Old phone mode lowers sharpness and turns off soft shadows and effects to keep the game smooth.", "El modo teléfono antiguo baja la nitidez y quita sombras suaves y efectos para que el juego vaya fluido."],
+	"Touches par défaut": ["Default keys", "Teclas por defecto"],
+	"Les flèches marchent toujours. Entrée ouvre le chat.": ["Arrow keys always work. Enter opens the chat.", "Las flechas siempre funcionan. Intro abre el chat."],
+	"Sans compteur": ["No meter", "Sin medidor"],
+	"Mode normal": ["Normal mode", "Modo normal"],
+	"Filmer 10 s": ["Film 10 s", "Grabar 10 s"],
+	"Filmer 20 s": ["Film 20 s", "Grabar 20 s"],
+	"Appuie sur une touche…": ["Press a key…", "Pulsa una tecla…"],
+	"Avancer": ["Forward", "Avanzar"],
+	"Reculer": ["Back", "Retroceder"],
+	"Gauche": ["Left", "Izquierda"],
+	"Droite": ["Right", "Derecha"],
+	"Espace": ["Space", "Espacio"]
+};
+var LANGS = [
+	{
+		k: "fr",
+		n: "Français",
+		f: "🇫🇷"
+	},
+	{
+		k: "en",
+		n: "English",
+		f: "🇬🇧"
+	},
+	{
+		k: "es",
+		n: "Español",
+		f: "🇪🇸"
+	}
+];
+var lang = "fr";
+var norm$1 = (s) => s.replace(/\s+/g, " ").trim();
+var SPLIT = /^([^A-Za-zÀ-ÿ0-9«]*)(.*?)(\s*)$/s;
+/** traduit un texte de l'interface (gardant l'emoji de tête), ou le rend tel quel */
+function tr(s) {
+	if (lang === "fr" || !s) return s;
+	const m = SPLIT.exec(s);
+	if (!m) return s;
+	const k = norm$1(m[2]), v = D[k], i = lang === "en" ? 0 : 1;
+	if (v) return m[1] + v[i] + m[3];
+	const q = /^(.*\S)\s*\(([^()]*)\)$/.exec(k);
+	if (q && D[q[1]]) return m[1] + D[q[1]][i] + " (" + q[2].replace(/\bor\b/g, ["gold", "oro"][i]).replace(/\barg\./g, ["sil.", "pla."][i]).replace(/\bet\b/g, ["and", "y"][i]).replace(/\bjours?\b/g, ["days", "días"][i]).replace(/\bh\b/g, "h") + ")" + m[3];
+	return s;
+}
+var SKIP = "#chatLog,#smsLog,#journal,.tag,#gramFeed,textarea,script,style,[data-noi18n]";
+var orig = /* @__PURE__ */ new WeakMap();
+var mine = /* @__PURE__ */ new WeakMap();
+function doText(n) {
+	const cur = n.data;
+	if (mine.get(n) === cur) return;
+	const p = n.parentElement;
+	if (!p || p.closest(SKIP)) return;
+	orig.set(n, cur);
+	const out = tr(cur);
+	if (out !== cur) {
+		mine.set(n, out);
+		n.data = out;
+	} else mine.delete(n);
+}
+var ATTRS = [
+	"placeholder",
+	"title",
+	"aria-label"
+];
+function doEl(el) {
+	if (el.closest(SKIP)) return;
+	for (const a of ATTRS) {
+		const v = el.getAttribute(a);
+		if (v === null) continue;
+		const key = "data-fr-" + a;
+		let fr = el.getAttribute(key);
+		if (fr === null || v !== tr(fr) && v !== fr) {
+			fr = v;
+			el.setAttribute(key, fr);
+		}
+		const out = tr(fr);
+		if (out !== v) el.setAttribute(a, out);
+	}
+}
+function walk(root) {
+	if (root.nodeType === 3) {
+		doText(root);
+		return;
+	}
+	if (root.nodeType !== 1) return;
+	const el = root;
+	if (el.closest(SKIP)) return;
+	doEl(el);
+	const it = document.createTreeWalker(el, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+	let n;
+	while (n = it.nextNode()) if (n.nodeType === 3) doText(n);
+	else doEl(n);
+}
+var obs = null;
+/** remet tout en français (au changement de langue) */
+function revert() {
+	const it = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT);
+	let n;
+	while (n = it.nextNode()) if (n.nodeType === 3) {
+		const o = orig.get(n);
+		if (o !== void 0 && mine.get(n) === n.data) {
+			n.data = o;
+			mine.delete(n);
+		}
+	} else for (const a of ATTRS) {
+		const fr = n.getAttribute("data-fr-" + a);
+		if (fr !== null) n.setAttribute(a, fr);
+	}
+}
+function setLang(l) {
+	if (!LANGS.some((x) => x.k === l)) l = "fr";
+	obs?.disconnect();
+	if (lang !== "fr") revert();
+	lang = l;
+	document.documentElement.lang = l;
+	if (l === "fr") return;
+	walk(document.body);
+	obs = new MutationObserver((ms) => {
+		for (const m of ms) if (m.type === "characterData") doText(m.target);
+		else if (m.type === "attributes") doEl(m.target);
+		else m.addedNodes.forEach(walk);
+	});
+	obs.observe(document.body, {
+		subtree: true,
+		childList: true,
+		characterData: true,
+		attributes: true,
+		attributeFilter: ATTRS
+	});
+}
+/** langue par défaut : celle du navigateur, si elle est proposée */
+var guessLang = () => {
+	const n = (navigator.language || "fr").slice(0, 2);
+	return n === "en" ? "en" : n === "es" ? "es" : "fr";
+};
+// src/ui/grow.ts
+function setupClip(d) {
+	const W = 720, H = 1280, out = document.createElement("canvas");
+	out.width = W;
+	out.height = H;
+	const x = out.getContext("2d");
+	const chip = document.createElement("button");
+	chip.id = "clipChip";
+	chip.hidden = true;
+	document.body.appendChild(chip);
+	let rec = null, t0 = 0, len = 10, parts = [];
+	const mime = () => [
+		"video/mp4;codecs=avc1",
+		"video/mp4",
+		"video/webm;codecs=vp9",
+		"video/webm;codecs=vp8",
+		"video/webm"
+	].find((m) => {
+		try {
+			return MediaRecorder.isTypeSupported(m);
+		} catch {
+			return false;
+		}
+	}) || "";
+	const stop = () => {
+		if (rec && rec.state !== "inactive") rec.stop();
+	};
+	chip.onclick = stop;
+	return {
+		get on() {
+			return !!rec;
+		},
+		supported: () => typeof MediaRecorder !== "undefined" && !!out.captureStream,
+		start(secs = 10) {
+			if (rec) return;
+			if (typeof MediaRecorder === "undefined" || !out.captureStream) {
+				d.toast("Ton navigateur ne sait pas filmer l'écran.");
+				return;
+			}
+			len = secs;
+			parts = [];
+			const m = mime();
+			try {
+				rec = new MediaRecorder(out.captureStream(30), m ? {
+					mimeType: m,
+					videoBitsPerSecond: 4e6
+				} : void 0);
+			} catch {
+				rec = null;
+				d.toast("Enregistrement impossible sur cet appareil.");
+				return;
+			}
+			rec.ondataavailable = (e) => {
+				if (e.data.size) parts.push(e.data);
+			};
+			rec.onstop = async () => {
+				const type = rec?.mimeType || m || "video/webm", ext = type.includes("mp4") ? "mp4" : "webm", blob = new Blob(parts, { type });
+				rec = null;
+				chip.hidden = true;
+				const file = new File([blob], `double-clip-jour${d.day()}.${ext}`, { type });
+				try {
+					if (navigator.canShare?.({ files: [file] })) {
+						await navigator.share({
+							files: [file],
+							title: "DOUBLE.",
+							text: "Mon Double vit sa vie sur DOUBLE. 🏝️ #DOUBLE"
+						});
+						return;
+					}
+				} catch {}
+				const a = document.createElement("a");
+				a.href = URL.createObjectURL(blob);
+				a.download = file.name;
+				a.click();
+				setTimeout(() => URL.revokeObjectURL(a.href), 8e3);
+				d.toast("🎬 Clip enregistré : prêt pour TikTok, Reels ou Shorts !");
+			};
+			t0 = performance.now();
+			rec.start(500);
+			chip.hidden = false;
+			d.toast(`🎬 On filme ${secs} secondes en format vertical…`);
+		},
+		/** à appeler juste après chaque rendu : copie l'image recadrée en 9:16 avec le logo */
+		frame() {
+			if (!rec) return;
+			const src = d.canvas(), sw = src.width, sh = src.height, el = (performance.now() - t0) / 1e3;
+			const r = Math.max(W / sw, H / sh), cw = W / r, ch = H / r;
+			x.drawImage(src, (sw - cw) / 2, (sh - ch) / 2, cw, ch, 0, 0, W, H);
+			const g = x.createLinearGradient(0, 1020, 0, H);
+			g.addColorStop(0, "rgba(0,0,0,0)");
+			g.addColorStop(1, "rgba(0,0,0,.6)");
+			x.fillStyle = g;
+			x.fillRect(0, 1020, W, 260);
+			x.textAlign = "center";
+			x.fillStyle = "#fff";
+			x.font = "900 64px Nunito, sans-serif";
+			x.fillText("DOUBLE", W / 2 - 10, 120);
+			x.fillStyle = "#ff6b5b";
+			x.beginPath();
+			x.arc(W / 2 - 10 + x.measureText("DOUBLE").width / 2 + 12, 113, 8, 0, 7);
+			x.fill();
+			x.fillStyle = "#fff";
+			x.font = "800 34px Nunito, sans-serif";
+			x.fillText(`${d.name()} · jour ${d.day()}`, W / 2, 1160);
+			x.font = "700 28px Nunito, sans-serif";
+			x.fillStyle = "rgba(255,255,255,.85)";
+			x.fillText("double-play.github.io", W / 2, 1210);
+			chip.textContent = `● REC ${Math.max(0, Math.ceil(len - el))} s · ■`;
+			if (el >= len) stop();
+		}
+	};
+}
+var saveLink = (pid) => `${location.origin}${location.pathname}#k=${pid}`;
+/** lit un lien de sauvegarde dans l'adresse ; rend la clé, et l'efface de l'adresse */
+function readSaveLink() {
+	const m = /[#&]k=([0-9a-f]{36})\b/.exec(location.hash);
+	if (!m) return null;
+	try {
+		history.replaceState(null, "", location.pathname + location.search);
+	} catch {}
+	return m[1];
+}
+function setupMeter() {
+	const el = document.createElement("div");
+	el.id = "perfMeter";
+	el.hidden = true;
+	document.body.appendChild(el);
+	let n = 0, acc = 0, worst = 0, low = 0, told = false;
+	return {
+		el,
+		/** une image de plus ; rend vrai une seule fois si l'appareil rame depuis 20 s */
+		tick(dt, info) {
+			n++;
+			acc += dt;
+			worst = Math.max(worst, dt);
+			if (acc < 1) return false;
+			const fps = n / acc;
+			if (!el.hidden) el.textContent = `${Math.round(fps)} im/s · pire ${Math.round(worst * 1e3)} ms · ${info.calls} dessins · ${Math.round(info.tris / 1e3)}k triangles · netteté ${info.pr.toFixed(2)}`;
+			low = fps < 24 ? low + 1 : 0;
+			n = 0;
+			acc = 0;
+			worst = 0;
+			if (low >= 20 && !told) {
+				told = true;
+				return true;
+			}
+			return false;
+		}
+	};
+}
+var b64u = (s) => {
+	const p = "=".repeat((4 - s.length % 4) % 4), b = atob((s + p).replace(/-/g, "+").replace(/_/g, "/"));
+	return Uint8Array.from(b, (c) => c.charCodeAt(0));
+};
+var notifState = () => typeof Notification === "undefined" ? "na" : Notification.permission === "granted" ? "on" : Notification.permission === "denied" ? "denied" : "off";
+/** demande la permission et abonne l'appareil aux notifications du serveur (si la clé est connue) */
+async function enablePush(vapid, send) {
+	if (typeof Notification === "undefined") return "Ton navigateur ne gère pas les notifications.";
+	if (await Notification.requestPermission() !== "granted") return "Notifications refusées. Tu peux les autoriser dans les réglages du navigateur.";
+	try {
+		const reg = await navigator.serviceWorker?.getRegistration();
+		if (!reg || !vapid) return "🔔 Notifications activées pendant que le jeu est ouvert.";
+		send((await reg.pushManager.getSubscription() || await reg.pushManager.subscribe({
+			userVisibleOnly: true,
+			applicationServerKey: b64u(vapid)
+		})).toJSON());
+		return "🔔 Notifications activées : ton Double te préviendra même quand le jeu est fermé.";
+	} catch {
+		return "🔔 Notifications activées pendant que le jeu est ouvert.";
+	}
+}
+/** une notification locale, quand l'onglet est caché */
+async function localNotif(t) {
+	if (notifState() !== "on" || !document.hidden) return;
+	try {
+		const reg = await navigator.serviceWorker?.getRegistration();
+		if (reg) await reg.showNotification("DOUBLE.", {
+			body: t,
+			icon: "./icon-192.png",
+			tag: "double"
+		});
+		else new Notification("DOUBLE.", { body: t });
+	} catch {}
+}
+// src/ui/comfort.ts
+/** touches par défaut (les flèches marchent toujours en plus) */
+var KEYS0 = {
+	up: "z",
+	down: "s",
+	left: "q",
+	right: "d",
+	jump: " ",
+	map: "m",
+	photo: "p",
+	clip: "c"
+};
+var KEYN = {
+	up: "Avancer",
+	down: "Reculer",
+	left: "Gauche",
+	right: "Droite",
+	jump: "Sauter",
+	map: "Carte",
+	photo: "Photo",
+	clip: "Clip vertical"
+};
 var P = {
 	ts: 0,
 	q: "auto",
@@ -73661,12 +74378,22 @@ var P = {
 	joy: "non",
 	eco: false,
 	favs: [],
-	tuto: 0
+	tuto: 0,
+	lang: "",
+	cb: false,
+	meter: false,
+	old: false,
+	keys: { ...KEYS0 }
 };
 try {
 	Object.assign(P, JSON.parse(localStorage.getItem("double-prefs") || "{}"));
 } catch {}
 if (!Array.isArray(P.favs)) P.favs = [];
+P.keys = {
+	...KEYS0,
+	...P.keys || {}
+};
+var keyName = (k) => k === " " ? "Espace" : k.length === 1 ? k.toUpperCase() : k.replace("Arrow", "↑ ").replace("Enter", "Entrée");
 function saveP() {
 	try {
 		localStorage.setItem("double-prefs", JSON.stringify(P));
@@ -73718,28 +74445,34 @@ function setupJoy(el) {
 /** premiers pas : une étape à la fois */
 var TUTO = [
 	{
-		t: "👆 Touche le sol pour marcher jusque-là.",
-		on: "move"
+		t: "« Salut, c'est moi, ton Double ! Touche le sol pour marcher jusque-là, je te suis. »",
+		on: "move",
+		s: "👋"
 	},
 	{
-		t: "💬 Approche-toi d'un habitant et touche « Discuter ».",
-		on: "act"
+		t: "« Va dire bonjour à un habitant : approche-toi et touche « Discuter ». Je regarde comment tu fais. »",
+		on: "act",
+		s: "👀"
 	},
 	{
-		t: "🧬 Ouvre l'onglet « Mon Double » : c'est lui qui vivra ta vie quand tu partiras.",
-		on: "moi"
+		t: "« Ouvre l'onglet « Mon Double » : c'est moi ! Quand tu partiras, c'est moi qui vivrai ta vie. »",
+		on: "moi",
+		s: "🧬"
 	},
 	{
-		t: "🗺️ Ouvre la grande carte : touche la petite carte en haut à gauche (sur téléphone, touche « DOUBLE. »).",
-		on: "map"
+		t: "« Ouvre la grande carte (la petite carte en haut à gauche, ou « DOUBLE. » sur téléphone) : six îles à visiter ! »",
+		on: "map",
+		s: "🗺️"
 	},
 	{
-		t: "🎣 Va sur un lieu (Port, Marché, Ferme…) et travaille pour gagner des Doublons.",
-		on: "work"
+		t: "« Il nous faut des Doublons : va sur un lieu (Port, Marché, Ferme…) et travaille. »",
+		on: "work",
+		s: "💰"
 	},
 	{
-		t: "📜 Ouvre « Quêtes » dans Mon Double : ton histoire commence.",
-		on: "quests"
+		t: "« Dernière chose : ouvre « Quêtes » dans Mon Double. Notre histoire commence ! »",
+		on: "quests",
+		s: "📜"
 	}
 ];
 var HELP = {
@@ -73833,9 +74566,17 @@ function notifsHTML() {
 	}
 	return out + "</ul>";
 }
+var LANGB = [
+	["fr", "🇫🇷 Français"],
+	["en", "🇬🇧 English"],
+	["es", "🇪🇸 Español"]
+];
 var opt = (k, v, l, cur) => `<button data-set="${k}" data-v="${v}" class="${cur === v ? "on" : ""}">${l}</button>`;
-function settingsHTML(install, muted) {
-	return `<h3>Taille du texte</h3><div class="acts opts">${opt("ts", 0, "Normale", P.ts)}${opt("ts", 1, "Grande", P.ts)}${opt("ts", 2, "Très grande", P.ts)}</div>
+function settingsHTML(install, muted, x) {
+	return `<h3>Langue</h3><div class="acts opts">${LANGB.map(([k, l]) => opt("lang", k, l, x.lang)).join("")}</div><p class="note" data-noi18n>${x.lang === "en" ? "Menus and buttons are translated. Stories from the island are still in French for now." : x.lang === "es" ? "Los menús y botones están traducidos. Las historias de la isla siguen en francés por ahora." : "Les menus et boutons sont traduits en anglais et en espagnol. Les récits de l'île restent en français pour l'instant."}</p>
+  <h3>Couleurs</h3><div class="acts opts">${opt("cb", 0, "Normales", P.cb ? 1 : 0)}${opt("cb", 1, "Mode daltonien", P.cb ? 1 : 0)}</div>
+  <p class="note">Le mode daltonien remplace le vert et le rouge par du bleu et de l'orange, partout dans l'interface.</p>
+  <h3>Taille du texte</h3><div class="acts opts">${opt("ts", 0, "Normale", P.ts)}${opt("ts", 1, "Grande", P.ts)}${opt("ts", 2, "Très grande", P.ts)}</div>
   <h3>Qualité de l'image</h3><div class="acts opts">${opt("q", "auto", "Automatique", P.q)}${opt("q", "bas", "Fluide", P.q)}${opt("q", "haut", "Belle", P.q)}</div>
   <p class="note">« Fluide » allège l'image sur un téléphone qui rame. « Belle » demande un appareil récent.</p>
   <h3>Économie de batterie</h3><div class="acts opts">${opt("eco", 0, "Non", P.eco ? 1 : 0)}${opt("eco", 1, "Oui", P.eco ? 1 : 0)}</div>
@@ -73845,7 +74586,13 @@ function settingsHTML(install, muted) {
   <h3>Sons et vibrations</h3><div class="acts opts">${opt("son", 1, "🔊 Sons", muted ? 0 : 1)}${opt("son", 0, "🔇 Muet", muted ? 0 : 1)}</div>
   <div class="acts opts">${opt("vib", 1, "📳 Vibrations", P.vib ? 1 : 0)}${opt("vib", 0, "Sans vibration", P.vib ? 1 : 0)}</div>
   <h3>Application</h3>${install === "ok" ? "<p class=\"note\">DOUBLE. est installé sur cet appareil.</p>" : install === "btn" ? "<div class=\"acts\"><button data-set=\"install\" data-v=\"1\" class=\"good\">📲 Installer DOUBLE. sur l'écran d'accueil</button></div>" : install === "ios" ? "<p class=\"note\">Sur iPhone : touche le bouton Partager de Safari, puis « Sur l'écran d'accueil ». DOUBLE. s'ouvrira alors en plein écran, comme une application.</p>" : "<p class=\"note\">Pour l'installer : ouvre le menu de ton navigateur, puis « Ajouter à l'écran d'accueil » ou « Installer ».</p>"}
-  <div class="acts"><button data-set="tuto" data-v="0">🎓 Revoir les premiers pas</button></div>`;
+  <h3>Notifications sur l'appareil</h3>${x.notif === "on" ? "<p class=\"note\">✓ Activées. Ton Double te prévient quand il se passe quelque chose pour toi (au plus toutes les deux heures).</p>" : x.notif === "denied" ? "<p class=\"note\">Bloquées par le navigateur : autorise-les dans ses réglages.</p>" : x.notif === "na" ? "<p class=\"note\">Ce navigateur ne gère pas les notifications. Sur iPhone, installe d'abord DOUBLE. sur l'écran d'accueil.</p>" : "<div class=\"acts\"><button data-set=\"notif\" data-v=\"1\" class=\"good\">🔔 Activer les notifications</button></div>"}
+  <h3>Retrouver mon Double ailleurs</h3><p class="note">Ce lien ouvre ta partie sur un autre téléphone ou ordinateur. C'est ta clé : ne l'envoie qu'à toi-même.</p><div class="acts"><button data-set="savelink" data-v="1">🔑 Copier mon lien secret</button></div>
+  <h3>Clip vertical</h3><p class="note">Filme ce que tu vois en format TikTok, Reels ou Shorts, avec le logo. Sur téléphone, le clip s'ouvre directement dans le menu de partage.</p><div class="acts">${x.clip ? `${opt("clip", 10, "🎬 Filmer 10 s", -1)}${opt("clip", 20, "🎬 Filmer 20 s", -1)}` : "<p class=\"note\">Ton navigateur ne sait pas filmer l'écran.</p>"}</div>
+  <h3>Performance</h3><div class="acts opts">${opt("meter", 0, "Sans compteur", P.meter ? 1 : 0)}${opt("meter", 1, "Compteur de performance", P.meter ? 1 : 0)}</div>
+  <div class="acts opts">${opt("old", 0, "Mode normal", P.old ? 1 : 0)}${opt("old", 1, "Mode vieux téléphone", P.old ? 1 : 0)}</div><p class="note">Le mode vieux téléphone baisse la netteté, coupe les ombres douces et les effets pour garder le jeu fluide.</p>
+  ${x.desk ? `<h3>Touches du clavier</h3><ul class="rows">${Object.keys(KEYS0).map((k) => `<li><div><b>${KEYN[k]}</b></div><button data-set="key" data-v="${k}" class="${x.wait === k ? "good" : ""}">${x.wait === k ? "Appuie sur une touche…" : keyName(P.keys[k] || KEYS0[k])}</button></li>`).join("")}</ul><div class="acts"><button data-set="keys0" data-v="1" class="ghost">Touches par défaut</button></div><p class="note">Les flèches marchent toujours. Entrée ouvre le chat.</p>` : ""}
+  <div class="acts"><button data-set="tuto" data-v="0">🎓 Revoir les premiers pas</button><a class="btnlink" href="./decouvrir.html" target="_blank" rel="noopener">✨ Découvrir DOUBLE.</a></div>`;
 }
 // src/net.ts
 var SERVER = "wss://double-server.kelianhoupin.workers.dev/ws";
@@ -73867,7 +74614,10 @@ function playerId() {
 var Online = class {
 	ws;
 	open = false;
+	ready = false;
 	hs = {};
+	/** messages gardés pendant une coupure, renvoyés à la reconnexion */
+	q = [];
 	onOpen = () => {};
 	onClose = (_code) => {};
 	constructor(url = SERVER) {
@@ -73891,10 +74641,24 @@ var Online = class {
 		};
 	}
 	send(t, d) {
-		if (this.open) this.ws.send(JSON.stringify({
+		if (this.open && (this.ready || t === "hello")) {
+			this.ws.send(JSON.stringify({
+				t,
+				d
+			}));
+			return;
+		}
+		if (t !== "me" && t !== "hello" && this.q.length < 30) this.q.push({
 			t,
 			d
-		}));
+		});
+	}
+	/** l'île nous a accueillis : on vide la file */
+	flush() {
+		this.ready = true;
+		const q = this.q;
+		this.q = [];
+		for (const m of q) this.send(m.t, m.d);
 	}
 	on(t, h) {
 		this.hs[t] = h;
@@ -73962,6 +74726,7 @@ function save() {
 	} catch {}
 }
 var over = $("over");
+var saveK = readSaveLink();
 function showIntro(isNew) {
 	over.innerHTML = `<div class="card"><h1>DOUBLE<span>.</span></h1>
   <p style="font-size:18px;margin:0">Un archipel de six îles reliées par des ponts, une soixantaine d'habitants. Chacun est le Double d'un joueur, et chacun a sa maison.</p>
@@ -73972,8 +74737,9 @@ function showIntro(isNew) {
   </div>
   ${isNew ? `<label for="pname"><b>Ton prénom</b></label><input type="text" id="pname" maxlength="16" placeholder="Ton prénom" autocomplete="off">` : `<p>Bon retour, <b>${esc(S.playerName)}</b>.</p>`}
   <div class="prog"><u id="prog"></u></div><p class="note" id="progT">Chargement de l'île…</p>
+  ${saveK && saveK !== playerId() ? "<div class=\"card2\"><p>🔑 Ce lien contient un Double venu d'un autre appareil.</p><button class=\"big ghostb\" id=\"useK\">Utiliser ce Double ici</button><p class=\"note\">Le Double actuel de cet appareil sera remplacé.</p></div>" : ""}
   <button class="big" id="go" disabled>Entrer sur l'île</button>
-  <p class="note">Monnaie : les Doublons (or, argent, bronze). Modèles 3D : Kenney (CC0).</p></div>`;
+  <p class="note">Monnaie : les Doublons (or, argent, bronze). Modèles 3D : Kenney (CC0).</p><p class="note"><a href="./decouvrir.html" target="_blank" rel="noopener">✨ Découvrir DOUBLE.</a></p></div>`;
 	over.style.display = "block";
 }
 manager.onProgress = (_u, done, total) => {
@@ -74090,13 +74856,29 @@ var keys = {};
 addEventListener("keydown", (e) => {
 	if (e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
 	const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+	if (keyWait) {
+		e.preventDefault();
+		e.stopImmediatePropagation();
+		if (k !== "Escape" && k !== "Enter" && !k.startsWith("Arrow")) {
+			P.keys[keyWait] = k;
+			saveP();
+		}
+		keyWait = "";
+		renderPanel();
+		return;
+	}
 	keys[k] = true;
 	if (k.startsWith("Arrow")) e.preventDefault();
-	if (k === " " && ready) {
+	if (k === P.keys.jump && ready) {
 		e.preventDefault();
 		jump();
 	}
-});
+	if (ready && !paused && panelK === "" && (k === P.keys.photo || k === P.keys.clip)) {
+		if (k === P.keys.clip) clip.start(10);
+		else $("photoBtn").click();
+	}
+}, true);
+var keyWait = "";
 addEventListener("keyup", (e) => {
 	const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
 	keys[k] = false;
@@ -74226,8 +75008,9 @@ var walkable = (x, z) => heightAt(x, z) > .05 || onDeck(x, z) !== null;
 var col = new Collision();
 function step(dt) {
 	const m = W.me();
-	let vx = (keys.ArrowRight || keys.d ? 1 : 0) - (keys.ArrowLeft || keys.q || keys.a ? 1 : 0);
-	let vz = (keys.ArrowDown || keys.s ? 1 : 0) - (keys.ArrowUp || keys.z || keys.w ? 1 : 0);
+	const K = P.keys, az = K.up === "z" && K.left === "q";
+	let vx = (keys.ArrowRight || keys[K.right] ? 1 : 0) - (keys.ArrowLeft || keys[K.left] || az && keys.a ? 1 : 0);
+	let vz = (keys.ArrowDown || keys[K.down] ? 1 : 0) - (keys.ArrowUp || keys[K.up] || az && keys.w ? 1 : 0);
 	if (!vx && !vz && (joy.x || joy.y)) {
 		vx = joy.x;
 		vz = joy.y;
@@ -74772,6 +75555,9 @@ $("lifeBtns").addEventListener("click", (e) => {
 	if (t?.dataset.pan) {
 		unlock();
 		openPanel(t.dataset.pan);
+	} else if (t?.dataset.set === "clip") {
+		unlock();
+		setPref("clip", t.dataset.v || "10");
 	}
 });
 $("gramIn").addEventListener("keydown", (e) => e.stopPropagation());
@@ -74790,7 +75576,7 @@ function renderRels() {
 		const rows = FAMILIES.map((n, i) => {
 			const M = S.ents.filter((e) => !player(e) && !e.guest && famOf(e) === i), v = Math.round(famLikes(W, i, me));
 			const ties = FAMILIES.map((_, j) => j === i ? "" : [j, famTie(W, i, j)]).filter(Boolean).map((x) => x).filter(([, t]) => tieLabel(t) !== "neutres").map(([j, t]) => `${tieLabel(t) === "rivales" ? "⚔️ rivale de" : "🤝 alliée à"} ${FAMILIES[j]}`).join(" · ");
-			const w = Math.min(50, Math.abs(v) / 2), col = v >= 0 ? "#4fd1a5" : "#ff8a80";
+			const w = Math.min(50, Math.abs(v) / 2), col = v >= 0 ? P.cb ? "#56b4e9" : "#4fd1a5" : P.cb ? "#e69f00" : "#ff8a80";
 			return `<li><b>${m.fam === i ? "🏠 " : ""}Famille ${n}</b><small>${M.length} membres · ${ISLANDS[FAM_ISLE[i]].n} · ${relWord(v)} envers toi (${v})${ties ? " · " + ties : ""}</small><small>${M.slice(0, 8).map((e) => esc(e.name)).join(", ")}${M.length > 8 ? "…" : ""}</small><div class="meter"><u style="left:${v >= 0 ? 50 : 50 - w}%;width:${w}%;background:${col}"></u></div></li>`;
 		});
 		H("rels").h = rows.join("") + "<li class=\"sys\">Les familles se rapprochent ou se déchirent selon ce que vivent leurs membres. Épouser quelqu'un te fait entrer dans sa famille.</li>";
@@ -74815,7 +75601,7 @@ function renderRels() {
 			player(e) ? "🎮 en ligne" : e.guest ? "🎮 joueur" : "",
 			placeOf(e.x, e.z).a
 		].filter(Boolean).join(" · ");
-		const w = Math.min(50, Math.abs(v) / 2), col = v >= 0 ? "#4fd1a5" : "#ff8a80";
+		const w = Math.min(50, Math.abs(v) / 2), col = v >= 0 ? P.cb ? "#56b4e9" : "#4fd1a5" : P.cb ? "#e69f00" : "#ff8a80";
 		return `<li><b>${esc(e.name)}</b><button class="ghost" data-go="${e.id}">📍 M'y conduire</button><small>${relWord(v)} (${v}) · ${tags}</small><div class="meter"><u style="left:${v >= 0 ? 50 : 50 - w}%;width:${w}%;background:${col}"></u></div></li>`;
 	}).join("") || "<li class=\"sys\">Personne pour le moment.</li>";
 }
@@ -76615,6 +77401,13 @@ var photo = setupPhoto({
 	toast: (t) => toastText(t),
 	click: () => sfx.click()
 });
+var clip = setupClip({
+	canvas: () => stage.renderer.domElement,
+	toast: (t) => toastText(t),
+	day: () => S?.day ?? 1,
+	name: () => S?.playerName || "DOUBLE."
+});
+var meter = setupMeter();
 $("photoBtn").onclick = () => {
 	openPane("");
 	document.body.classList.add("photo");
@@ -76746,7 +77539,13 @@ function closePanel() {
 function renderPanel() {
 	if (!panelK) return;
 	if (panelK === "gnew" && panelHtml) return;
-	const html = (panelK === "settings" ? settingsHTML(instState(), muted) : panelK === "notifs" ? notifsHTML() : panelK === "gnew" ? gnewHTML() : panelK.startsWith("album:") ? albumHTML(+panelK.slice(6)) : panelHTML(panelK, W, W.me(), myCtx())) + "<p class=\"res\" id=\"pRes\"></p>";
+	const html = (panelK === "settings" ? settingsHTML(instState(), muted, {
+		lang: P.lang || guessLang(),
+		notif: notifState(),
+		clip: clip.supported(),
+		desk: !small() && matchMedia("(pointer:fine)").matches,
+		wait: keyWait
+	}) : panelK === "notifs" ? notifsHTML() : panelK === "gnew" ? gnewHTML() : panelK.startsWith("album:") ? albumHTML(+panelK.slice(6)) : panelHTML(panelK, W, W.me(), myCtx())) + "<p class=\"res\" id=\"pRes\"></p>";
 	if (html === panelHtml) return;
 	const body = $("pBody"), res = $("pRes")?.textContent || "", top = body.scrollTop;
 	panelHtml = html;
@@ -77346,7 +78145,7 @@ $("bmHome").onclick = () => {
 };
 addEventListener("keydown", (e) => {
 	if (e.key === "Escape" && map?.open) map.show(false);
-	if ((e.key === "m" || e.key === "M") && ready && document.activeElement?.tagName !== "INPUT") map.show(!map.open);
+	if (e.key.toLowerCase() === P.keys.map && !keyWait && ready && document.activeElement?.tagName !== "INPUT") map.show(!map.open);
 });
 var GID = 1e5;
 var sms = [];
@@ -77856,7 +78655,10 @@ function applyPrefs() {
 	b.toggle("joyOn", P.joy !== "non");
 	$("joy").hidden = P.joy === "non";
 	setMuted(!!P.mute);
-	stage.setQuality(P.q, P.eco || ecoAuto);
+	stage.setQuality(P.old ? "bas" : P.q, P.eco || ecoAuto || P.old, P.old);
+	b.toggle("cb", !!P.cb);
+	meter.el.hidden = !P.meter;
+	setLang(P.lang || guessLang());
 }
 function setPref(k, v) {
 	if (k === "install") {
@@ -77875,6 +78677,32 @@ function setPref(k, v) {
 		P.vib = v === "1";
 		vib(40);
 	} else if (k === "q" || k === "joy") P[k] = v;
+	else if (k === "lang") P.lang = v;
+	else if (k === "cb") P.cb = v === "1";
+	else if (k === "meter") P.meter = v === "1";
+	else if (k === "old") P.old = v === "1";
+	else if (k === "key") {
+		keyWait = keyWait === v ? "" : v;
+		renderPanel();
+		return;
+	} else if (k === "keys0") P.keys = { ...KEYS0 };
+	else if (k === "notif") {
+		enablePush(vapidPub, (sub) => net?.send("push", sub)).then((t) => {
+			toastText(t);
+			renderPanel();
+		});
+		return;
+	} else if (k === "savelink") {
+		const l = saveLink(playerId());
+		const ok = () => toastText("🔑 Lien secret copié. Ouvre-le sur ton autre appareil pour y retrouver ton Double.");
+		navigator.clipboard?.writeText(l).then(ok, () => toastText(l));
+		return;
+	} else if (k === "clip") {
+		closePanel();
+		if (small()) openPane("");
+		clip.start(+v || 10);
+		return;
+	}
 	saveP();
 	applyPrefs();
 	sfx.click();
@@ -77922,8 +78750,64 @@ function renderTuto() {
 	const on = P.tuto < TUTO.length && !paused && ready;
 	$("tuto").hidden = !on;
 	if (!on) return;
-	$("tutoN").textContent = `Premiers pas ${P.tuto + 1}/${TUTO.length}`;
-	$("tutoT").textContent = TUTO[P.tuto].t;
+	$("tutoN").textContent = `🧬 ${tr("Ton Double te guide")} · ${P.tuto + 1}/${TUTO.length}`;
+	$("tutoT").textContent = tr(TUTO[P.tuto].t);
+	if (tutoSaid !== P.tuto) {
+		tutoSaid = P.tuto;
+		ghost?.say(TUTO[P.tuto].s, 4);
+	}
+}
+var ghost = null;
+var tutoSaid = -1;
+function ghostTick(dt, t) {
+	const on = P.tuto < TUTO.length && !paused && ready && !inside.open, m = W.me();
+	if (!on) {
+		if (ghost) {
+			ghost.dispose();
+			ghost = null;
+			tutoSaid = -1;
+		}
+		return;
+	}
+	if (!ghost) {
+		ghost = new Char({
+			id: -2,
+			name: "Ton Double",
+			model: m.model,
+			x: m.x + 1.5,
+			z: m.z + 1,
+			tx: m.x,
+			tz: m.z,
+			gold: 0,
+			partner: -1,
+			mem: [],
+			look: m.look
+		}, stage.scene);
+		ghost.setLook(m.look, true);
+		ghost.refreshTag("🧬 " + tr("Ton Double"));
+		ghost.tag.classList.add("pl");
+		ghost.root.traverse((o) => {
+			const mm = o.material;
+			if (mm && "opacity" in mm) {
+				const c = mm.clone();
+				c.transparent = true;
+				c.opacity = .55;
+				o.material = c;
+			}
+		});
+		tutoSaid = -1;
+	}
+	const g = ghost.e, a = stage.yaw + 2.3, gx = m.x + Math.sin(a) * 1.6, gz = m.z + Math.cos(a) * 1.6, d = Math.hypot(gx - g.x, gz - g.z);
+	if (d > 12) {
+		g.x = gx;
+		g.z = gz;
+	} else if (d > .3) {
+		const sp = Math.min(d, dt * Math.max(3.2, d * 2));
+		g.x += (gx - g.x) / d * sp;
+		g.z += (gz - g.z) / d * sp;
+	}
+	ghost.facing = d > .3 ? Math.atan2(gx - g.x, gz - g.z) : Math.atan2(m.x - g.x, m.z - g.z);
+	ghost.update(dt, t);
 }
 $("tutoX").onclick = () => {
 	P.tuto = TUTO.length;
@@ -78233,6 +79117,7 @@ var net = null;
 var joined = false;
 var netT = 0;
 var hourSecs = 150;
+var vapidPub;
 function guest() {
 	return !!net;
 }
@@ -78336,16 +79221,44 @@ function connecting(msg, offline = false) {
   <button class="big" id="retry">Réessayer</button><button class="big ghostb" id="solo" style="margin-top:8px">Jouer hors ligne</button>` : `<p class="note">Ton Double t'attend…</p>`}</div>`;
 	over.style.display = "block";
 }
-function startOnline() {
+var reTry = 0;
+var reT = null;
+var reChip = document.createElement("div");
+reChip.id = "reChip";
+reChip.hidden = true;
+document.body.appendChild(reChip);
+function reconnect(old) {
+	if (reT) return;
+	reTry++;
+	if (reTry > 12) {
+		reChip.hidden = true;
+		net = null;
+		connecting("Connexion perdue", true);
+		return;
+	}
+	const wait = Math.min(3e4, 1e3 * 2 ** Math.min(5, reTry - 1));
+	reChip.hidden = false;
+	reChip.textContent = `📡 Reconnexion… (essai ${reTry})`;
+	reT = setTimeout(() => {
+		reT = null;
+		startOnline(true, old.q);
+	}, wait);
+}
+function startOnline(silent = false, carry = []) {
 	joined = false;
-	connecting("Connexion à l'île en ligne…");
+	if (!silent) connecting("Connexion à l'île en ligne…");
 	const n = new Online();
 	net = n;
+	n.q = carry;
 	const fail = setTimeout(() => {
 		if (!joined) {
 			n.ws.close();
-			net = null;
-			connecting("Connexion impossible", true);
+			if (silent) {
+				if (net === n) reconnect(n);
+			} else {
+				net = null;
+				connecting("Connexion impossible", true);
+			}
 		}
 	}, 9e3);
 	n.onOpen = () => n.send("hello", {
@@ -78369,6 +79282,10 @@ function startOnline() {
 		joined = true;
 		W.meId = d.id | 0;
 		hourSecs = d.hourSecs || 150;
+		vapidPub = d.vapid;
+		const back = reTry > 0;
+		reTry = 0;
+		reChip.hidden = true;
 		applyState(src, true);
 		W.me().mind = d.mind || {};
 		setTimeout(useRef, 4e3);
@@ -78382,8 +79299,15 @@ function startOnline() {
 		sms = Array.isArray(d.sms) ? d.sms : [];
 		smsUnread = 0;
 		groups = Array.isArray(d.groups) ? d.groups : [];
-		chatLine({ sys: "Bienvenue ! « Monde » parle à toute l'île, « Proximité » aux joueurs autour de toi." });
-		showChat();
+		if (!back) {
+			chatLine({ sys: "Bienvenue ! « Monde » parle à toute l'île, « Proximité » aux joueurs autour de toi." });
+			showChat();
+		}
+		n.flush();
+		if (back) {
+			toastText("📡 Reconnecté·e à l'île !");
+			return;
+		}
 		if (d.away && d.away.evs?.length) showAway(d.away);
 		else {
 			sfx.fanfare();
@@ -78403,7 +79327,10 @@ function startOnline() {
 		if (m.f === W.meId) {
 			sms.push(m);
 			if (pane === "tel" && thread === m.t) renderThread();
-		} else recvSms(m);
+		} else {
+			recvSms(m);
+			localNotif(`📱 ${nameOf(m.f)} : ${m.m}`);
+		}
 	});
 	n.on("hailed", (d) => {
 		if (joined && d) offerHail(d.from | 0);
@@ -78458,6 +79385,7 @@ function startOnline() {
 	n.on("tell", (d) => {
 		if (joined && d?.mind) W.me().mind = d.mind;
 		if (joined && d?.t) {
+			localNotif(String(d.t));
 			toastText(String(d.t));
 			if (/Promotion|Trophée/.test(d.t)) sfx.fanfare();
 		}
@@ -78506,8 +79434,12 @@ function startOnline() {
 	n.onClose = (code) => {
 		if (net !== n || !joined) return;
 		joined = false;
-		net = null;
-		connecting(code === 4e3 ? "Tu t'es connecté depuis un autre écran" : "Connexion perdue", true);
+		if (code === 4e3) {
+			net = null;
+			connecting("Tu t'es connecté depuis un autre écran", true);
+			return;
+		}
+		reconnect(n);
 	};
 }
 /** de retour : ce que ton Double a fait pendant que tu n'étais pas là */
@@ -78742,6 +79674,14 @@ over.addEventListener("click", (e) => {
 		renderAll();
 		renderInvite();
 	}
+	if (id === "useK" && saveK) {
+		try {
+			localStorage.setItem("double-pid", saveK);
+			localStorage.removeItem(KEY);
+		} catch {}
+		location.reload();
+		return;
+	}
 	if (id === "back2") {
 		over.style.display = "none";
 		paused = false;
@@ -78864,11 +79804,23 @@ function loop(now) {
 			});
 		}
 		traveller?.update(dt, t);
+		ghostTick(dt, t);
 	}
+	stage.renderer.info.autoReset = false;
+	stage.renderer.info.reset();
 	if (inside.open && ready) {
 		insideTick(dt, t);
 		inside.render(stage.renderer);
 	} else stage.render();
+	clip.frame();
+	if (ready) {
+		const inf = stage.renderer.info.render;
+		if (meter.tick(dt, {
+			calls: inf.calls,
+			tris: inf.triangles,
+			pr: stage.renderer.getPixelRatio()
+		}) && !P.old) toastText("🐢 Ton appareil a du mal : active « Mode vieux téléphone » dans ⚙️ Réglages pour un jeu plus fluide.");
+	}
 	requestAnimationFrame(loop);
 }
 var insideId = -1;
