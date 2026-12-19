@@ -56338,46 +56338,119 @@ function rim(m) {
 var bx = (w, h, d) => new BoxGeometry(w, h, d);
 var cy = (a, b, h, n = 14) => new CylinderGeometry(a, b, h, n);
 var sp$1 = (r) => new SphereGeometry(r, 10, 8);
-/** accessoires : chapeaux (posés sur la tête) et objets portés dans le dos */
-/** coiffure posée sur la tête (cachée sous un chapeau) */
+var HH = .328;
+var HF = .171;
+var EY = .175;
+var rb = (w, h, d) => new BoxGeometry(w, h, d);
+/** coiffure posée sur la tête (cachée sous un chapeau), ajustée au crâne carré des personnages */
 function hairMesh(k, col) {
-	const g = new Group(), cap = () => part(new SphereGeometry(.3, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), col, 0, 1.3, -.02);
-	if (k === 1) for (let i = 0; i < 5; i++) g.add(part(bx(.08, .16 - Math.abs(i - 2) * .03, .1), col, 0, 1.51, -.2 + i * .1));
-	else if (k === 2) g.add(cap(), part(sp$1(.13), col, 0, 1.55, -.08));
-	else if (k === 3) g.add(cap(), part(bx(.56, .5, .1), col, 0, 1.0899999999999999, -.27), part(bx(.08, .4, .3), col, -.29, 1.14, -.1), part(bx(.08, .4, .3), col, .29, 1.14, -.1));
-	else if (k === 4) g.add(part(sp$1(.37), col, 0, 1.3699999999999999, -.05));
-	else if (k === 5) g.add(cap(), part(sp$1(.12), col, -.36, 1.25, -.02), part(sp$1(.12), col, .36, 1.25, -.02));
+	const g = new Group(), top = () => part(rb(.494, .1, .382), col, 0, .29800000000000004, 0), fringe = (h = .07) => part(rb(.494, h, .035), col, 0, HH - h / 2 - .02, .18300000000000002), back = (h) => part(rb(.494, h, .03), col, 0, HH - h / 2, -.17900000000000002), sides = (h) => [-1, 1].map((sx) => part(rb(.03, h, .36200000000000004), col, sx * .23500000000000001, HH - h / 2, -.01));
+	if (k === 1) {
+		for (let i = 0; i < 6; i++) {
+			const h = .09 + Math.sin(i / 5 * Math.PI) * .07;
+			g.add(part(rb(.07, h, .062), col, 0, HH + h / 2 + .01, .14100000000000001 - i * .062));
+		}
+		g.add(top(), part(rb(.08, .05, .342), col, 0, .358, 0));
+	} else if (k === 2) g.add(top(), fringe(), back(.26), ...sides(.2), part(new SphereGeometry(.085, 12, 9), col, 0, .368, -.161), part(rb(.1, .025, .025), "#e85aa0", 0, .333, -.191));
+	else if (k === 3) g.add(top(), fringe(.06), ...sides(.3), part(rb(.494, .42, .04), col, 0, .128, -.18300000000000002), part(rb(.494, .06, .04), col, 0, -.10199999999999998, -.191));
+	else if (k === 4) {
+		const af = part(new SphereGeometry(.3, 18, 14), col, 0, .308, -.04);
+		af.position.y = .358;
+		af.scale.set(1.02, .6, .86);
+		g.add(af, top(), fringe(.06));
+	} else if (k === 5) {
+		g.add(top(), fringe(), back(.24), ...sides(.18));
+		for (const sx of [-1, 1]) g.add(part(new SphereGeometry(.075, 12, 9), col, sx * .29700000000000004, .228, -.04), part(rb(.04, .04, .04), "#e85aa0", sx * .247, .248, -.04));
+	}
 	return g;
 }
-/** détail du visage : lunettes, moustache, barbe, joues */
+/** détail du visage : lunettes, moustache, barbe, joues, posé sur la face avant */
 function faceMesh(k) {
-	const g = new Group(), Z = .285;
+	const g = new Group(), Z = .17700000000000002, ex = .085;
 	if (k === 1) {
-		for (const x of [-.11, .11]) {
-			const r = part(new TorusGeometry(.075, .016, 6, 14), "#222222", x, 1.17, Z);
-			g.add(r);
+		for (const x of [-.085, ex]) {
+			const r = part(new TorusGeometry(.048, .009, 6, 4), "#1d1d1d", x, EY, Z);
+			r.rotation.z = Math.PI / 4;
+			r.scale.set(1.15, .9, 1);
+			g.add(r, part(rb(.075, .055, .004), "#bfe6ff", x, EY, .17500000000000002));
 		}
-		g.add(part(bx(.07, .02, .02), "#222222", 0, 1.17, Z));
-	} else if (k === 2) g.add(part(bx(.15, .09, .03), "#111111", -.11, 1.17, Z), part(bx(.15, .09, .03), "#111111", .11, 1.17, Z), part(bx(.08, .02, .02), "#111111", 0, 1.19, Z));
-	else if (k === 3) g.add(part(bx(.24, .045, .04), "#4a3222", 0, 1.04, Z));
-	else if (k === 4) g.add(part(bx(.3, .17, .07), "#4a3222", 0, .97, .255), part(bx(.24, .045, .04), "#4a3222", 0, 1.04, Z));
-	else if (k === 5) g.add(part(sp$1(.05), "#ff8fa3", -.18, 1.0699999999999998, .24499999999999997), part(sp$1(.05), "#ff8fa3", .18, 1.0699999999999998, .24499999999999997));
+		g.add(part(rb(.05, .01, .01), "#1d1d1d", 0, .185, Z), part(rb(.01, .01, .1), "#1d1d1d", -.225, .185, .127), part(rb(.01, .01, .1), "#1d1d1d", .225, .185, .127));
+	} else if (k === 2) {
+		for (const x of [-.085, ex]) g.add(part(rb(.12, .07, .016), "#101014", x, EY, .18100000000000002), part(rb(.04, .012, .018), "#5a6a80", x - .03, .19499999999999998, .18500000000000003));
+		g.add(part(rb(.06, .014, .016), "#101014", 0, .19499999999999998, .18100000000000002), part(rb(.012, .014, .12), "#101014", -.23, .19499999999999998, .11700000000000002), part(rb(.012, .014, .12), "#101014", .23, .19499999999999998, .11700000000000002));
+	} else if (k === 3) g.add(part(rb(.12, .022, .02), "#4a3222", 0, .135, .18100000000000002), part(rb(.03, .03, .02), "#4a3222", -.065, .125, .18100000000000002), part(rb(.03, .03, .02), "#4a3222", .065, .125, .18100000000000002));
+	else if (k === 4) g.add(part(rb(.464, .07, .04), "#4a3222", 0, .03, .165), part(rb(.24, .06, .04), "#4a3222", 0, -.02, .17300000000000001), part(rb(.12, .022, .02), "#4a3222", 0, .135, .18100000000000002), ...[-1, 1].map((sx) => part(rb(.03, .14, HF * 1.2), "#4a3222", sx * .233, .08, .02)));
+	else if (k === 5) g.add(part(rb(.05, .03, .006), "#ff8fa3", -.14, .13, Z), part(rb(.05, .03, .006), "#ff8fa3", .14, .13, Z));
+	g.traverse((o) => {
+		if (o.isMesh) o.castShadow = false;
+	});
 	return g;
 }
 /** optimisation 5 : visages expressifs selon l'humeur (joues roses, sourcils fâchés, larme) */
 function exprMesh(k) {
-	const g = new Group(), Z = .29;
-	if (k === "blush") g.add(part(sp$1(.055), "#ff7f9a", -.17, 1.0699999999999998, .24999999999999997), part(sp$1(.055), "#ff7f9a", .17, 1.0699999999999998, .24999999999999997));
+	const g = new Group(), Z = .17800000000000002;
+	if (k === "blush") g.add(part(rb(.055, .03, .006), "#ff7f9a", -.14, .13, Z), part(rb(.055, .03, .006), "#ff7f9a", .14, .13, Z));
 	else if (k === "angry" || k === "sad") for (const sx of [-1, 1]) {
-		const b = part(bx(.13, .03, .03), "#2b1d14", sx * .11, 1.27, Z);
+		const b = part(rb(.07, .015, .01), "#2b1d14", sx * .085, .24, .18000000000000002);
 		b.rotation.z = sx * (k === "angry" ? -.45 : .4);
 		g.add(b);
 	}
-	if (k === "sad") g.add(part(sp$1(.035), "#7cc8ff", .14, 1.0899999999999999, .3));
-	if (k === "angry") g.add(part(bx(.12, .025, .03), "#ff5a4f", .24, 1.45, .16999999999999998));
+	if (k === "sad") g.add(part(new SphereGeometry(.016, 8, 6), "#7cc8ff", .1, .12499999999999999, .18200000000000002));
+	if (k === "angry") g.add(part(rb(.06, .012, .012), "#ff5a4f", .15, .308, Z));
 	g.traverse((o) => {
 		if (o.isMesh) o.castShadow = false;
 	});
+	return g;
+}
+/** les chapeaux étaient dessinés pour une tête plus petite : on les pose à l'échelle du crâne, sur l'os de la tête */
+/** matériaux des accessoires : même liseré lumineux que les personnages (copie, pour ne pas toucher aux maisons) */
+var accMats = /* @__PURE__ */ new Map();
+function accMat(m) {
+	if (rimmed.has(m)) return m;
+	let c = accMats.get(m.uuid);
+	if (!c) {
+		c = m.clone();
+		rim(c);
+		accMats.set(m.uuid, c);
+	}
+	return c;
+}
+/** sous une coiffure ou un chapeau choisi, les cheveux d'origine du modèle sont rentrés dans le crâne (sinon ils dépassent) */
+var flatG = /* @__PURE__ */ new Map();
+function flatHead(g0) {
+	let g = flatG.get(g0.uuid);
+	if (g) return g;
+	g = g0.clone();
+	const P = g.attributes.position;
+	for (let i = 0; i < P.count; i++) {
+		const x = P.getX(i), y = P.getY(i), z = P.getZ(i);
+		P.setXYZ(i, Math.max(-.227, Math.min(.227, x)), Math.min(.668, y), Math.max(-.169, Math.min(.168, z)));
+	}
+	P.needsUpdate = true;
+	g.computeBoundingBox();
+	g.computeBoundingSphere();
+	flatG.set(g0.uuid, g);
+	return g;
+}
+var HAT_S = .82;
+var HATS = /* @__PURE__ */ new Set([
+	"paille",
+	"haut",
+	"casquette",
+	"bonnet",
+	"sorcier",
+	"couronne",
+	"aureole",
+	"fleur",
+	"tricorne",
+	"diademe",
+	"casque"
+]);
+function hatMesh(k) {
+	const g = new Group(), m = wearMesh(k);
+	m.scale.setScalar(HAT_S);
+	m.position.set(k === "fleur" ? .05 : 0, -.8673999999999997, -.004);
+	g.add(m);
 	return g;
 }
 function wearMesh(k) {
@@ -56466,6 +56539,7 @@ var Char = class Char {
 	e;
 	acc = new Group();
 	ex = new Group();
+	head = new Group();
 	exK = "";
 	look;
 	lookKey = "{}";
@@ -56505,15 +56579,31 @@ var Char = class Char {
 		this.lookKey = key;
 		this.look = l;
 		this.acc.clear();
-		if (l?.hat) this.acc.add(wearMesh(l.hat));
+		this.head.clear();
+		this.head.add(this.ex);
+		if (l?.hat) this.head.add(HATS.has(l.hat) ? hatMesh(l.hat) : wearMesh(l.hat));
 		if (l?.back) this.acc.add(wearMesh(l.back));
-		if (l?.hair && !l.hat) this.acc.add(hairMesh(l.hair, HAIRC[l.hairC || 0] || HAIRC[0]));
-		if (l?.face) this.acc.add(faceMesh(l.face));
+		if (l?.hair && !l.hat) this.head.add(hairMesh(l.hair, HAIRC[l.hairC || 0] || HAIRC[0]));
+		if (l?.face) this.head.add(faceMesh(l.face));
+		{
+			const hm = this.model.getObjectByName("head-mesh");
+			if (hm) {
+				hm.userData.g0 ??= hm.geometry;
+				hm.geometry = l?.hair || l?.hat && HATS.has(l.hat) ? flatHead(hm.userData.g0) : hm.userData.g0;
+			}
+		}
+		this.head.traverse((o) => {
+			o.userData.acc = true;
+			if (o.isMesh) o.material = accMat(o.material);
+		});
+		this.acc.traverse((o) => {
+			if (o.isMesh) o.material = accMat(o.material);
+		});
 		this.size = SIZES[l?.size ?? 1]?.s || 1;
 		this.root.scale.setScalar(this.grow * this.size);
 		const tint = TINTS[l?.tint || 0] || "#ffffff";
 		this.model.traverse((c) => {
-			if (!c.isMesh) return;
+			if (!c.isMesh || c.userData.acc) return;
 			c.userData.m0 ??= c.material;
 			if (c.material !== c.userData.m0) c.material.dispose();
 			if (tint === "#ffffff") c.material = c.userData.m0;
@@ -56595,7 +56685,7 @@ var Char = class Char {
 		scene.add(this.root);
 		this.root.add(blob());
 		this.root.add(this.acc);
-		this.root.add(this.ex);
+		this.head.add(this.ex);
 		this.tag = document.createElement("div");
 		this.tag.className = "tag" + (e.you ? " you" : "");
 		const lab = new CSS2DObject(this.tag);
@@ -56625,6 +56715,7 @@ var Char = class Char {
 			}
 		});
 		this.root.add(this.model);
+		(this.model.getObjectByName("head") || this.model).add(this.head);
 		this.mixer = new AnimationMixer(this.model);
 		this.acts = {};
 		this.cur = "";
@@ -56684,7 +56775,14 @@ var Char = class Char {
 		if (k === this.exK) return;
 		this.exK = k;
 		this.ex.clear();
-		if (k) this.ex.add(exprMesh(k));
+		if (k) {
+			const m = exprMesh(k);
+			m.traverse((o) => {
+				o.userData.acc = true;
+				if (o.isMesh) o.material = accMat(o.material);
+			});
+			this.ex.add(m);
+		}
 	}
 	setLabel(on) {
 		if (on !== this.near) {
@@ -56818,7 +56916,7 @@ var Char = class Char {
 		let d = this.facing - this.model.rotation.y;
 		d = Math.atan2(Math.sin(d), Math.cos(d));
 		this.model.rotation.y += d * Math.min(1, dt * 12);
-		this.acc.rotation.y = this.ex.rotation.y = this.model.rotation.y;
+		this.acc.rotation.y = this.model.rotation.y;
 		this.gesture(dt, t);
 		if (this.lock > 0) this.lock -= dt;
 		else {
@@ -81028,7 +81126,7 @@ function loop(now) {
 			const fp = (chars[specId] || chars[W.meId]).root.position;
 			stage.follow(fp, dt);
 			seeU.uSee.value.set(fp.x, fp.y + 1.1, fp.z);
-			seeU.uSeeR.value = 1.6 + stage.zoom * .05;
+			seeU.uSeeR.value = 2.2 + stage.zoom * .08;
 		}
 		specTick(dt);
 		stage.cull(dt);
