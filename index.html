@@ -13,8 +13,8 @@
 <meta name="claude:search" content="DOUBLE. est un jeu de simulation sociale en 3D sur une île tropicale : tu vis ta vie parmi soixante habitants sur un archipel de six îles pendant qu'une IA apprend ta personnalité. Quand tu pars, ton Double vit à ta place, puis un récap « Pendant ton absence » raconte ses trahisons, alliances et histoires d'amour. Grande île avec village à colombages, château, port et navires pirates, ferme et moulin, forêt, lac, ruines et montagne enneigée ; personnages animés, cycle jour et nuit, carte cliquable.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800;900&display=swap" rel="stylesheet">
-  <script type="module" crossorigin src="./assets/index-DXjGdpPj.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-BXjqaWKV.css">
+  <script type="module" crossorigin src="./assets/index-4EbxYUAW.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-DN3GW6zq.css">
 </head>
 <body>
 <div id="app">
@@ -34,6 +34,7 @@
   <button id="boatBtn" class="fab fab3" aria-label="Prendre la mer ou accoster" title="Bateau" hidden>⛵</button>
   <button id="bikeBtn" class="fab fab2" aria-label="Monter sur le vélo" title="Vélo" hidden>🚲</button>
   <div id="emotes" hidden></div>
+  <button id="jumpBtn" class="fab fab4" aria-label="Sauter" title="Sauter (espace)">⤴️</button>
   <button id="emoBtn" class="fab" aria-label="Émotes" title="Émotes">😀</button>
   <section id="sheet" hidden>
     <div class="pane" data-p="chat">
@@ -59,7 +60,7 @@
     </div>
     <div class="pane" data-p="moi">
       <h2>Tout ce que tu peux faire</h2>
-      <div class="acts" id="lifeBtns"><button data-pan="double" class="good">🧬 Ton Double</button><button data-pan="world" class="good">🏆 Monde</button><button data-pan="folk" class="good">🏘️ Habitants</button><button data-pan="explore" class="good">📔 Carnet</button><button data-pan="career">💼 Carrière</button><button data-pan="market">🛒 Commerce</button><button data-pan="nature">🌿 Nature</button><button data-pan="feast">🎉 Fêtes</button><button data-pan="games">🎲 Jeux</button><button data-pan="creator">🎨 Créer</button><button data-pan="home">🏠 Ma maison</button><button data-pan="style">👗 Garde-robe</button><button data-pan="trophies">🏆 Trophées</button><button data-pan="quests">📜 Quêtes</button><button data-pan="clan">⚔️ Clan</button><button data-pan="garden">🌱 Potager</button><button data-pan="cook">🍳 Cuisine</button><button id="photoBtn">📷 Photo</button><button data-pan="notifs">🔔 Notifications</button></div>
+      <div class="acts" id="lifeBtns"><button data-pan="double" class="good">🧬 Ton Double</button><button data-pan="world" class="good">🏆 Monde</button><button data-pan="folk" class="good">🏘️ Habitants</button><button data-pan="explore" class="good">📔 Carnet</button><button data-pan="travel" class="good">🧭 Voyage rapide</button><button data-pan="career">💼 Carrière</button><button data-pan="market">🛒 Commerce</button><button data-pan="nature">🌿 Nature</button><button data-pan="feast">🎉 Fêtes</button><button data-pan="games">🎲 Jeux</button><button data-pan="creator">🎨 Créer</button><button data-pan="home">🏠 Ma maison</button><button data-pan="style">👗 Garde-robe</button><button data-pan="trophies">🏆 Trophées</button><button data-pan="quests">📜 Quêtes</button><button data-pan="clan">⚔️ Clan</button><button data-pan="garden">🌱 Potager</button><button data-pan="cook">🍳 Cuisine</button><button id="photoBtn">📷 Photo</button><button data-pan="notifs">🔔 Notifications</button></div>
       <h2>Ma vie</h2>
       <div id="wallet"></div>
       <h2>🎒 Mon sac</h2>
@@ -86,7 +87,7 @@
     <button data-p="moi"><i>🧬</i><span>Mon Double</span></button>
   </nav>
   <div id="bigmap" hidden><canvas aria-label="Carte de l'archipel"></canvas>
-    <div class="bmTop"><b>🗺️ L'archipel</b><span class="sp"></span><button class="sq" id="bmMe" title="Me retrouver">📍</button><button class="sq" id="bmHome" title="Ma maison">🏠</button><button class="sq" id="bmIn" aria-label="Zoomer">+</button><button class="sq" id="bmOut" aria-label="Dézoomer">−</button><button class="sq" id="bmClose" aria-label="Fermer">✕</button></div>
+    <div class="bmTop"><b>🗺️ L'archipel</b><span class="sp"></span><button class="sq" id="bmTravel" title="Voyage rapide">🧭</button><button class="sq" id="bmMe" title="Me retrouver">📍</button><button class="sq" id="bmHome" title="Ma maison">🏠</button><button class="sq" id="bmIn" aria-label="Zoomer">+</button><button class="sq" id="bmOut" aria-label="Dézoomer">−</button><button class="sq" id="bmClose" aria-label="Fermer">✕</button></div>
     <div class="bmLegend"><span><i style="background:#ff5a4e"></i>Toi</span><span><i style="background:#7ab8ff"></i>Joueurs</span><span><i style="background:#4fd1a5"></i>Amis</span><span><i style="background:#ff8a80"></i>Ennemis</span><span><i style="background:#ff6fa8"></i>Amour</span></div>
     <div id="bmInfo" hidden></div></div>
   <div id="photoBar"><button id="photoShot" class="good">📸 Capturer</button><button id="photoQuit" class="ghost">✕ Quitter</button></div>
