@@ -51790,6 +51790,8 @@ function separate(list, movable, dt, col, walkable) {
 		}
 	}
 }
+/** pas des habitants (le joueur marche à 5,4) et envie de repartir après une pause (par seconde) */
+var NPC_SP = 1.4;
 // src/render/props.ts
 var manager = new LoadingManager();
 var loader = new GLTFLoader(manager);
@@ -79074,6 +79076,31 @@ var held = /* @__PURE__ */ new Map();
 var isHeld = (id) => (held.get(id) || 0) > performance.now();
 var walkable = (x, z) => heightAt(x, z) > .05 || onDeck(x, z) !== null;
 var col = new Collision();
+/** temps passé immobile : les cartes d'actions n'apparaissent que quand on s'arrête */
+var stillT = 0;
+var padMove = false;
+function padStep(e, dx, dz, sp, dt) {
+	const ok = e.sail ? sailOk : walkOk, st = sp * dt, ox = e.x, oz = e.z;
+	let [nx, nz] = col.push(ox + dx * st, oz + dz * st);
+	if (!ok(nx, nz)) {
+		if (ok(nx, oz)) nz = oz;
+		else if (ok(ox, nz)) nx = ox;
+		else {
+			nx = ox;
+			nz = oz;
+		}
+	}
+	if ((nx - ox) * dx + (nz - oz) * dz < 0) {
+		nx = ox;
+		nz = oz;
+	}
+	e.x = nx;
+	e.z = nz;
+	e.btx = e.tx = nx;
+	e.btz = e.tz = nz;
+	e.detT = 0;
+	e.stuck = 0;
+}
 function step(dt) {
 	const m = W.me();
 	const K = P.keys, az = K.up === "z" && K.left === "q";
@@ -79084,12 +79111,20 @@ function step(dt) {
 		vz = joy.y;
 	}
 	if (inside.open) vx = vz = 0;
+	let dirX = 0, dirZ = 0;
 	if (vx || vz) {
 		const l = Math.hypot(vx, vz), c = Math.cos(stage.yaw), sn = Math.sin(stage.yaw);
 		m.route = [];
-		m.tx = m.x + (vx * c + vz * sn) / l * 1.5;
-		m.tz = m.z + (-vx * sn + vz * c) / l * 1.5;
+		dirX = (vx * c + vz * sn) / l;
+		dirZ = (-vx * sn + vz * c) / l;
+		padMove = true;
+	} else if (padMove) {
+		padMove = false;
+		m.route = [];
+		m.btx = m.tx = m.x;
+		m.btz = m.tz = m.z;
 	}
+	const mx0 = m.x, mz0 = m.z;
 	const G = guest();
 	for (const e of S.ents) {
 		if (jailed(W, e) && (!remote(e) || e.you)) {
@@ -79110,19 +79145,25 @@ function step(dt) {
 			e.tx = e.x;
 			e.tz = e.z;
 			e.rid = false;
-		} else if (!e.you && !(pend && (pend.ai === e.id || pend.bi === e.id)) && Math.hypot(e.tx - e.x, e.tz - e.z) < .1 && Math.random() < dt * .2 && Math.hypot(e.x - m.x, e.z - m.z) > 3) wander(e.id);
+		} else if (!e.you && !(pend && (pend.ai === e.id || pend.bi === e.id)) && Math.hypot(e.tx - e.x, e.tz - e.z) < .1 && Math.random() < dt * .07 && Math.hypot(e.x - m.x, e.z - m.z) > 3) wander(e.id);
 		if (e.route?.length && Math.hypot(e.tx - e.x, e.tz - e.z) < (e.route.length > 1 ? 1.2 : .3)) {
 			const [x, z] = e.route.shift();
 			e.tx = x;
 			e.tz = z;
 		}
 		if (!e.you && e.rid && !e.route?.length && Math.hypot(e.tx - e.x, e.tz - e.z) < .3) e.rid = false;
-		const sp = e.you ? e.sail ? BOATS[e.boat || "barque"].sp : e.rid ? e.horse ? 13 : e.bike ? 10 : SCOOT_SP : heightAt(e.x, e.z) < -.3 ? 2.6 : 5.4 : e.rid ? 4.5 : 1.9;
-		if (e.you && (vx || vz)) {
-			e.detT = 0;
-			e.stuck = 0;
+		const sp = e.you ? e.sail ? BOATS[e.boat || "barque"].sp : e.rid ? e.horse ? 13 : e.bike ? 10 : SCOOT_SP : heightAt(e.x, e.z) < -.3 ? 2.6 : 5.4 : e.rid ? 4.5 : NPC_SP;
+		if (e.you && (dirX || dirZ)) {
+			padStep(e, dirX, dirZ, sp, dt);
+			continue;
 		}
+		if (!e.you && !(pend && (pend.ai === e.id || pend.bi === e.id)) && Math.hypot(e.x - m.x, e.z - m.z) < 3.2) continue;
 		if (!moveStep(e, sp, dt, col, e.you ? e.sail ? sailOk : walkOk : walkable)) e.route = [];
+	}
+	stillT = Math.hypot(m.x - mx0, m.z - mz0) > dt * .3 || dirX || dirZ ? 0 : stillT + dt;
+	for (const e of S.ents) if (!e.you && Math.abs(e.x - m.x) < 3.2 && Math.abs(e.z - m.z) < 3.2) {
+		const c = chars[e.id];
+		if (c && c.spd < .3 && !(c.lock > 0) && Math.hypot(e.x - m.x, e.z - m.z) < 3.2) c.face(m.x, m.z);
 	}
 	if (!G) separate(S.ents, (i) => !S.ents[i].you && !S.ents[i].lead && !isHeld(i) && !jailed(W, S.ents[i]), dt, col, walkable);
 	if (!joined) followLeads(W, dt);
@@ -80232,7 +80273,7 @@ function folkN(id) {
 	return f.q.filter((q) => !q.done && (q.id === id || q.o === id)).length + f.feuds.filter((x) => x.a === id || x.b === id).length;
 }
 function renderNear() {
-	const id = paused || map?.open ? -1 : nearest(), box = $("near");
+	const id = paused || map?.open || stillT < .5 && !moreOpen ? -1 : nearest(), box = $("near");
 	const an = id < 0 && !paused ? nearestAnimal(W.me().x, W.me().z) : null;
 	const me = W.meId, key = id >= 0 ? [
 		id,
@@ -80568,6 +80609,13 @@ function renderSpot() {
 		spotKey = key;
 		$("spot").hidden = false;
 		H("spot").h = `<b>⛓️ En prison</b><small>encore ${left} h au Château</small><button data-do="plead" ${me.pleaded === me.jail ? "disabled" : ""}>⚖️ Plaider au tribunal</button><button data-do="bail" class="good" ${me.gold < 500 ? "disabled" : ""}>🔓 Payer la caution (${money(500, true)})</button>`;
+		return;
+	}
+	if (stillT < .5 && !working) {
+		if (spotKey !== "mv") {
+			spotKey = "mv";
+			$("spot").hidden = true;
+		}
 		return;
 	}
 	const m = W.me(), p = placeOf(m.x, m.z), at = Math.hypot(p.x - m.x, p.z - m.z) < p.r + 4 && !paused;

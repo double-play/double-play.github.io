@@ -231,7 +231,7 @@ body.mapOn #dock,body.mapOn #near,body.mapOn #spot,body.mapOn .fab,body.mapOn #s
   .coin{width:10px;height:10px;margin-left:3px}
 }
 body.nearOn #spot{bottom:auto;top:62px;left:50%;right:auto;transform:translateX(-50%);max-width:min(620px,calc(100vw - 16px));width:max-content}
-@media (max-width:820px){ body.nearOn #spot{top:104px;left:8px;right:8px;transform:none;width:auto} }
+@media (max-width:820px){ body.nearOn #spot{display:none} }
 
 /* ---------- sac, ciel, voyageur */
 #hSky { cursor: pointer; border: 0; font: inherit; color: inherit; letter-spacing: 2px; }
