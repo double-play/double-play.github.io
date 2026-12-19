@@ -56454,6 +56454,7 @@ var Char = class Char {
 	lock = 0;
 	facing = 0;
 	spd = 0;
+	by = NaN;
 	tag;
 	bubble;
 	bubbleT = 0;
@@ -56659,8 +56660,10 @@ var Char = class Char {
 			this.boat.rotation.y = this.model.rotation.y;
 			this.boat.rotation.z = Math.sin(t * 1.7 + e.id) * .05;
 		}
-		const wy = walkY(e.x, e.z);
-		e.sail ? -.12 + Math.sin(t * 1.3 + e.id) * .04 : wy < -.45 && -1.05 + Math.sin(t * 2.2 + e.id) * .05;
+		const wy = walkY(e.x, e.z), gy = e.sail ? -.12 + Math.sin(t * 1.3 + e.id) * .04 : wy < -.45 ? -1.05 + Math.sin(t * 2.2 + e.id) * .05 : wy;
+		const by = Number.isNaN(this.by) ? gy : this.by;
+		this.by = raw > 12 || Math.abs(gy - by) > 1.5 ? gy : by + (gy - by) * Math.min(1, dt * 14);
+		p.y = this.by;
 		if (raw > 12) this.spd = 0;
 		else this.spd += (raw - this.spd) * Math.min(1, dt * 7);
 		const sp = this.spd;
