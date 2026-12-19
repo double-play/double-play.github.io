@@ -77161,7 +77161,7 @@ function setupSaga(D) {
 			await play(s.L, void 0, at);
 			D.runAct("saga", { op: "talk" });
 		} else if (s.k === "choice") {
-			const i = await play(s.L, s.o.map((o) => o.l + (o.cost ? ` (${Math.round(o.cost / 100)} or)` : "")), at);
+			const i = await play(s.L, s.o.map((o) => o.l), at);
 			if (i < 0) return;
 			const o = s.o[i];
 			if (o.cost && e.gold < o.cost) {
@@ -77266,14 +77266,14 @@ function setupSaga(D) {
 			return false;
 		}
 		const p = D.me().root.position, mx = (p.x + focus.x) / 2, mz = (p.z + focus.z) / 2, dx = focus.x - p.x, dz = focus.z - p.z, l = Math.hypot(dx, dz) || 1;
-		const port = innerWidth < innerHeight, R = port ? 10 : 6, sx = -dz / l, sz = dx / l, y = walkY(mx, mz), want = new Vector3(mx + sx * R, y + (port ? 4.2 : 2.6), mz + sz * R);
+		const port = innerWidth < innerHeight, R = port ? 10 : 7.5, sx = -dz / l, sz = dx / l, y = walkY(mx, mz), want = new Vector3(mx + sx * R, y + (port ? 4.2 : 2.3), mz + sz * R);
 		if (!camOn) {
 			camOn = true;
 			cp.copy(D.camera.position);
 		}
 		cp.lerp(want, Math.min(1, dt * 2.5));
 		D.camera.position.copy(cp);
-		D.camera.lookAt(mx, y + (port ? .5 : 1.1), mz);
+		D.camera.lookAt(mx, y + (port ? .5 : 1), mz);
 		return true;
 	}
 	function html(W, e) {
