@@ -55948,7 +55948,12 @@ var HAIRS = [
 	"Chignon",
 	"Cheveux longs",
 	"Afro",
-	"Couettes"
+	"Chignon haut",
+	"Coupe au bol",
+	"Mèche",
+	"Court",
+	"Queue de cheval",
+	"Carré"
 ];
 var HAIRC = [
 	"#3b2a1e",
@@ -56414,22 +56419,179 @@ function accMat(m) {
 	}
 	return c;
 }
-/** sous une coiffure ou un chapeau choisi, les cheveux d'origine du modèle sont rentrés dans le crâne (sinon ils dépassent) */
-var flatG = /* @__PURE__ */ new Map();
-function flatHead(g0) {
-	let g = flatG.get(g0.uuid);
-	if (g) return g;
-	g = g0.clone();
-	const P = g.attributes.position;
-	for (let i = 0; i < P.count; i++) {
-		const x = P.getX(i), y = P.getY(i), z = P.getZ(i);
-		P.setXYZ(i, Math.max(-.227, Math.min(.227, x)), Math.min(.668, y), Math.max(-.169, Math.min(.168, z)));
+/** vraies coiffures sculptées : prises dans la tête des autres modèles du jeu (même squelette, même texture) */
+var SK = {
+	x: .227,
+	y: .671,
+	z0: -.172,
+	z1: .168,
+	m: .004,
+	fy: .575,
+	py: .505
+};
+function triKind(cx, cy, cz) {
+	if (cy > SK.y + SK.m || cz < SK.z0 - SK.m || Math.abs(cx) > SK.x + SK.m) return "hair";
+	if (cz > SK.z1 + SK.m) return cy > SK.fy ? "hair" : "face";
+	return "head";
+}
+var splitC = /* @__PURE__ */ new Map();
+/** case de couleur de la texture commune (cases de 32 px) sous un point UV */
+var texFlip = false;
+var cellOf$1 = (u, v) => Math.floor(Math.min(.999, Math.max(0, u)) * 16) + 16 * Math.floor(Math.min(.999, Math.max(0, texFlip ? 1 - v : v)) * 4);
+function tris(g) {
+	const P = g.attributes.position, U = g.attributes.uv, out = [];
+	for (let t = 0; t < P.count; t += 3) {
+		const cx = (P.getX(t) + P.getX(t + 1) + P.getX(t + 2)) / 3, cy = (P.getY(t) + P.getY(t + 1) + P.getY(t + 2)) / 3, cz = (P.getZ(t) + P.getZ(t + 1) + P.getZ(t + 2)) / 3;
+		const ax = P.getX(t + 1) - P.getX(t), ay = P.getY(t + 1) - P.getY(t), az = P.getZ(t + 1) - P.getZ(t), bx2 = P.getX(t + 2) - P.getX(t), by2 = P.getY(t + 2) - P.getY(t), bz = P.getZ(t + 2) - P.getZ(t);
+		const a = Math.hypot(ay * bz - az * by2, az * bx2 - ax * bz, ax * by2 - ay * bx2);
+		out.push({
+			a,
+			k: triKind(cx, cy, cz),
+			cx,
+			cy,
+			cz,
+			cell: cellOf$1((U.getX(t) + U.getX(t + 1) + U.getX(t + 2)) / 3, (U.getY(t) + U.getY(t + 1) + U.getY(t + 2)) / 3),
+			t
+		});
 	}
-	P.needsUpdate = true;
-	g.computeBoundingBox();
-	g.computeBoundingSphere();
-	flatG.set(g0.uuid, g);
-	return g;
+	return out;
+}
+/** la case de la peau : celle qui couvre le plus de surface sur le devant du visage */
+function skinCell(T) {
+	const n = /* @__PURE__ */ new Map();
+	for (const t of T) if (t.k === "head" && t.cz > .15 && t.cy < .5) n.set(t.cell, (n.get(t.cell) || 0) + t.a);
+	let best = -1, bn = 0;
+	for (const [c, k] of n) if (k > bn) {
+		bn = k;
+		best = c;
+	}
+	return best;
+}
+/** triangle de cheveux peints sur le crâne (pas la peau, pas les yeux ni la bouche) */
+var painted = (t, skin, fy = SK.py) => t.k === "head" && t.cell !== skin && !(t.cz > .15 && t.cy < fy);
+function build(g, pick, edit) {
+	const names = Object.keys(g.attributes), out = {};
+	names.forEach((n) => out[n] = []);
+	for (const t of tris(g)) {
+		if (!pick(t)) continue;
+		const base = out.position.length / 3;
+		for (const n of names) {
+			const a = g.attributes[n], k = a.itemSize;
+			for (let v = t.t; v < t.t + 3; v++) for (let j = 0; j < k; j++) out[n].push(a.array[v * k + j]);
+		}
+		edit?.(t, out, base);
+	}
+	const r = new BufferGeometry();
+	for (const n of names) {
+		const a = g.attributes[n];
+		r.setAttribute(n, new BufferAttribute(new a.array.constructor(out[n]), a.itemSize, a.normalized));
+	}
+	r.computeBoundingBox();
+	r.computeBoundingSphere();
+	return r;
+}
+/** sa propre tête : cheveux (volume et peints) remplacés par de la peau, accessoires du visage retirés si on en choisit un autre */
+function ownHead(g0, hideH, hideF) {
+	const key = g0.uuid + "own" + +hideH + +hideF;
+	let r = splitC.get(key);
+	if (r) return r;
+	const g = g0.index ? g0.toNonIndexed() : g0, T = tris(g), skin = skinCell(T);
+	let su = -1, sv = -1;
+	{
+		const U = g.attributes.uv;
+		for (const t of T) if (t.cell === skin) {
+			su = U.getX(t.t);
+			sv = U.getY(t.t);
+			break;
+		}
+	}
+	r = build(g, (t) => !(hideH && t.k === "hair") && !(hideF && t.k === "face"), (t, o, base) => {
+		if (hideH && su >= 0 && painted(t, skin)) for (let v = 0; v < 3; v++) {
+			o.uv[(base + v) * 2] = su;
+			o.uv[(base + v) * 2 + 1] = sv;
+		}
+	});
+	splitC.set(key, r);
+	return r;
+}
+/** coiffure d'un autre modèle : son volume + ses cheveux peints, légèrement décollés du crâne */
+function donorHair(g0) {
+	const key = g0.uuid + "hair";
+	let r = splitC.get(key);
+	if (r) return r;
+	const g = g0.index ? g0.toNonIndexed() : g0, skin = skinCell(tris(g));
+	r = build(g, (t) => t.k === "hair" || painted(t, skin), (t, o, base) => {
+		if (t.k !== "head") return;
+		const N = o.normal;
+		for (let v = 0; v < 3; v++) for (let j = 0; j < 3; j++) o.position[(base + v) * 3 + j] += (N ? N[(base + v) * 3 + j] : 0) * .007;
+	});
+	splitC.set(key, r);
+	return r;
+}
+function splitHead(g0, keep) {
+	const key = g0.uuid + keep.join();
+	let r = splitC.get(key);
+	if (r) return r;
+	r = build(g0.index ? g0.toNonIndexed() : g0, (t) => keep.includes(t.k));
+	splitC.set(key, r);
+	return r;
+}
+/** coiffure n° → modèle donneur (index de MODELS) ; 'afro' = coiffure courte gonflée */
+var HAIR_DONOR = [
+	-1,
+	9,
+	0,
+	5,
+	"afro",
+	2,
+	4,
+	10,
+	11,
+	3,
+	1
+];
+var FACE_DONOR = {
+	3: 8,
+	4: 7
+};
+function donorHead(i) {
+	return ((loaded[i]?.scene)?.getObjectByName("head-mesh"))?.geometry;
+}
+function hairGeo(k) {
+	const d = HAIR_DONOR[k];
+	if (d === void 0 || d === -1) return null;
+	if (d === "afro") {
+		const key = "afro";
+		let r = splitC.get(key);
+		if (r) return r;
+		const b = donorHead(6);
+		if (!b) return null;
+		r = donorHair(b).clone();
+		const P = r.attributes.position;
+		for (let i = 0; i < P.count; i++) {
+			const x = P.getX(i), y = P.getY(i), z = P.getZ(i), cy = .56, cz = -.02;
+			P.setXYZ(i, x * 1.16, cy + (y - cy) * 1.25, cz + (z - cz) * 1.14);
+		}
+		r.computeVertexNormals();
+		r.computeBoundingSphere();
+		splitC.set(key, r);
+		return r;
+	}
+	const b = donorHead(d);
+	return b ? donorHair(b) : null;
+}
+var hairMats = /* @__PURE__ */ new Map();
+function hairMat(col) {
+	let m = hairMats.get(col);
+	if (!m) {
+		m = new MeshStandardMaterial({
+			color: col,
+			roughness: .75
+		});
+		rim(m);
+		hairMats.set(col, m);
+	}
+	return m;
 }
 var HAT_S = .82;
 var HATS = /* @__PURE__ */ new Set([
@@ -56539,6 +56701,7 @@ var Char = class Char {
 	acc = new Group();
 	ex = new Group();
 	head = new Group();
+	grafts = [];
 	exK = "";
 	look;
 	lookKey = "{}";
@@ -56582,13 +56745,33 @@ var Char = class Char {
 		this.head.add(this.ex);
 		if (l?.hat) this.head.add(HATS.has(l.hat) ? hatMesh(l.hat) : wearMesh(l.hat));
 		if (l?.back) this.acc.add(wearMesh(l.back));
-		if (l?.hair && !l.hat) this.head.add(hairMesh(l.hair, HAIRC[l.hairC || 0] || HAIRC[0]));
-		if (l?.face) this.head.add(faceMesh(l.face));
+		if (l?.hair && !l.hat && HAIR_DONOR[l.hair] === void 0) this.head.add(hairMesh(l.hair, HAIRC[l.hairC || 0] || HAIRC[0]));
+		if (l?.face && FACE_DONOR[l.face] === void 0) this.head.add(faceMesh(l.face));
 		{
 			const hm = this.model.getObjectByName("head-mesh");
+			for (const o of this.grafts) o.removeFromParent();
+			this.grafts = [];
 			if (hm) {
 				hm.userData.g0 ??= hm.geometry;
-				hm.geometry = l?.hair || l?.hat && HATS.has(l.hat) ? flatHead(hm.userData.g0) : hm.userData.g0;
+				const g0 = hm.userData.g0, hideH = !!(l?.hair || l?.hat && HATS.has(l.hat)), hideF = !!l?.face && l.face !== 5;
+				texFlip = !!hm.material.map?.flipY;
+				hm.geometry = hideH || hideF ? ownHead(g0, hideH, hideF) : g0;
+				const add = (g, m) => {
+					if (!g) return;
+					const sm = new SkinnedMesh(g, m);
+					sm.bind(hm.skeleton, hm.bindMatrix);
+					sm.castShadow = true;
+					sm.frustumCulled = false;
+					sm.userData.acc = true;
+					hm.parent.add(sm);
+					this.grafts.push(sm);
+				};
+				if (l?.hair && !l.hat) add(hairGeo(l.hair), hairMat(HAIRC[l.hairC || 0] || HAIRC[0]));
+				const fd = l?.face ? FACE_DONOR[l.face] : void 0;
+				if (fd !== void 0) {
+					const b = donorHead(fd);
+					if (b) add(splitHead(b, ["face"]), hm.userData.m0 || hm.material);
+				}
 			}
 		}
 		this.head.traverse((o) => {
