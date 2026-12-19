@@ -48859,7 +48859,7 @@ function pickPlace(e, day, hour, isl) {
 			"Grotte",
 			"Grand-Place"
 		].includes(p.n) && p.isl === isl);
-		if (dry.length) return pick(dry);
+		if (dry.length) return pick$1(dry);
 	}
 	if (ev && Math.random() < .25) {
 		const p = PLACES.find((q) => q.n === ev.at);
@@ -48872,7 +48872,7 @@ function pickPlace(e, day, hour, isl) {
 		const p = PLACES.find((q) => q.n === t.at);
 		if (p) return p;
 	}
-	return Math.random() < .55 ? PLACES.find((q) => q.n === e.home) || pick(PLACES) : Math.random() < .7 ? pick(PLACES.filter((q) => q.isl === isl)) : pick(PLACES);
+	return Math.random() < .55 ? PLACES.find((q) => q.n === e.home) || pick$1(PLACES) : Math.random() < .7 ? pick$1(PLACES.filter((q) => q.isl === isl)) : pick$1(PLACES);
 }
 // src/sim/world.ts
 var ISLANDS = [
@@ -49456,7 +49456,7 @@ var newEnt = (id, n, model, p, gold) => ({
 	mem: []
 });
 var R = (a, b) => a + Math.random() * (b - a);
-var pick = (a) => a[Math.floor(Math.random() * a.length)];
+var pick$1 = (a) => a[Math.floor(Math.random() * a.length)];
 var cl$2 = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 var cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 var slotOf = (h) => h < 6 ? "nuit" : h < 12 ? "matin" : h < 18 ? "aprem" : "soir";
@@ -49486,7 +49486,7 @@ function fresh(playerName = "Toi", model = 9) {
 		mem: []
 	}];
 	ents[0].gold = 2e3;
-	NAMES.forEach((n, i) => ents.push(newEnt(i + 1, n, NAME_MODEL[i], pick(PLACES.slice(0, 10)), Math.round(R(1e3, 3e3)))));
+	NAMES.forEach((n, i) => ents.push(newEnt(i + 1, n, NAME_MODEL[i], pick$1(PLACES.slice(0, 10)), Math.round(R(1e3, 3e3)))));
 	const n = ents.length, rel = [];
 	for (let i = 0; i < n; i++) {
 		rel.push([]);
@@ -49732,7 +49732,7 @@ var World = class {
 		if (ROM.includes(type) && (young(a) || young(b) || kin)) type = "chat";
 		if (HARD.includes(type) && (young(a) || young(b))) type = "chat";
 		if (type === "give") {
-			const g = Math.min(opt.amt ?? pick([
+			const g = Math.min(opt.amt ?? pick$1([
 				50,
 				100,
 				200,
@@ -49750,7 +49750,7 @@ var World = class {
 				v: 1,
 				g
 			});
-			t = pick([
+			t = pick$1([
 				`${A} a offert ${money(g)} à ${B}.`,
 				`${A} a payé la tournée de ${B} ${at} (${money(g)}).`,
 				`${A} a glissé ${money(g)} dans la poche de ${B}, sans rien dire.`
@@ -49759,33 +49759,33 @@ var World = class {
 		} else if (type === "chat") {
 			this.addRel(ai, bi, 8);
 			this.addRel(bi, ai, 8);
-			t = pick([
+			t = pick$1([
 				`${A} a longuement discuté avec ${B}.`,
 				`${A} et ${B} ont refait le monde ${at}.`,
 				`${A} a confié un secret à ${B}.`
 			]);
 			if (S.rel[ai][bi] > 40 && S.rel[bi][ai] > 40 && !this.allied(ai, bi)) {
 				this.ally(ai, bi);
-				t = pick([`${A} et ${B} ont scellé une alliance.`, `${A} et ${B} ont juré de se protéger, quoi qu'il arrive.`]);
+				t = pick$1([`${A} et ${B} ont scellé une alliance.`, `${A} et ${B} ont juré de se protéger, quoi qu'il arrive.`]);
 				d = 4;
 			}
 		} else if (type === "compliment") {
 			const love = b.tr.rom > .55 && a.partner === -1 && b.partner === -1;
 			this.addRel(bi, ai, love ? 12 : 7);
 			this.addRel(ai, bi, 3);
-			t = love ? pick([`${A} a fait un compliment à ${B}, qui n'a pas su cacher son sourire.`, `${A} a avoué à ${B} lui trouver un charme fou. ${cap(B)} a rougi.`]) : pick([`${A} a complimenté ${B} sur son style.`, `${A} a dit à ${B} que tout le monde l'appréciait ${at}.`]);
+			t = love ? pick$1([`${A} a fait un compliment à ${B}, qui n'a pas su cacher son sourire.`, `${A} a avoué à ${B} lui trouver un charme fou. ${cap(B)} a rougi.`]) : pick$1([`${A} a complimenté ${B} sur son style.`, `${A} a dit à ${B} que tout le monde l'appréciait ${at}.`]);
 			d = 2;
 			win = love ? ai : void 0;
 		} else if (type === "joke") {
 			if (Math.random() < .45 + S.rel[bi][ai] / 200 + (1 - b.tr.agr) * .25) {
 				this.addRel(bi, ai, 10);
 				this.addRel(ai, bi, 6);
-				t = pick([`${A} a fait rire ${B} aux larmes ${at}.`, `${A} a raconté une blague à ${B}. Fou rire général.`]);
+				t = pick$1([`${A} a fait rire ${B} aux larmes ${at}.`, `${A} a raconté une blague à ${B}. Fou rire général.`]);
 				d = 2;
 				win = ai;
 			} else {
 				this.addRel(bi, ai, -4);
-				t = pick([`${A} a tenté une blague sur ${B}… Gros malaise.`, `${A} a voulu faire rire ${B}. Bide total.`]);
+				t = pick$1([`${A} a tenté une blague sur ${B}… Gros malaise.`, `${A} a voulu faire rire ${B}. Bide total.`]);
 				d = 3;
 				win = bi;
 			}
@@ -49797,7 +49797,7 @@ var World = class {
 				type,
 				v: -1
 			});
-			t = pick([
+			t = pick$1([
 				`${A} a insulté ${B} devant tout le monde ${at}.`,
 				`${A} a traité ${B} de tous les noms ${at}.`,
 				`${A} s'est moqué·e de ${B} en public.`
@@ -49823,7 +49823,7 @@ var World = class {
 					v: -2,
 					g
 				});
-				t = pick([
+				t = pick$1([
 					`${A} a volé ${money(g)} à ${B}.`,
 					`${A} a fait les poches de ${B} ${at} : ${money(g)}.`,
 					`${A} a dérobé ${money(g)} à ${B} pendant son sommeil.`
@@ -49840,7 +49840,7 @@ var World = class {
 				const g = Math.min(400, a.gold);
 				a.gold -= g;
 				b.gold += g;
-				t = pick([`${A} s'est fait prendre en train de voler ${B}. Humiliation publique.`, `${A} a tenté de voler ${B} et s'est fait attraper la main dans le sac.`]);
+				t = pick$1([`${A} s'est fait prendre en train de voler ${B}. Humiliation publique.`, `${A} a tenté de voler ${B} et s'est fait attraper la main dans le sac.`]);
 				d = 6;
 				win = bi;
 			}
@@ -49863,10 +49863,10 @@ var World = class {
 			const W = cap(this.nm(w, asDouble)), L = this.nm(l, asDouble);
 			if (g0) {
 				g0.done = true;
-				t = w === a ? `${A} s'est vengé·e de ${B}, qui ${this.deed(g0)} ${this.ago(g0)}. Butin : ${money(g)}.` : pick([g0.type === "duel" ? `${A} a voulu prendre sa revanche sur ${B}… et s'est encore fait battre.` : `${A} a voulu faire payer ${B}, qui ${this.deed(g0)}… mais a perdu le duel.`, `${A} est allé·e régler ses comptes avec ${B}. Mauvaise idée : nouvelle défaite.`]);
+				t = w === a ? `${A} s'est vengé·e de ${B}, qui ${this.deed(g0)} ${this.ago(g0)}. Butin : ${money(g)}.` : pick$1([g0.type === "duel" ? `${A} a voulu prendre sa revanche sur ${B}… et s'est encore fait battre.` : `${A} a voulu faire payer ${B}, qui ${this.deed(g0)}… mais a perdu le duel.`, `${A} est allé·e régler ses comptes avec ${B}. Mauvaise idée : nouvelle défaite.`]);
 				d = 8;
 			} else {
-				t = pick([`Duel ${at} : ${W} a battu ${L} et empoché ${money(g)}.`, `${W} a mis une raclée à ${L} ${at}.`]);
+				t = pick$1([`Duel ${at} : ${W} a battu ${L} et empoché ${money(g)}.`, `${W} a mis une raclée à ${L} ${at}.`]);
 				d = 5;
 			}
 			win = w.id;
@@ -49950,7 +49950,7 @@ var World = class {
 				v: -1,
 				about: ai
 			});
-			t = r.m ? `${A} a raconté à ${B} que ${C} ${this.deed(r.m)}. La rumeur se répand.` : pick([`${A} a dit du mal de ${C} à ${B}.`, `${A} a glissé à ${B} qu'il fallait se méfier de ${C}.`]);
+			t = r.m ? `${A} a raconté à ${B} que ${C} ${this.deed(r.m)}. La rumeur se répand.` : pick$1([`${A} a dit du mal de ${C} à ${B}.`, `${A} a glissé à ${B} qu'il fallait se méfier de ${C}.`]);
 			d = r.m ? 5 : 4;
 			win = r.about;
 		} else if (type === "thank") {
@@ -49974,7 +49974,7 @@ var World = class {
 			if (S.rel[bi][ai] > 10 || b.tr.gen > .7) {
 				this.addRel(bi, ai, 9);
 				this.addRel(ai, bi, 9);
-				t = pick([`${A} a fait un gros câlin à ${B}.`, `${A} a serré ${B} dans ses bras ${at}.`]);
+				t = pick$1([`${A} a fait un gros câlin à ${B}.`, `${A} a serré ${B} dans ses bras ${at}.`]);
 				d = 2;
 				win = ai;
 			} else {
@@ -49986,13 +49986,13 @@ var World = class {
 		} else if (type === "highfive") {
 			this.addRel(bi, ai, 5);
 			this.addRel(ai, bi, 5);
-			t = pick([`${A} et ${B} ont tapé dans la main.`, `${A} a fait un check à ${B} ${at}.`]);
+			t = pick$1([`${A} et ${B} ont tapé dans la main.`, `${A} a fait un check à ${B} ${at}.`]);
 			d = 1;
 		} else if (type === "kiss") {
 			if (a.partner === bi) {
 				this.addRel(bi, ai, 10);
 				this.addRel(ai, bi, 10);
-				t = pick([`${A} a embrassé ${B} tendrement ${at}.`, `${A} et ${B} se sont embrassés sous les regards envieux.`]);
+				t = pick$1([`${A} a embrassé ${B} tendrement ${at}.`, `${A} et ${B} se sont embrassés sous les regards envieux.`]);
 				d = 4;
 				win = ai;
 			} else if (b.partner !== -1) {
@@ -50028,7 +50028,7 @@ var World = class {
 			if (a.partner === bi) {
 				this.addRel(bi, ai, 12);
 				this.addRel(ai, bi, 12);
-				t = pick([`${A} a emmené ${B} en rendez-vous ${at}.`, `Dîner aux chandelles pour ${A} et ${B} ${at}.`]);
+				t = pick$1([`${A} a emmené ${B} en rendez-vous ${at}.`, `Dîner aux chandelles pour ${A} et ${B} ${at}.`]);
 				d = 3;
 				win = ai;
 			} else if (S.rel[bi][ai] > 30 && b.tr.rom > .35) {
@@ -50066,7 +50066,7 @@ var World = class {
 				win = ai;
 			} else {
 				this.addRel(bi, ai, -5);
-				t = pick([`${B} a refusé de prêter de l'argent à ${A}.`, `${A} a tendu la main à ${B}. Refus sec.`]);
+				t = pick$1([`${B} a refusé de prêter de l'argent à ${A}.`, `${A} a tendu la main à ${B}. Refus sec.`]);
 				d = 2;
 				win = bi;
 			}
@@ -50088,7 +50088,7 @@ var World = class {
 				type,
 				v: -1
 			});
-			t = pick([`${A} a bousculé ${B} sans s'excuser.`, `${A} a fait tomber ${B} ${at}. Rires dans la foule.`]);
+			t = pick$1([`${A} a bousculé ${B} sans s'excuser.`, `${A} a fait tomber ${B} ${at}. Rires dans la foule.`]);
 			d = 3;
 			win = ai;
 		}
@@ -50276,7 +50276,7 @@ var World = class {
 	relocate() {
 		const s = slotOf(this.S.hour);
 		for (const e of this.S.ents) {
-			const p = e.you ? Math.random() < .75 ? this.favPlace(s) : pick(PLACES) : Math.random() < .55 ? PLACES.find((q) => q.n === e.home) : pick(PLACES);
+			const p = e.you ? Math.random() < .75 ? this.favPlace(s) : pick$1(PLACES) : Math.random() < .55 ? PLACES.find((q) => q.n === e.home) : pick$1(PLACES);
 			e.x = e.tx = p.x + R(-p.r, p.r);
 			e.z = e.tz = p.z + R(-p.r, p.r);
 		}
@@ -50333,7 +50333,7 @@ var World = class {
 	episode(top, delta, hrs) {
 		const S = this.S, n = ++S.episode;
 		const star = [...top].sort((a, b) => b.d - a.d)[0];
-		const title = !star ? "Le calme plat" : star.type === "flirt" && star.d >= 9 ? "Coup de foudre" : pick({
+		const title = !star ? "Le calme plat" : star.type === "flirt" && star.d >= 9 ? "Coup de foudre" : pick$1({
 			betray: ["La trahison", "Le coup de poignard"],
 			revenge: ["La vengeance", "Œil pour œil"],
 			gossip: ["Les rumeurs", "Langue de vipère"],
@@ -50409,44 +50409,44 @@ var World = class {
 		const g = this.grudge(to, from), here = placeOf(b.x, b.z);
 		const has = (...w) => w.some((x) => low.includes(x));
 		const mood = r > 60 ? 3 : r > 25 ? 2 : r > -10 ? 1 : r > -50 ? 0 : -1;
-		if (g && Math.random() < .6) return pick([
+		if (g && Math.random() < .6) return pick$1([
 			`Tu oses m'écrire ? Tu ${this.deedFirst(g).replace(/^m'a /, "m'as ").replace(/^a /, "as ")}.`,
 			"Je ne réponds pas aux gens comme toi.",
 			"Laisse-moi tranquille."
 		]);
-		if (has("désolé", "pardon", "excuse")) return mood >= 1 ? pick(["Pas de souci, c'est oublié.", "Merci de t'excuser. Ça compte."]) : pick(["Des excuses ? Prouve-le.", "Trop tard."]);
-		if (has("je t'aime", "je t’aime", "amour", "bisou", "❤", "chéri")) return b.partner === from ? pick([
+		if (has("désolé", "pardon", "excuse")) return mood >= 1 ? pick$1(["Pas de souci, c'est oublié.", "Merci de t'excuser. Ça compte."]) : pick$1(["Des excuses ? Prouve-le.", "Trop tard."]);
+		if (has("je t'aime", "je t’aime", "amour", "bisou", "❤", "chéri")) return b.partner === from ? pick$1([
 			"Moi aussi ❤️",
 			"Tu me manques déjà 😘",
 			"Viens me voir " + here.a + " !"
-		]) : mood >= 2 && t.rom > .5 ? pick(["Oh… tu me fais rougir 😳", "On en parle autour d'un verre ?"]) : pick([
+		]) : mood >= 2 && t.rom > .5 ? pick$1(["Oh… tu me fais rougir 😳", "On en parle autour d'un verre ?"]) : pick$1([
 			"Euh… on reste amis, d'accord ?",
 			"Ha ha, très drôle.",
 			"🙄"
 		]);
-		if (has("où", "ou es", "t'es où", "tu es où")) return pick([
+		if (has("où", "ou es", "t'es où", "tu es où")) return pick$1([
 			`Je suis ${here.a}.`,
 			`${cap(here.a)}, passe me voir.`,
 			`Là, je traîne ${here.a}.`
 		]);
-		if (has("argent", "doublon", "prêt", "prête", "sous")) return t.gen > .6 && mood >= 2 ? "Passe me voir, je peux te dépanner un peu." : pick([
+		if (has("argent", "doublon", "prêt", "prête", "sous")) return t.gen > .6 && mood >= 2 ? "Passe me voir, je peux te dépanner un peu." : pick$1([
 			"Je suis fauché·e en ce moment.",
 			"Demande à quelqu'un d'autre.",
 			"Et tu me rembourses quand ?"
 		]);
-		if (has("rdv", "rendez-vous", "on se voit", "viens", "dispo", "ce soir")) return mood >= 2 ? pick([
+		if (has("rdv", "rendez-vous", "on se voit", "viens", "dispo", "ce soir")) return mood >= 2 ? pick$1([
 			`Ok ! Rejoins-moi ${here.a}.`,
 			"Carrément, je viens !",
 			"Avec plaisir 😊"
-		]) : mood >= 1 ? pick(["Peut-être, on verra.", "Je suis un peu occupé·e."]) : "Non merci.";
+		]) : mood >= 1 ? pick$1(["Peut-être, on verra.", "Je suis un peu occupé·e."]) : "Non merci.";
 		if (has("salut", "coucou", "hello", "yo", "bonjour", "cc", "wesh")) return [
-			pick(["Laisse tomber.", "Qu'est-ce que tu veux ?"]),
-			pick(["Salut.", "Hmm, salut."]),
-			pick(["Salut ! Ça va ?", "Coucou 👋"]),
-			pick(["Coucou toi !", "Hey ! Justement je pensais à toi."]),
-			pick(["Ah, te voilà ! 😄", "Coucou ! Tu me manquais."])
+			pick$1(["Laisse tomber.", "Qu'est-ce que tu veux ?"]),
+			pick$1(["Salut.", "Hmm, salut."]),
+			pick$1(["Salut ! Ça va ?", "Coucou 👋"]),
+			pick$1(["Coucou toi !", "Hey ! Justement je pensais à toi."]),
+			pick$1(["Ah, te voilà ! 😄", "Coucou ! Tu me manquais."])
 		][mood + 1];
-		if (has("ça va", "ca va", "cv", "comment tu vas")) return mood >= 1 ? pick([
+		if (has("ça va", "ca va", "cv", "comment tu vas")) return mood >= 1 ? pick$1([
 			`Ça va ! Je suis ${here.a}.`,
 			"Tranquille, et toi ?",
 			"Bof, longue journée."
@@ -50459,40 +50459,40 @@ var World = class {
 			}
 			return "Rien de neuf sous le soleil.";
 		}
-		if (has("?")) return pick(mood >= 1 ? [
+		if (has("?")) return pick$1(mood >= 1 ? [
 			"Bonne question !",
 			"Aucune idée 🤷",
 			"Je te dis ça plus tard."
 		] : ["Pourquoi tu me demandes ça ?", "Pas envie de répondre."]);
 		return [
-			pick(["…", "Hmm."]),
-			pick(["Ok.", "Si tu le dis."]),
-			pick([
+			pick$1(["…", "Hmm."]),
+			pick$1(["Ok.", "Si tu le dis."]),
+			pick$1([
 				"Ha ha, ok !",
 				"Je vois 😄",
 				"Carrément."
 			]),
-			pick([
+			pick$1([
 				"Trop bien 😄",
 				"J'adore !",
 				"Tu me fais rire."
 			]),
-			pick(["Toi alors 😍", "On se voit bientôt ?"])
+			pick$1(["Toi alors 😍", "On se voit bientôt ?"])
 		][mood + 1];
 	}
 	/** un habitant écrit spontanément à un joueur */
 	smsFrom(npc, to) {
 		const r = this.S.rel[npc][to], here = placeOf(this.E(npc).x, this.E(npc).z);
-		if (this.grudge(npc, to)) return pick([`Je n'ai pas oublié ce que tu as fait.`, `Fais attention à toi, ${this.E(to).name}.`]);
-		if (this.E(npc).partner === to) return pick([`Tu me manques ❤️ Je suis ${here.a}.`, "On se fait un rendez-vous ce soir ?"]);
-		if (r > 40) return pick([
+		if (this.grudge(npc, to)) return pick$1([`Je n'ai pas oublié ce que tu as fait.`, `Fais attention à toi, ${this.E(to).name}.`]);
+		if (this.E(npc).partner === to) return pick$1([`Tu me manques ❤️ Je suis ${here.a}.`, "On se fait un rendez-vous ce soir ?"]);
+		if (r > 40) return pick$1([
 			`Je suis ${here.a}, tu passes ?`,
 			"Merci encore pour l'autre jour 😊",
 			"Tu viens boire un verre à la Taverne ?",
 			`Il paraît qu'il y a du monde ${here.a} !`
 		]);
-		if (r < -30) return pick(["Ne crois pas que je ne te vois pas faire.", "Toi et moi, on va avoir une discussion."]);
-		return pick([
+		if (r < -30) return pick$1(["Ne crois pas que je ne te vois pas faire.", "Toi et moi, on va avoir une discussion."]);
+		return pick$1([
 			`Salut ! Il fait beau ${here.a} aujourd'hui.`,
 			"Tu as visité les autres îles ? Il paraît que Givrebois est magnifique.",
 			"Il y a une rumeur qui court sur toi… 👀",
@@ -54511,7 +54511,7 @@ function buildAmbient(stage) {
 	};
 }
 // src/sim/souls.ts
-var no$18 = (t) => ({
+var no$19 = (t) => ({
 	ok: false,
 	t
 });
@@ -54623,15 +54623,15 @@ function albumAdd(W, ev) {
 var albumOf = (W, a, b) => W.S.album?.[Math.min(a, b) + "-" + Math.max(a, b)] || [];
 function dreamOf(W, e) {
 	const S = W.S, others = S.ents.filter((o) => o.id !== e.id), by = (f) => others.slice().sort((x, y) => f(y) - f(x))[0];
-	const love = e.partner >= 0 ? S.ents[e.partner] : null, foe = by((o) => -S.rel[o.id][e.id]), friend = by((o) => S.rel[o.id][e.id]), pl = pick(PLACES);
+	const love = e.partner >= 0 ? S.ents[e.partner] : null, foe = by((o) => -S.rel[o.id][e.id]), friend = by((o) => S.rel[o.id][e.id]), pl = pick$1(PLACES);
 	const L = [];
 	if (love) L.push(`Ton Double a rêvé qu'il dansait avec ${love.name} ${pl.a}, sous une pluie d'étoiles.`, `Cette nuit, ton Double a rêvé qu'il construisait une maison avec ${love.name}, tout en haut du Phare.`);
 	if (foe && S.rel[foe.id][e.id] < -20) L.push(`Ton Double a fait un cauchemar : ${foe.name} le poursuivait ${pl.a} avec un poisson géant.`, `Ton Double a rêvé qu'il faisait enfin la paix avec ${foe.name}. Au réveil, il hésite.`);
 	if (friend && S.rel[friend.id][e.id] > 20) L.push(`Ton Double a rêvé d'une fête ${pl.a} avec ${friend.name} : tout le village chantait ton nom.`);
 	if (e.gold > 5e3) L.push("Ton Double a rêvé qu'il nageait dans une piscine de Doublons. Il s'est réveillé en riant.");
 	if (e.gold < 300) L.push("Ton Double a rêvé que ses poches étaient pleines… puis il s'est réveillé.");
-	L.push(`Ton Double a rêvé qu'il volait au-dessus de ${pick(ISLANDS).n} à dos de perroquet.`, `Cette nuit, ton Double a rêvé d'une île inconnue, au-delà de la brume.`, `Ton Double a rêvé qu'il te rencontrait. Vous aviez beaucoup de choses à vous dire.`);
-	return "💭 " + pick(L);
+	L.push(`Ton Double a rêvé qu'il volait au-dessus de ${pick$1(ISLANDS).n} à dos de perroquet.`, `Cette nuit, ton Double a rêvé d'une île inconnue, au-delà de la brume.`, `Ton Double a rêvé qu'il te rencontrait. Vous aviez beaucoup de choses à vous dire.`);
+	return "💭 " + pick$1(L);
 }
 var KID_NAMES = [
 	"Lou",
@@ -54709,11 +54709,11 @@ ACTIVITIES.push({
 	when: () => true,
 	run: (W, e, _c, a) => {
 		const S = W.S, b = S.ents[+a?.to];
-		if (!b || e.partner !== b.id) return no$18("Vous n'êtes pas en couple.");
-		if (e.spouse !== void 0) return no$18("Tu es déjà marié·e.");
-		if (Math.hypot(b.x - e.x, b.z - e.z) > 6) return no$18("Rapproche-toi.");
+		if (!b || e.partner !== b.id) return no$19("Vous n'êtes pas en couple.");
+		if (e.spouse !== void 0) return no$19("Tu es déjà marié·e.");
+		if (Math.hypot(b.x - e.x, b.z - e.z) > 6) return no$19("Rapproche-toi.");
 		const ring = (e.inv?.bague || 0) > 0;
-		if (!ring && e.gold < 300) return no$18(`Il faut une bague en argent dans ton sac, ou ${money(300)} pour en acheter une.`);
+		if (!ring && e.gold < 300) return no$19(`Il faut une bague en argent dans ton sac, ou ${money(300)} pour en acheter une.`);
 		if (S.rel[b.id][e.id] < 55 && !isPlayer(b)) {
 			W.addRel(b.id, e.id, -5);
 			return {
@@ -54746,8 +54746,8 @@ ACTIVITIES.push({
 	when: () => true,
 	run: (W, e, _c, a) => {
 		const S = W.S, b = S.ents[+a?.to];
-		if (!b || isPlayer(b) || Math.hypot(b.x - e.x, b.z - e.z) > 6) return no$18("Impossible.");
-		if (knows(e, b.id)) return no$18("Tu connais déjà son secret.");
+		if (!b || isPlayer(b) || Math.hypot(b.x - e.x, b.z - e.z) > 6) return no$19("Impossible.");
+		if (knows(e, b.id)) return no$19("Tu connais déjà son secret.");
 		const p = .12 + Math.max(0, S.rel[b.id][e.id]) / 160 + e.tr.ruse * .25;
 		if (Math.random() < p) {
 			e.known = [...e.known || [], b.id];
@@ -54771,8 +54771,8 @@ ACTIVITIES.push({
 	when: () => true,
 	run: (W, e, _c, a) => {
 		const S = W.S, b = S.ents[+a?.to];
-		if (!b || !knows(e, b.id)) return no$18("Tu ne connais pas son secret.");
-		if (e.told?.includes(b.id)) return no$18("Tout le monde le sait déjà.");
+		if (!b || !knows(e, b.id)) return no$19("Tu ne connais pas son secret.");
+		if (e.told?.includes(b.id)) return no$19("Tout le monde le sait déjà.");
 		e.told = [...e.told || [], b.id];
 		W.addRel(b.id, e.id, -35);
 		W.remember(b.id, {
@@ -54801,9 +54801,9 @@ ACTIVITIES.push({
 	when: () => true,
 	run: (W, e, _c, a) => {
 		const S = W.S, b = S.ents[+a?.to];
-		if (!b || !isBirthday(b, S.day)) return no$18("Ce n'est pas son anniversaire.");
+		if (!b || !isBirthday(b, S.day)) return no$19("Ce n'est pas son anniversaire.");
 		const key = b.id + ":" + S.day;
-		if (e.wished === key) return no$18("Tu lui as déjà souhaité.");
+		if (e.wished === key) return no$19("Tu lui as déjà souhaité.");
 		e.wished = key;
 		W.addRel(b.id, e.id, 12);
 		return {
@@ -54826,7 +54826,7 @@ ACTIVITIES.push({
 			"ruse",
 			"loy",
 			"rom"
-		].includes(k)) return no$18("Trait inconnu.");
+		].includes(k)) return no$19("Trait inconnu.");
 		e.tr[k] = cl$2(Math.round((e.tr[k] + (a.d > 0 ? .1 : -.1)) * 10) / 10);
 		return {
 			ok: true,
@@ -54922,7 +54922,7 @@ function soulTick(W) {
 	};
 }
 // src/sim/home.ts
-var no$17 = (t) => ({
+var no$18 = (t) => ({
 	ok: false,
 	t
 });
@@ -55011,7 +55011,11 @@ var COLORS = [
 	"#f4f4f4"
 ];
 var slotsOf = (e) => 2 + 2 * (e.hlv || 0);
-var prestige = (e) => (e.hlv || 0) * 10 + (e.furn || []).reduce((a, k) => a + (FURN[k]?.p || 0), 0);
+var extraP = () => 0;
+var setPrestige2 = (f) => {
+	extraP = f;
+};
+var prestige = (e) => (e.hlv || 0) * 10 + (e.furn || []).reduce((a, k) => a + (FURN[k]?.p || 0), 0) + extraP(e);
 var WEAR = {
 	fleur: {
 		n: "Fleur dans les cheveux",
@@ -55259,8 +55263,8 @@ ACTIVITIES.push({
 	run: (_W, e, _c, a) => {
 		if (a?.op === "up") {
 			const lv = e.hlv || 0, nx = HOUSE_LV[lv + 1];
-			if (!nx) return no$17("Ta maison est déjà une villa.");
-			if (e.gold < nx.cost) return no$17(`Il te faut ${money(nx.cost)}.`);
+			if (!nx) return no$18("Ta maison est déjà une villa.");
+			if (e.gold < nx.cost) return no$18(`Il te faut ${money(nx.cost)}.`);
 			e.gold -= nx.cost;
 			e.hlv = lv + 1;
 			return {
@@ -55272,11 +55276,11 @@ ACTIVITIES.push({
 		}
 		if (a?.op === "furn") {
 			const f = FURN[a.k];
-			if (!f) return no$17("Meuble inconnu.");
+			if (!f) return no$18("Meuble inconnu.");
 			e.furn ??= [];
-			if (e.furn.includes(a.k)) return no$17("Tu l'as déjà.");
-			if (e.furn.length >= slotsOf(e)) return no$17("Plus de place : agrandis ta maison.");
-			if (e.gold < f.cost) return no$17(`Il te faut ${money(f.cost)}.`);
+			if (e.furn.includes(a.k)) return no$18("Tu l'as déjà.");
+			if (e.furn.length >= slotsOf(e)) return no$18("Plus de place : agrandis ta maison.");
+			if (e.gold < f.cost) return no$18(`Il te faut ${money(f.cost)}.`);
 			e.gold -= f.cost;
 			e.furn.push(a.k);
 			return {
@@ -55287,7 +55291,7 @@ ACTIVITIES.push({
 		}
 		if (a?.op === "sell") {
 			const f = FURN[a.k];
-			if (!f || !e.furn?.includes(a.k)) return no$17("Tu ne l'as pas.");
+			if (!f || !e.furn?.includes(a.k)) return no$18("Tu ne l'as pas.");
 			e.furn = e.furn.filter((x) => x !== a.k);
 			const v = Math.round(f.cost / 2);
 			e.gold += v;
@@ -55299,14 +55303,14 @@ ACTIVITIES.push({
 		}
 		if (a?.op === "col") {
 			const c = a.c | 0;
-			if (c < 0 || c >= COLORS.length) return no$17("Couleur inconnue.");
+			if (c < 0 || c >= COLORS.length) return no$18("Couleur inconnue.");
 			e.hcol = c;
 			return {
 				ok: true,
 				t: ""
 			};
 		}
-		return no$17("Opération inconnue.");
+		return no$18("Opération inconnue.");
 	}
 }, {
 	k: "style",
@@ -55319,10 +55323,10 @@ ACTIVITIES.push({
 		e.look ??= {};
 		if (a?.op === "buy") {
 			const w = WEAR[a.k];
-			if (!w) return no$17("Article inconnu.");
+			if (!w) return no$18("Article inconnu.");
 			e.wear ??= [];
-			if (e.wear.includes(a.k)) return no$17("Tu l'as déjà.");
-			if (e.gold < w.cost) return no$17(`Il te faut ${money(w.cost)}.`);
+			if (e.wear.includes(a.k)) return no$18("Tu l'as déjà.");
+			if (e.gold < w.cost) return no$18(`Il te faut ${money(w.cost)}.`);
 			e.gold -= w.cost;
 			e.wear.push(a.k);
 			e.look[w.slot] = a.k;
@@ -55334,7 +55338,7 @@ ACTIVITIES.push({
 		}
 		if (a?.op === "wear") {
 			const w = WEAR[a.k];
-			if (!w || !e.wear?.includes(a.k)) return no$17("Tu ne l'as pas.");
+			if (!w || !e.wear?.includes(a.k)) return no$18("Tu ne l'as pas.");
 			if (e.look[w.slot] === a.k) delete e.look[w.slot];
 			else e.look[w.slot] = a.k;
 			return {
@@ -55344,7 +55348,7 @@ ACTIVITIES.push({
 		}
 		if (a?.op === "tint") {
 			const c = a.c | 0;
-			if (c < 0 || c >= TINTS.length) return no$17("Teinte inconnue.");
+			if (c < 0 || c >= TINTS.length) return no$18("Teinte inconnue.");
 			e.look.tint = c;
 			return {
 				ok: true,
@@ -55353,7 +55357,7 @@ ACTIVITIES.push({
 		}
 		if (a?.op === "size") {
 			const s = a.s | 0;
-			if (s < 0 || s >= SIZES.length) return no$17("Taille inconnue.");
+			if (s < 0 || s >= SIZES.length) return no$18("Taille inconnue.");
 			e.look.size = s;
 			return {
 				ok: true,
@@ -55361,7 +55365,7 @@ ACTIVITIES.push({
 			};
 		}
 		if (a?.op === "title") {
-			if (a.k && !(e.troph?.includes(a.k) && TROPHY[a.k])) return no$17("Tu n'as pas ce trophée.");
+			if (a.k && !(e.troph?.includes(a.k) && TROPHY[a.k])) return no$18("Tu n'as pas ce trophée.");
 			if (a.k) e.title = a.k;
 			else delete e.title;
 			return {
@@ -55369,7 +55373,7 @@ ACTIVITIES.push({
 				t: a.k ? `🏆 Tu portes le titre « ${TROPHY[a.k].n} ».` : ""
 			};
 		}
-		return no$17("Opération inconnue.");
+		return no$18("Opération inconnue.");
 	}
 });
 for (const a of ACTIVITIES) ACT[a.k] = a;
@@ -55418,52 +55422,181 @@ function part(g, c, x = 0, y = 0, z = 0, em = 0) {
 	m.receiveShadow = true;
 	return m;
 }
-var box$2 = (w, h, d) => new BoxGeometry(w, h, d);
-var cyl$1 = (r1, r2, h, n = 12) => new CylinderGeometry(r1, r2, h, n);
-var sph$1 = (r) => new SphereGeometry(r, 10, 8);
+var box$3 = (w, h, d) => new BoxGeometry(w, h, d);
+var cyl$2 = (r1, r2, h, n = 12) => new CylinderGeometry(r1, r2, h, n);
+var sph$2 = (r) => new SphereGeometry(r, 10, 8);
 function furniture(k, col) {
 	const g = new Group(), W = "#8a5a33", S = "#b9b4a8";
 	switch (k) {
 		case "fleurs":
-			g.add(part(box$2(.9, .3, .34), W, 0, .15));
+			g.add(part(box$3(.9, .3, .34), W, 0, .15));
 			[
 				"#ff6f91",
 				"#ffd166",
 				"#c084fc",
 				"#ff8fab"
-			].forEach((c, i) => g.add(part(sph$1(.13), c, -.3 + i * .2, .4, 0), part(sph$1(.1), "#4caf50", -.3 + i * .2, .3, .08)));
+			].forEach((c, i) => g.add(part(sph$2(.13), c, -.3 + i * .2, .4, 0), part(sph$2(.1), "#4caf50", -.3 + i * .2, .3, .08)));
 			break;
 		case "boite":
-			g.add(part(cyl$1(.04, .04, .9, 6), W, 0, .45), part(box$2(.3, .22, .42), col, 0, .98), part(box$2(.04, .16, .02), "#f4d35e", .17, 1.05, .1));
+			g.add(part(cyl$2(.04, .04, .9, 6), W, 0, .45), part(box$3(.3, .22, .42), col, 0, .98), part(box$3(.04, .16, .02), "#f4d35e", .17, 1.05, .1));
 			break;
 		case "banc":
-			g.add(part(box$2(1.3, .08, .4), W, 0, .42), part(box$2(1.3, .4, .06), W, 0, .7, -.18), part(box$2(.08, .42, .36), "#5d4037", -.55, .21), part(box$2(.08, .42, .36), "#5d4037", .55, .21));
+			g.add(part(box$3(1.3, .08, .4), W, 0, .42), part(box$3(1.3, .4, .06), W, 0, .7, -.18), part(box$3(.08, .42, .36), "#5d4037", -.55, .21), part(box$3(.08, .42, .36), "#5d4037", .55, .21));
 			break;
 		case "lanterne":
-			g.add(part(cyl$1(.05, .07, 1.7, 8), "#3a3a3a", 0, .85), part(box$2(.26, .3, .26), "#3a3a3a", 0, 1.8), part(sph$1(.13), "#ffd27a", 0, 1.8, 0, 2.2));
+			g.add(part(cyl$2(.05, .07, 1.7, 8), "#3a3a3a", 0, .85), part(box$3(.26, .3, .26), "#3a3a3a", 0, 1.8), part(sph$2(.13), "#ffd27a", 0, 1.8, 0, 2.2));
 			break;
 		case "niche": {
-			g.add(part(box$2(.8, .6, .9), "#b5533c", 0, .3));
+			g.add(part(box$3(.8, .6, .9), "#b5533c", 0, .3));
 			const r = part(new ConeGeometry(.75, .45, 4), "#5d4037", 0, .82);
 			r.rotation.y = Math.PI / 4;
-			g.add(r, part(box$2(.3, .36, .04), "#2b1d14", 0, .2, .46));
+			g.add(r, part(box$3(.3, .36, .04), "#2b1d14", 0, .2, .46));
 			break;
 		}
 		case "drapeau": {
-			g.add(part(cyl$1(.04, .05, 3.2, 8), "#dddddd", 0, 1.6), part(sph$1(.08), "#f4d35e", 0, 3.24));
-			const f = part(box$2(.9, .55, .03), col, .48, 2.85);
+			g.add(part(cyl$2(.04, .05, 3.2, 8), "#dddddd", 0, 1.6), part(sph$2(.08), "#f4d35e", 0, 3.24));
+			const f = part(box$3(.9, .55, .03), col, .48, 2.85);
 			g.add(f);
 			break;
 		}
 		case "table":
-			g.add(part(cyl$1(.5, .5, .06, 14), "#f1ede4", 0, .72), part(cyl$1(.05, .08, .7, 8), "#3a3a3a", 0, .36), part(cyl$1(.17, .17, .42, 10), W, -.75, .21), part(cyl$1(.17, .17, .42, 10), W, .75, .21), part(sph$1(.07), "#ff6f91", 0, .82));
+			g.add(part(cyl$2(.5, .5, .06, 14), "#f1ede4", 0, .72), part(cyl$2(.05, .08, .7, 8), "#3a3a3a", 0, .36), part(cyl$2(.17, .17, .42, 10), W, -.75, .21), part(cyl$2(.17, .17, .42, 10), W, .75, .21), part(sph$2(.07), "#ff6f91", 0, .82));
 			break;
 		case "fontaine":
-			g.add(part(cyl$1(.95, 1.05, .4, 18), S, 0, .2), part(cyl$1(.82, .82, .06, 18), "#59b7e8", 0, .4, 0, .25), part(cyl$1(.14, .2, 1, 10), S, 0, .7), part(cyl$1(.42, .2, .14, 14), S, 0, 1.2), part(sph$1(.13), "#59b7e8", 0, 1.34, 0, .4));
+			g.add(part(cyl$2(.95, 1.05, .4, 18), S, 0, .2), part(cyl$2(.82, .82, .06, 18), "#59b7e8", 0, .4, 0, .25), part(cyl$2(.14, .2, 1, 10), S, 0, .7), part(cyl$2(.42, .2, .14, 14), S, 0, 1.2), part(sph$2(.13), "#59b7e8", 0, 1.34, 0, .4));
 			break;
-		case "statue": g.add(part(box$2(.7, .5, .7), S, 0, .25), part(new CapsuleGeometry(.17, .5, 4, 10), "#e6b422", 0, .95), part(sph$1(.17), "#e6b422", 0, 1.5), part(box$2(.6, .08, .1), "#e6b422", 0, 1.1));
+		case "statue": g.add(part(box$3(.7, .5, .7), S, 0, .25), part(new CapsuleGeometry(.17, .5, 4, 10), "#e6b422", 0, .95), part(sph$2(.17), "#e6b422", 0, 1.5), part(box$3(.6, .08, .1), "#e6b422", 0, 1.1));
 	}
 	return g;
+}
+/** maison 2.0 : clôture, allée, massifs, arbre, guirlande, sonnette, véranda, tourelle, piscine, cave, ballons de fête */
+var FENCE_C = [
+	"",
+	"#8a5a33",
+	"#f4f4f4",
+	"#3f8f4a",
+	"#2f2f35"
+];
+var PATH_C = [
+	"",
+	"#b9b4a8",
+	"#d8cfbd",
+	"#b5533c"
+];
+function yard2(g, put, e, hw, hd, col, party) {
+	const Y = e.yard || {}, X = e.ext || [], fz0 = hd + 3.6, fx = hw + 1.2;
+	if (Y.p) for (let z = hd + .9; z < fz0; z += .7) {
+		const t = new Group();
+		t.add(part(box$3(.9, .05, .5), PATH_C[Y.p] || "#b9b4a8", 0, .03));
+		put(t, Math.round(z * 3) % 2 * .08, z);
+	}
+	if (Y.f) {
+		const c = FENCE_C[Y.f] || "#8a5a33", hedge = Y.f === 3;
+		const run = (x0, z0, x1, z1) => {
+			const L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(L / (hedge ? 1 : .5)));
+			for (let i = 0; i <= n; i++) {
+				const x = x0 + (x1 - x0) * i / n, z = z0 + (z1 - z0) * i / n, p = new Group();
+				if (hedge) p.add(part(box$3(1.05, .8, .5), c, 0, .4));
+				else p.add(part(box$3(.08, .75, .08), c, 0, .37), part(box$3(.5, .06, .05), c, 0, .55));
+				if (!hedge && Math.abs(x1 - x0) < .01) p.rotation.y = Math.PI / 2;
+				put(p, x, z);
+			}
+		};
+		run(-fx, hd + .3, -fx, fz0);
+		run(fx, hd + .3, fx, fz0);
+		run(-fx, fz0, -.9, fz0);
+		run(.9, fz0, fx, fz0);
+	}
+	for (let i = 0; i < (Y.fl || 0); i++) {
+		const b = new Group(), C = [
+			"#ff6f91",
+			"#ffd166",
+			"#c084fc",
+			"#ff8fab",
+			"#ffffff"
+		];
+		b.add(part(box$3(1, .16, .7), "#6b4a2f", 0, .08));
+		for (let j = 0; j < 6; j++) b.add(part(sph$2(.12), C[(i + j) % 5], -.35 + j % 3 * .35, .28, j < 3 ? -.15 : .15), part(sph$2(.09), "#4caf50", -.35 + j % 3 * .35, .2, j < 3 ? -.1 : .2));
+		put(b, (i % 2 ? 1 : -1) * (1.7 + Math.floor(i / 2) * 1.2), hd + 2.2);
+	}
+	if (Y.t) {
+		const t = new Group(), palm = Y.t === 3;
+		t.add(part(cyl$2(.12, .18, palm ? 3 : 1.6, 8), "#7a5230", 0, palm ? 1.5 : .8));
+		if (palm) for (let k = 0; k < 6; k++) {
+			const l = part(box$3(1.3, .05, .3), "#3f8f4a", Math.cos(k) * .55, 3, Math.sin(k) * .55);
+			l.rotation.y = -k;
+			l.rotation.z = -.35;
+			t.add(l);
+		}
+		else {
+			const leaf = Y.t === 2 ? "#f6b6cf" : "#4caf50";
+			t.add(part(sph$2(.9), leaf, 0, 2.1), part(sph$2(.6), leaf, .5, 1.8, .3), part(sph$2(.55), leaf, -.45, 1.85, -.2));
+			if (Y.t === 1) for (let k = 0; k < 5; k++) t.add(part(sph$2(.09), "#e53935", Math.cos(k * 1.3) * .75, 1.9 + k % 2 * .4, Math.sin(k * 1.3) * .75));
+		}
+		put(t, hw - .6, hd + 2.6);
+	}
+	if (Y.gl) {
+		const C = [
+			"#ffd27a",
+			"#ff6f91",
+			"#7dd3fc",
+			"#a3e635"
+		];
+		for (let i = 0; i <= 12; i++) {
+			const x = -hw + i * hw * 2 / 12, b = new Group();
+			b.add(part(sph$2(.07), C[i % 4], 0, 2.25 - Math.sin(i / 12 * Math.PI) * .25, 0, 2.5));
+			put(b, x, hd + .15);
+		}
+	}
+	if (Y.bell) {
+		const b = new Group();
+		b.add(part(box$3(.14, .2, .05), "#e6b422", 0, 1.2, 0, .3));
+		put(b, .75, hd + .08);
+	}
+	if (X.includes("veranda")) {
+		const v = new Group(), gl = new MeshStandardMaterial({
+			color: "#cfefff",
+			transparent: true,
+			opacity: .35,
+			roughness: .1
+		});
+		v.add(part(box$3(2.6, .1, 2), "#e8e4dc", 0, .05));
+		const glass = new Mesh(box$3(2.5, 1.9, 1.9), gl);
+		glass.position.y = 1.05;
+		v.add(glass);
+		for (const sx of [-1.25, 1.25]) for (const sz of [-.95, .95]) v.add(part(box$3(.07, 2, .07), "#ffffff", sx, 1, sz));
+		v.add(part(box$3(2.7, .08, 2.1), "#ffffff", 0, 2.03), part(sph$2(.25), "#4caf50", -.7, .35, .4), part(sph$2(.2), "#4caf50", .7, .3, -.3));
+		put(v, -(hw + 1.5), hd - 1.2);
+	}
+	if (X.includes("etage")) {
+		const t = new Group();
+		t.add(part(cyl$2(1, 1.05, 5.2, 14), "#d9cdb8", 0, 2.6), part(new ConeGeometry(1.3, 1.6, 14), "#8e3b2f", 0, 6), part(box$3(.4, .6, .1), "#9fd3f0", 0, 3.6, 1.01, .4), part(box$3(.4, .6, .1), "#9fd3f0", 0, 1.6, 1.01, .4), part(sph$2(.12), col, 0, 6.85));
+		put(t, hw + .6, -hd + .9);
+	}
+	if (X.includes("piscine")) {
+		const p = new Group();
+		p.add(part(box$3(3.2, .14, 2), "#e8e4dc", 0, .07), part(box$3(2.8, .05, 1.6), "#40b4e8", 0, .16, 0, .35), part(box$3(.5, .1, .5), "#ffffff", 1.5, .2, .9));
+		put(p, hw + 2.6, hd + 1.2);
+	}
+	if (X.includes("cave")) {
+		const c = new Group();
+		c.add(part(box$3(1.2, .25, .9), "#8a8478", 0, .12), part(box$3(1, .05, .7), "#5d4037", 0, .27));
+		put(c, -(hw - .5), hd + .9);
+	}
+	if (party) {
+		const C = [
+			"#e2574c",
+			"#f4d35e",
+			"#4aa3df",
+			"#ef7fb2",
+			"#5fbf6a"
+		];
+		for (let i = 0; i < 6; i++) {
+			const b = new Group();
+			b.add(part(cyl$2(.005, .005, 1.2, 3), "#ffffff", 0, 1.6), part(sph$2(.25), C[i % 5], 0, 2.4, 0, .25));
+			put(b, (i - 2.5) * .7, hd + .6 + i % 2 * .4);
+		}
+	}
 }
 var SLOTS = [
 	-.72,
@@ -55483,18 +55616,21 @@ var CROP_COL = {
 	fraise: "#ff4f7b",
 	citrouille: "#ff7a00"
 };
-function syncHomes(scene, ents, nameOf, gardenOf) {
+function syncHomes(scene, ents, nameOf, gardenOf, partyOn = () => false) {
 	const seen = /* @__PURE__ */ new Set();
 	for (const e of ents) {
-		if (e.house === void 0 || e.house >= LOTS.length || !((e.hlv || 0) > 0 || e.furn?.length || e.hcol !== void 0 || e.garden?.length)) continue;
+		if (e.house === void 0 || e.house >= LOTS.length || !((e.hlv || 0) > 0 || e.furn?.length || e.hcol !== void 0 || e.garden?.length || e.yard || e.ext?.length || e.pet?.h && e.pet)) continue;
 		seen.add(e.id);
-		const name = nameOf(e), gk = gardenOf(e), key = [
+		const name = nameOf(e), gk = gardenOf(e), pty = partyOn(e), key = [
 			e.house,
 			e.hlv,
 			(e.furn || []).join(),
 			e.hcol,
 			name,
-			gk
+			gk,
+			JSON.stringify(e.yard || {}),
+			(e.ext || []).join(),
+			pty
 		].join("|"), old = made.get(e.id);
 		if (old?.key === key) continue;
 		if (old) {
@@ -55514,35 +55650,36 @@ function syncHomes(scene, ents, nameOf, gardenOf) {
 		};
 		(e.furn || []).forEach((k, i) => put(furniture(k, col), SLOTS[i % SLOTS.length] * hw, hd + .55));
 		const mat0 = new Group();
-		mat0.add(part(box$2(1.1, .05, .6), col, 0, .04));
+		mat0.add(part(box$3(1.1, .05, .6), col, 0, .04));
 		put(mat0, 0, hd + .5);
 		if (lv >= 1) for (const sx of [-1, 1]) {
 			const h = new Group();
-			h.add(part(box$2(.4, .55, hd * 2), "#3f8f4a", 0, .27));
+			h.add(part(box$3(.4, .55, hd * 2), "#3f8f4a", 0, .27));
 			put(h, sx * (hw + .45), 0);
 		}
 		if (lv >= 2) for (const sx of [-1, 1]) {
 			const p = new Group();
-			p.add(part(box$2(.4, 1.5, .4), "#cfc8b8", 0, .75), part(sph$1(.2), "#ffd27a", 0, 1.7, 0, 2));
+			p.add(part(box$3(.4, 1.5, .4), "#cfc8b8", 0, .75), part(sph$2(.2), "#ffd27a", 0, 1.7, 0, 2));
 			put(p, sx * 1.3, hd + 1.9);
 		}
 		if (lv >= 3) {
 			const a = new Group();
-			a.add(part(box$2(3, .25, .4), "#e6b422", 0, 1.95), part(sph$1(.22), "#e6b422", 0, 2.3));
+			a.add(part(box$3(3, .25, .4), "#e6b422", 0, 1.95), part(sph$2(.22), "#e6b422", 0, 2.3));
 			put(a, 0, hd + 1.9);
 		}
 		if (gk) {
 			const plants = gk.split(","), bed = new Group();
-			bed.add(part(box$2(1.5, .14, plants.length * .75 + .3), "#6b4a2f", 0, .07));
+			bed.add(part(box$3(1.5, .14, plants.length * .75 + .3), "#6b4a2f", 0, .07));
 			plants.forEach((s, i) => {
 				const [k, st] = s.split(":"), z = (i - (plants.length - 1) / 2) * .75, r = st === "2" ? .26 : st === "1" ? .17 : .09;
 				for (const x of [-.35, .35]) {
-					bed.add(part(sph$1(r), "#4caf50", x, .14 + r * .8, z));
-					if (st === "2") bed.add(part(sph$1(k === "citrouille" ? .2 : .1), CROP_COL[k] || "#ff8c1a", x + .12, .2 + r, z + .1));
+					bed.add(part(sph$2(r), "#4caf50", x, .14 + r * .8, z));
+					if (st === "2") bed.add(part(sph$2(k === "citrouille" ? .2 : .1), CROP_COL[k] || "#ff8c1a", x + .12, .2 + r, z + .1));
 				}
 			});
 			put(bed, -(hw + 1.7), 0);
 		}
+		yard2(g, put, e, hw, hd, col, pty);
 		scene.add(g);
 		const sign = document.createElement("div");
 		sign.className = "tag home";
@@ -55569,7 +55706,7 @@ function homesNear(x, z) {
 	for (const m of made.values()) m.sign.style.visibility = Math.hypot(m.x - x, m.z - z) < 26 ? "" : "hidden";
 }
 // src/sim/create.ts
-var no$16 = (t) => ({
+var no$17 = (t) => ({
 	ok: false,
 	t
 });
@@ -55650,7 +55787,7 @@ ACTIVITIES.push({
 		e.look ??= {};
 		if (op === "hair") {
 			const h = a.h | 0;
-			if (!HAIRS[h]) return no$16("Coiffure inconnue.");
+			if (!HAIRS[h]) return no$17("Coiffure inconnue.");
 			e.look.hair = h;
 			return {
 				ok: true,
@@ -55659,7 +55796,7 @@ ACTIVITIES.push({
 		}
 		if (op === "hairc") {
 			const h = a.c | 0;
-			if (!HAIRC[h]) return no$16("Couleur inconnue.");
+			if (!HAIRC[h]) return no$17("Couleur inconnue.");
 			e.look.hairC = h;
 			return {
 				ok: true,
@@ -55668,7 +55805,7 @@ ACTIVITIES.push({
 		}
 		if (op === "face") {
 			const f = a.f | 0;
-			if (!FACES[f]) return no$16("Visage inconnu.");
+			if (!FACES[f]) return no$17("Visage inconnu.");
 			e.look.face = f;
 			return {
 				ok: true,
@@ -55677,7 +55814,7 @@ ACTIVITIES.push({
 		}
 		if (op === "fitsave") {
 			e.fits ??= [];
-			if (e.fits.length >= 4) return no$16(`Tu as déjà 4 tenues. Supprimes-en une.`);
+			if (e.fits.length >= 4) return no$17(`Tu as déjà 4 tenues. Supprimes-en une.`);
 			const n = clean$1(a.n, 16) || `Tenue ${e.fits.length + 1}`;
 			e.fits.push({
 				n,
@@ -55691,7 +55828,7 @@ ACTIVITIES.push({
 		}
 		if (op === "fitwear") {
 			const f = e.fits?.[a.i | 0];
-			if (!f) return no$16("Tenue inconnue.");
+			if (!f) return no$17("Tenue inconnue.");
 			const L = { ...f.look };
 			if (L.hat && !e.wear?.includes(L.hat)) delete L.hat;
 			if (L.back && !e.wear?.includes(L.back)) delete L.back;
@@ -55702,7 +55839,7 @@ ACTIVITIES.push({
 			};
 		}
 		if (op === "fitdel") {
-			if (!e.fits?.[a.i | 0]) return no$16("Tenue inconnue.");
+			if (!e.fits?.[a.i | 0]) return no$17("Tenue inconnue.");
 			e.fits.splice(a.i | 0, 1);
 			return {
 				ok: true,
@@ -55725,7 +55862,7 @@ ACTIVITIES.push({
 		}
 		if (op === "tune") {
 			const s = String(a.s || "");
-			if (!new RegExp(`^[0-${NOTES$1.length}]{12}$`).test(s)) return no$16("Mélodie illisible.");
+			if (!new RegExp(`^[0-${NOTES$1.length}]{12}$`).test(s)) return no$17("Mélodie illisible.");
 			e.tune = s;
 			return {
 				ok: true,
@@ -55733,9 +55870,9 @@ ACTIVITIES.push({
 			};
 		}
 		if (op === "busk") {
-			if (!e.tune || e.tune === TUNE0) return no$16("Compose d'abord une mélodie.");
+			if (!e.tune || e.tune === TUNE0) return no$17("Compose d'abord une mélodie.");
 			const h = Math.floor(nowH$13(W));
-			if (e.buskH === h) return no$16("Laisse ton public souffler : une représentation par heure.");
+			if (e.buskH === h) return no$17("Laisse ton public souffler : une représentation par heure.");
 			e.buskH = h;
 			let n = 0;
 			for (const o of S.ents) if (o.id !== e.id && n < 8 && Math.hypot(o.x - e.x, o.z - e.z) < 14) {
@@ -55754,7 +55891,7 @@ ACTIVITIES.push({
 		}
 		if (op === "art") {
 			const s = String(a.s || "");
-			if (!new RegExp(`^[0-${PAL.length - 1}]{64}$`).test(s)) return no$16("Tableau illisible.");
+			if (!new RegExp(`^[0-${PAL.length - 1}]{64}$`).test(s)) return no$17("Tableau illisible.");
 			e.art = s;
 			return {
 				ok: true,
@@ -55763,11 +55900,11 @@ ACTIVITIES.push({
 		}
 		if (op === "sign") {
 			const txt = clean$1(a.n, 60);
-			if (!txt) return no$16("Écris un message.");
-			if (signsOf(W, e).length >= 3) return no$16(`Tu as déjà 3 panneaux. Retires-en un.`);
-			if (e.sail) return no$16("Pas en mer !");
-			if (e.gold < 50) return no$16(`Un panneau coûte ${money(50)}.`);
-			if ((S.signs || []).some((s) => Math.hypot(s.x - e.x, s.z - e.z) < 3)) return no$16("Il y a déjà un panneau juste ici.");
+			if (!txt) return no$17("Écris un message.");
+			if (signsOf(W, e).length >= 3) return no$17(`Tu as déjà 3 panneaux. Retires-en un.`);
+			if (e.sail) return no$17("Pas en mer !");
+			if (e.gold < 50) return no$17(`Un panneau coûte ${money(50)}.`);
+			if ((S.signs || []).some((s) => Math.hypot(s.x - e.x, s.z - e.z) < 3)) return no$17("Il y a déjà un panneau juste ici.");
 			e.gold -= 50;
 			S.signN = (S.signN || 0) + 1;
 			(S.signs ??= []).push({
@@ -55788,7 +55925,7 @@ ACTIVITIES.push({
 		}
 		if (op === "signdel") {
 			const s = (S.signs || []).find((x) => x.id === (a.id | 0) && x.by === e.id);
-			if (!s) return no$16("Ce panneau n'est pas à toi.");
+			if (!s) return no$17("Ce panneau n'est pas à toi.");
 			S.signs = S.signs.filter((x) => x !== s);
 			return {
 				ok: true,
@@ -55797,11 +55934,11 @@ ACTIVITIES.push({
 		}
 		if (op === "street") {
 			const s = streetOf(e), n = clean$1(a.n, 24);
-			if (s < 0) return no$16("Il te faut une maison.");
-			if (!n) return no$16("Écris un nom.");
+			if (s < 0) return no$17("Il te faut une maison.");
+			if (!n) return no$17("Écris un nom.");
 			const cur = S.streets?.[s];
-			if (cur && cur.by !== e.id) return no$16(`Ta rue s'appelle déjà « ${cur.n} ».`);
-			if (!cur && e.gold < 300) return no$16(`Baptiser une rue coûte ${money(300)}.`);
+			if (cur && cur.by !== e.id) return no$17(`Ta rue s'appelle déjà « ${cur.n} ».`);
+			if (!cur && e.gold < 300) return no$17(`Baptiser une rue coûte ${money(300)}.`);
 			if (!cur) e.gold -= 300;
 			(S.streets ??= {})[s] = {
 				n,
@@ -55816,10 +55953,10 @@ ACTIVITIES.push({
 		}
 		if (op === "book") {
 			const o = S.ents[a.to | 0], txt = clean$1(a.n, 80);
-			if (!o || o.id === e.id) return no$16("Livre d'or introuvable.");
-			if (!txt) return no$16("Écris un mot.");
+			if (!o || o.id === e.id) return no$17("Livre d'or introuvable.");
+			if (!txt) return no$17("Écris un mot.");
 			o.book ??= [];
-			if (o.book.some((b) => b.by === e.id && b.d === c.day)) return no$16("Tu as déjà signé son livre d'or aujourd'hui.");
+			if (o.book.some((b) => b.by === e.id && b.d === c.day)) return no$17("Tu as déjà signé son livre d'or aujourd'hui.");
 			o.book.push({
 				by: e.id,
 				n: nm$1(W, e),
@@ -55833,7 +55970,7 @@ ACTIVITIES.push({
 				t: `📖 Tu as signé le livre d'or de ${o.name}.`
 			};
 		}
-		return no$16("Action inconnue.");
+		return no$17("Action inconnue.");
 	}
 });
 for (const a of ACTIVITIES) ACT[a.k] = a;
@@ -56643,7 +56780,7 @@ function buildFolk(scene) {
 	} };
 }
 // src/sim/explore.ts
-var no$15 = (t) => ({
+var no$16 = (t) => ({
 	ok: false,
 	t
 });
@@ -56693,7 +56830,7 @@ onDo.push((_W, e, k, _a, r) => {
 		"dig",
 		"dive"
 	].includes(k) || (e.maps?.length || 0) >= 3 || Math.random() > .07) return;
-	const n = pick(Object.keys(RIDDLES));
+	const n = pick$1(Object.keys(RIDDLES));
 	(e.maps ??= []).push(n);
 	r.t += ` 🗺️ Une vieille carte au trésor ! « ${RIDDLES[n]} »`;
 });
@@ -56749,10 +56886,10 @@ ACTIVITIES.push({
 	cd: 4,
 	when: (c, e) => !!c.W && onMist(e) && mistOpen(c.W),
 	run: (W, e) => {
-		if (!onMist(e) || !mistOpen(W)) return no$15("La brume t'empêche d'approcher.");
-		if (e.mistD === W.S.day) return no$15("Tu as déjà fouillé l'île cette nuit.");
+		if (!onMist(e) || !mistOpen(W)) return no$16("La brume t'empêche d'approcher.");
+		if (e.mistD === W.S.day) return no$16("Tu as déjà fouillé l'île cette nuit.");
 		e.mistD = W.S.day;
-		const first = secret(e, "brumes"), g = first ? 500 : 120, it = pick([
+		const first = secret(e, "brumes"), g = first ? 500 : 120, it = pick$1([
 			"x_perle",
 			"x_astro",
 			"plume",
@@ -56776,9 +56913,9 @@ ACTIVITIES.push({
 	when: (c, e) => !!e.maps?.includes(c.place.n) && nearP(e, c.place.n),
 	run: (W, e, c) => {
 		const i = e.maps?.indexOf(c.place.n) ?? -1;
-		if (i < 0) return no$15("Ta carte ne mène pas ici.");
+		if (i < 0) return no$16("Ta carte ne mène pas ici.");
 		e.maps.splice(i, 1);
-		const g = 150 + Math.floor(Math.random() * 250), rare = Math.random() < .3 ? pick([
+		const g = 150 + Math.floor(Math.random() * 250), rare = Math.random() < .3 ? pick$1([
 			"x_soie",
 			"x_ocarina",
 			"x_the",
@@ -56807,8 +56944,8 @@ ACTIVITIES.push({
 	run: (W, e, c) => {
 		const S = W.S, n = c.place.n;
 		S.lights ??= {};
-		if ((S.lights[n] || 0) >= S.day) return no$15("Le feu brille déjà. Il tiendra jusqu'à après-demain.");
-		if ((e.inv?.bois || 0) < 3) return no$15("Il faut 3 bûches pour rallumer le feu. Coupe du bois en forêt.");
+		if ((S.lights[n] || 0) >= S.day) return no$16("Le feu brille déjà. Il tiendra jusqu'à après-demain.");
+		if ((e.inv?.bois || 0) < 3) return no$16("Il faut 3 bûches pour rallumer le feu. Coupe du bois en forêt.");
 		addItem(e, "bois", -3);
 		S.lights[n] = S.day + 2;
 		e.gold += 60;
@@ -56828,7 +56965,7 @@ ACTIVITIES.push({
 	at: CABLE,
 	when: () => true,
 	run: (_W, e, c) => {
-		if (e.gold < 50) return no$15(`Le ticket coûte ${money(50)}.`);
+		if (e.gold < 50) return no$16(`Le ticket coûte ${money(50)}.`);
 		e.gold -= 50;
 		const to = c.place.n === CABLE[0] ? CABLE[1] : CABLE[0];
 		secret(e, "cable");
@@ -56878,7 +57015,7 @@ ACTIVITIES.push({
 	],
 	when: (c) => c.hour >= 7 && c.hour < 20,
 	run: (_W, e) => {
-		if (e.gold < 30) return no$15(`Le tour coûte ${money(30)}.`);
+		if (e.gold < 30) return no$16(`Le tour coûte ${money(30)}.`);
 		e.gold -= 30;
 		secret(e, "ballon");
 		return {
@@ -56918,9 +57055,9 @@ ACTIVITIES.push({
 			lv: 0,
 			by: {}
 		};
-		if (R.lv >= 3) return no$15("Les ruines sont entièrement restaurées.");
+		if (R.lv >= 3) return no$16("Les ruines sont entièrement restaurées.");
 		const use = (e.inv?.bois || 0) >= 2 ? "bois" : (e.inv?.pierre || 0) >= 1 ? "pierre" : "";
-		if (!use) return no$15("Apporte 2 bûches pour aider à rebâtir.");
+		if (!use) return no$16("Apporte 2 bûches pour aider à rebâtir.");
 		addItem(e, use, use === "bois" ? -2 : -1);
 		R.n++;
 		R.by[e.id] = (R.by[e.id] || 0) + 1;
@@ -56983,16 +57120,16 @@ ACTIVITIES.push({
 	run: (_W, e, _c, a) => {
 		if (a?.op === "visit") {
 			const p = placeOf(e.x, e.z);
-			if (Math.hypot(p.x - e.x, p.z - e.z) > p.r + 4) return no$15("");
+			if (Math.hypot(p.x - e.x, p.z - e.z) > p.r + 4) return no$16("");
 			e.seenP ??= [];
-			if (e.seenP.includes(p.n)) return no$15("");
+			if (e.seenP.includes(p.n)) return no$16("");
 			e.seenP.push(p.n);
 			return {
 				ok: true,
 				t: `📔 Nouveau lieu dans ton carnet : ${p.n} (${e.seenP.length}/${PLACES.length}).`
 			};
 		}
-		return no$15("Action inconnue.");
+		return no$16("Action inconnue.");
 	}
 });
 var SECRETS$1 = [
@@ -57264,8 +57401,414 @@ function buildExplore(scene) {
 		}
 	};
 }
+// src/render/animals.ts
+var KINDS = {
+	cow: {
+		n: "Vache",
+		e: "🐄",
+		h: 1.25,
+		sp: .7
+	},
+	pig: {
+		n: "Cochon",
+		e: "🐷",
+		h: .75,
+		sp: .9
+	},
+	chick: {
+		n: "Poussin",
+		e: "🐥",
+		h: .38,
+		sp: 1.1
+	},
+	dog: {
+		n: "Chien",
+		e: "🐶",
+		h: .7,
+		sp: 1.6
+	},
+	cat: {
+		n: "Chat",
+		e: "🐱",
+		h: .5,
+		sp: 1.2
+	},
+	bunny: {
+		n: "Lapin",
+		e: "🐰",
+		h: .5,
+		sp: 1.5
+	},
+	deer: {
+		n: "Cerf",
+		e: "🦌",
+		h: 1.3,
+		sp: 1.3
+	},
+	fox: {
+		n: "Renard",
+		e: "🦊",
+		h: .6,
+		sp: 1.5
+	},
+	penguin: {
+		n: "Manchot",
+		e: "🐧",
+		h: .7,
+		sp: .7
+	},
+	polar: {
+		n: "Ours polaire",
+		e: "🐻‍❄️",
+		h: 1.2,
+		sp: .9
+	},
+	parrot: {
+		n: "Perroquet",
+		e: "🦜",
+		h: .45,
+		sp: 1
+	},
+	crab: {
+		n: "Crabe",
+		e: "🦀",
+		h: .32,
+		sp: .8
+	},
+	hog: {
+		n: "Sanglier",
+		e: "🐗",
+		h: .8,
+		sp: 1.2
+	},
+	monkey: {
+		n: "Singe",
+		e: "🐒",
+		h: .7,
+		sp: 1.4
+	}
+};
+var P$4 = (n) => PLACES.find((p) => p.n === n);
+/** où vit chaque troupeau : [espèce, lieu, décalage x, décalage z, rayon, nombre] */
+var HERDS = [
+	[
+		"chick",
+		"Ferme",
+		4,
+		6,
+		7,
+		5
+	],
+	[
+		"dog",
+		"Marché",
+		0,
+		0,
+		12,
+		3
+	],
+	[
+		"cat",
+		"Taverne",
+		0,
+		3,
+		9,
+		2
+	],
+	[
+		"bunny",
+		"Forêt",
+		0,
+		0,
+		14,
+		4
+	],
+	[
+		"deer",
+		"Forêt",
+		-6,
+		6,
+		16,
+		3
+	],
+	[
+		"fox",
+		"Ruines",
+		0,
+		6,
+		10,
+		1
+	],
+	[
+		"cat",
+		"Port",
+		0,
+		-4,
+		8,
+		1
+	],
+	[
+		"crab",
+		"Crique",
+		0,
+		4,
+		9,
+		5
+	],
+	[
+		"parrot",
+		"Oasis",
+		0,
+		0,
+		7,
+		3
+	],
+	[
+		"monkey",
+		"Oasis",
+		0,
+		0,
+		9,
+		2
+	],
+	[
+		"penguin",
+		"Chalets",
+		-12,
+		16,
+		9,
+		5
+	],
+	[
+		"polar",
+		"Sommet",
+		-6,
+		8,
+		10,
+		2
+	],
+	[
+		"fox",
+		"Scierie",
+		0,
+		0,
+		10,
+		2
+	],
+	[
+		"cow",
+		"Étable",
+		10,
+		9,
+		6,
+		4
+	],
+	[
+		"pig",
+		"Prairie",
+		0,
+		0,
+		10,
+		3
+	],
+	[
+		"chick",
+		"Verger",
+		0,
+		0,
+		8,
+		4
+	],
+	[
+		"hog",
+		"Verger",
+		8,
+		-8,
+		9,
+		2
+	],
+	[
+		"bunny",
+		"Prairie",
+		6,
+		6,
+		10,
+		2
+	],
+	[
+		"cat",
+		"Cimetière",
+		0,
+		0,
+		10,
+		3
+	],
+	[
+		"fox",
+		"Grotte",
+		0,
+		0,
+		10,
+		2
+	],
+	[
+		"dog",
+		"Grand-Place",
+		0,
+		0,
+		12,
+		3
+	],
+	[
+		"cat",
+		"Jardins",
+		0,
+		0,
+		9,
+		2
+	],
+	[
+		"bunny",
+		"Jardins",
+		0,
+		0,
+		9,
+		2
+	]
+];
+var animals = [];
+async function buildAnimals(scene) {
+	const kinds = [...new Set(HERDS.map((h) => h[0]))];
+	const g = {};
+	await Promise.all(kinds.map(async (k) => {
+		g[k] = await loadGLB(`cube-pets/animal-${k}.glb`);
+	}));
+	let seed = 3;
+	const rnd = () => {
+		seed = seed * 16807 % 0x7fffffff;
+		return (seed - 1) / 0x7ffffffe;
+	};
+	for (const [k, place, dx, dz, r, n] of HERDS) {
+		const p = P$4(place);
+		if (!p) continue;
+		const hx = p.x + dx, hz = p.z + dz;
+		for (let i = 0; i < n; i++) {
+			const src = g[k];
+			if (!src) continue;
+			const model = clone(src.scene), box = new Box3().setFromObject(model);
+			model.scale.setScalar(KINDS[k].h / Math.max(.01, box.getSize(new Vector3()).y));
+			model.traverse((c) => {
+				if (c.isMesh) {
+					c.castShadow = true;
+					c.frustumCulled = false;
+				}
+			});
+			const root = new Group();
+			root.add(model);
+			scene.add(root);
+			const mixer = new AnimationMixer(model), acts = {};
+			for (const clip of src.animations) {
+				const a = mixer.clipAction(clip);
+				acts[clip.name] = a;
+				if (/gesture|dance/.test(clip.name)) {
+					a.setLoop(LoopOnce, 1);
+					a.clampWhenFinished = true;
+				}
+			}
+			const a = rnd() * 6.3, d = rnd() * r * .8, x = hx + Math.cos(a) * d, z = hz + Math.sin(a) * d;
+			const an = {
+				id: animals.length,
+				kind: k,
+				root,
+				model,
+				mixer,
+				acts,
+				cur: "",
+				x,
+				z,
+				tx: x,
+				tz: z,
+				hx,
+				hz,
+				hr: r,
+				wait: rnd() * 5,
+				lock: 0,
+				facing: rnd() * 6.3,
+				isl: isleAt(hx, hz)
+			};
+			root.position.set(x, heightAt(x, z), z);
+			play$1(an, "idle");
+			animals.push(an);
+		}
+	}
+}
+function play$1(a, name) {
+	const act = a.acts[name] || a.acts.idle;
+	if (!act || a.cur === name) return;
+	const prev = a.acts[a.cur];
+	act.reset().fadeIn(.2).play();
+	if (prev && prev !== act) prev.fadeOut(.2);
+	a.cur = name;
+	if (/gesture|dance/.test(name)) a.lock = act.getClip().duration;
+}
+/** un geste (caresse : contente, on la nourrit : danse) */
+function cheer(a, how) {
+	play$1(a, how === "feed" ? "dance" : "gesture-positive");
+	a.tx = a.x;
+	a.tz = a.z;
+	a.wait = 4;
+}
+function nearestAnimal(x, z, r = 2.2) {
+	let b = null, bd = r;
+	for (const a of animals) {
+		const d = Math.hypot(a.x - x, a.z - z);
+		if (d < bd) {
+			bd = d;
+			b = a;
+		}
+	}
+	return b;
+}
+function updateAnimals(dt, cx, cz) {
+	for (const a of animals) {
+		const far = Math.hypot(a.x - cx, a.z - cz) > 70;
+		a.root.visible = !far;
+		if (far) continue;
+		if (a.lock > 0) {
+			a.lock -= dt;
+			if (a.lock <= 0) a.cur = "";
+		}
+		const dx = a.tx - a.x, dz = a.tz - a.z, d = Math.hypot(dx, dz);
+		if (d > .08) {
+			const sp = KINDS[a.kind].sp * dt;
+			a.x += dx / d * Math.min(sp, d);
+			a.z += dz / d * Math.min(sp, d);
+			a.facing = Math.atan2(dx, dz);
+			if (a.lock <= 0) play$1(a, "walk");
+		} else {
+			a.wait -= dt;
+			if (a.lock <= 0) play$1(a, a.kind === "cow" || a.kind === "pig" || a.kind === "chick" ? a.wait % 6 < 3 ? "eat" : "idle" : "idle");
+			if (a.wait < 0) {
+				a.wait = 3 + Math.random() * 7;
+				for (let k = 0; k < 6; k++) {
+					const ang = Math.random() * 6.3, r = Math.random() * a.hr, x = a.hx + Math.cos(ang) * r, z = a.hz + Math.sin(ang) * r;
+					if (heightAt(x, z) > .15) {
+						a.tx = x;
+						a.tz = z;
+						break;
+					}
+				}
+			}
+		}
+		let df = a.facing - a.model.rotation.y;
+		df = Math.atan2(Math.sin(df), Math.cos(df));
+		a.model.rotation.y += df * Math.min(1, dt * 8);
+		a.root.position.set(a.x, heightAt(a.x, a.z), a.z);
+		a.mixer.update(dt);
+	}
+}
 // src/sim/civic.ts
-var no$14 = (t) => ({
+var no$15 = (t) => ({
 	ok: false,
 	t
 });
@@ -57402,11 +57945,11 @@ var MEM_SAY = {
 function broadcast(W) {
 	const S = W.S, c = S.ents.filter((e) => e.mem?.length && !jailed(W, e) && e.born === void 0);
 	if (!c.length) return null;
-	const e = pick(c), parts = e.mem.slice(-3).reverse().map((m) => MEM_SAY[m.type]?.(S.ents[m.who]?.name || "quelqu'un", m.v > 0)).filter(Boolean);
+	const e = pick$1(c), parts = e.mem.slice(-3).reverse().map((m) => MEM_SAY[m.type]?.(S.ents[m.who]?.name || "quelqu'un", m.v > 0)).filter(Boolean);
 	if (!parts.length) return null;
 	return {
 		who: e.id,
-		t: `Ici ${e.name}${isPlayer(e) ? " (le Double)" : ""}, en direct ${placeOf(e.x, e.z).a}. ${parts.map((p) => p[0].toUpperCase() + p.slice(1)).join(". ")}. ${pick([
+		t: `Ici ${e.name}${isPlayer(e) ? " (le Double)" : ""}, en direct ${placeOf(e.x, e.z).a}. ${parts.map((p) => p[0].toUpperCase() + p.slice(1)).join(". ")}. ${pick$1([
 			"À vous les studios !",
 			"Voilà, c'était ma journée.",
 			"On se retrouve demain.",
@@ -57446,7 +57989,7 @@ var picOf = (place, hour) => (PICS[place] || "📍✨") + (hour >= 21 || hour < 
 function npcPost(W) {
 	const S = W.S, c = S.ents.filter((e) => !isPlayer(e) && !jailed(W, e));
 	if (!c.length) return null;
-	const e = pick(c), p = placeOf(e.x, e.z), w = weatherOf(S.day, S.hour, p.isl || 0), love = e.partner >= 0 ? S.ents[e.partner]?.name : "";
+	const e = pick$1(c), p = placeOf(e.x, e.z), w = weatherOf(S.day, S.hour, p.isl || 0), love = e.partner >= 0 ? S.ents[e.partner]?.name : "";
 	const L = [
 		`Belle journée ${p.a} ${WEATHER[w].e}`,
 		`Qui est ${p.a} ce soir ?`,
@@ -57462,7 +58005,7 @@ function npcPost(W) {
 	return {
 		id: ++C.postN,
 		by: e.id,
-		t: pick(L),
+		t: pick$1(L),
 		pic: picOf(p.n, S.hour),
 		likes: [],
 		h: nowH$12(W)
@@ -57477,10 +58020,10 @@ ACTIVITIES.push({
 	at: HALLS,
 	run: (W, e, c, a) => {
 		const C = civ(W), isl = hallIsl(c.place.n), S = W.S;
-		if (isl < 0) return no$14("Pas de mairie ici.");
+		if (isl < 0) return no$15("Pas de mairie ici.");
 		if (a?.op === "run") {
-			if (C.cands[isl].includes(e.id)) return no$14("Tu es déjà candidat·e.");
-			if (e.gold < 200) return no$14(`Se présenter coûte ${money(200)}.`);
+			if (C.cands[isl].includes(e.id)) return no$15("Tu es déjà candidat·e.");
+			if (e.gold < 200) return no$15(`Se présenter coûte ${money(200)}.`);
 			e.gold -= 200;
 			C.cands[isl].push(e.id);
 			return {
@@ -57491,7 +58034,7 @@ ACTIVITIES.push({
 		}
 		if (a?.op === "vote") {
 			const cand = +a.id;
-			if (!C.cands[isl].includes(cand)) return no$14("Ce candidat ne se présente pas.");
+			if (!C.cands[isl].includes(cand)) return no$15("Ce candidat ne se présente pas.");
 			C.votes[isl][e.id] = cand;
 			return {
 				ok: true,
@@ -57500,7 +58043,7 @@ ACTIVITIES.push({
 		}
 		if (a?.op === "bill") {
 			const b = C.bill[isl];
-			if (!b) return no$14("Aucun vote en cours.");
+			if (!b) return no$15("Aucun vote en cours.");
 			b.yes = b.yes.filter((x) => x !== e.id);
 			b.no = b.no.filter((x) => x !== e.id);
 			(a.yes ? b.yes : b.no).push(e.id);
@@ -57510,9 +58053,9 @@ ACTIVITIES.push({
 			};
 		}
 		if (a?.op === "propose") {
-			if (C.mayors[isl] !== e.id) return no$14("Seul le maire propose une loi.");
-			if (C.bill[isl]) return no$14("Un vote est déjà en cours.");
-			if (!LAWS[a.law]) return no$14("Loi inconnue.");
+			if (C.mayors[isl] !== e.id) return no$15("Seul le maire propose une loi.");
+			if (C.bill[isl]) return no$15("Un vote est déjà en cours.");
+			if (!LAWS[a.law]) return no$15("Loi inconnue.");
 			const on = !C.laws[isl].includes(a.law);
 			C.bill[isl] = {
 				law: a.law,
@@ -57527,7 +58070,7 @@ ACTIVITIES.push({
 				ev: `propose une loi ${ISLANDS[isl].a} : ${on ? "" : "abroger "}${LAWS[a.law].n}`
 			};
 		}
-		return no$14("Opération inconnue.");
+		return no$15("Opération inconnue.");
 	}
 }, {
 	k: "plead",
@@ -57537,7 +58080,7 @@ ACTIVITIES.push({
 	hidden: true,
 	when: (c, e) => !!c.W && jailed(c.W, e),
 	run: (W, e) => {
-		if (e.pleaded === e.jail) return no$14("Le juge a déjà rendu son verdict.");
+		if (e.pleaded === e.jail) return no$15("Le juge a déjà rendu son verdict.");
 		e.pleaded = e.jail;
 		const C = civ(W), judge = C.mayors[0] >= 0 ? W.S.ents[C.mayors[0]] : null, p = .3 + e.tr.loy * .25 + (e.dipl?.includes("eloquence") ? .2 : 0) + (judge ? W.S.rel[judge.id][e.id] / 250 : 0);
 		if (Math.random() < p) {
@@ -57563,7 +58106,7 @@ ACTIVITIES.push({
 	hidden: true,
 	when: (c, e) => !!c.W && jailed(c.W, e),
 	run: (W, e) => {
-		if (e.gold < 500) return no$14(`La caution coûte ${money(500)}.`);
+		if (e.gold < 500) return no$15(`La caution coûte ${money(500)}.`);
 		e.gold -= 500;
 		civ(W).treasury[0] += 500;
 		delete e.jail;
@@ -57581,7 +58124,7 @@ ACTIVITIES.push({
 	when: () => true,
 	run: (W, e, c, a) => {
 		const t = String(a?.t || "").replace(/[\u0000-\u001f\u007f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, 140);
-		if (!t) return no$14("Écris quelque chose.");
+		if (!t) return no$15("Écris quelque chose.");
 		const C = civ(W);
 		C.posts.push({
 			id: ++C.postN,
@@ -57606,7 +58149,7 @@ ACTIVITIES.push({
 	when: () => true,
 	run: (W, e, _c, a) => {
 		const p = civ(W).posts.find((x) => x.id === +a?.id);
-		if (!p) return no$14("Publication introuvable.");
+		if (!p) return no$15("Publication introuvable.");
 		if (p.likes.includes(e.id)) p.likes = p.likes.filter((x) => x !== e.id);
 		else {
 			p.likes.push(e.id);
@@ -57663,7 +58206,7 @@ function civicTick(W) {
 			}
 		}
 		if (hour === 7) {
-			const top = C.buf.sort((a, b) => b.d - a.d).slice(0, 5), se = seasonOf(day), ev = eventOf(day), tr = travellerOf(day), w = weatherOf(day, 12, 0), g = pick(S.ents.filter((e) => !isPlayer(e)));
+			const top = C.buf.sort((a, b) => b.d - a.d).slice(0, 5), se = seasonOf(day), ev = eventOf(day), tr = travellerOf(day), w = weatherOf(day, 12, 0), g = pick$1(S.ents.filter((e) => !isPlayer(e)));
 			const lines = [...top.map((x) => x.t), `Météo : ${WEATHER[w].n.toLowerCase()} sur Bellerive cet après-midi (${se.n.toLowerCase()}).`];
 			if (ev) lines.push(`${ev.e} ${ev.n} aujourd'hui : ${ev.d}`);
 			if (tr) lines.push(`🧳 Le voyageur ${tr.name} fait escale ${PLACES.find((p) => p.n === tr.at).a}.`);
@@ -57701,7 +58244,7 @@ function civicTick(W) {
 			const by = S.ents[p.by];
 			if (!by) continue;
 			for (let n = 0; n < 2; n++) {
-				const o = pick(S.ents);
+				const o = pick$1(S.ents);
 				if (o.id !== p.by && !isPlayer(o) && !p.likes.includes(o.id) && Math.random() < .25 + S.rel[o.id][p.by] / 120) {
 					p.likes.push(o.id);
 					if (isPlayer(by) && Math.random() < .5) W.addRel(o.id, by.id, 1);
@@ -57749,7 +58292,7 @@ function civicTick(W) {
 			}
 			const m = C.mayors[i];
 			if (wd === 6 && hour === 10 && m >= 0 && !isPlayer(S.ents[m]) && !C.bill[i]) {
-				const law = pick(Object.keys(LAWS)), on = !C.laws[i].includes(law);
+				const law = pick$1(Object.keys(LAWS)), on = !C.laws[i].includes(law);
 				C.bill[i] = {
 					law,
 					on,
@@ -57795,7 +58338,7 @@ function civicTick(W) {
 				});
 			}
 			if (hour === 19 && hasLaw(W, i, "fete")) for (let n = 0; n < res.length; n++) {
-				const a = pick(res), b2 = pick(res);
+				const a = pick$1(res), b2 = pick$1(res);
 				if (a.id !== b2.id) {
 					W.addRel(a.id, b2.id, 2);
 					W.addRel(b2.id, a.id, 2);
@@ -58173,7 +58716,7 @@ function mindTick(W) {
 				m.p0 = e.partner;
 			}
 			if ((m.prio === "travail" || m.goal === "riche") && S.hour >= 8 && S.hour < 19 && Math.random() < .6 && !e.jail) {
-				const job = pick(JOBS), g = W.work(e.id, job);
+				const job = pick$1(JOBS), g = W.work(e.id, job);
 				if (g > 0) write(W, e, `J'ai travaillé (${job.l.toLowerCase()}) : +${money(g, true)}`, "diary");
 			}
 			if (m.noteH === void 0) m.noteH = h - 3;
@@ -58186,7 +58729,7 @@ function mindTick(W) {
 				else if (Math.abs(dg) >= 100) t = dg > 0 ? `J'ai gagné ${money(dg, true)} depuis ton départ. Pas mal, non ?` : `J'ai perdu ${money(-dg, true)} depuis ton départ. Désolé…`;
 				else if ((e.mood || 0) < -40) t = "Mauvaise passe en ce moment. Reviens vite.";
 				else if ((e.mood || 0) > 40) t = `Tout va bien ici, je m'amuse ${at}.`;
-				else if (Math.random() < .4) t = pick([
+				else if (Math.random() < .4) t = pick$1([
 					`Rien de spécial. Je traîne ${at}.`,
 					`Je pense à toi. Il y a du monde ${at}.`,
 					"Tout est calme. Je garde un œil sur tes affaires."
@@ -58215,7 +58758,7 @@ function mindTick(W) {
 	}
 	return out;
 }
-var no$13 = (t) => ({
+var no$14 = (t) => ({
 	ok: false,
 	t
 });
@@ -58229,7 +58772,7 @@ ACTIVITIES.push({
 	run: (W, e, _c, a) => {
 		const m = e.mind ??= {};
 		if (a?.op === "prio") {
-			if (!(String(a.v) in PRIOS)) return no$13("Consigne inconnue.");
+			if (!(String(a.v) in PRIOS)) return no$14("Consigne inconnue.");
 			m.prio = String(a.v);
 			return {
 				ok: true,
@@ -58238,7 +58781,7 @@ ACTIVITIES.push({
 		}
 		if (a?.op === "ban") {
 			const k = String(a.k);
-			if (!BANS[k]) return no$13("Interdit inconnu.");
+			if (!BANS[k]) return no$14("Interdit inconnu.");
 			m.bans ??= [];
 			const i = m.bans.indexOf(k);
 			if (i >= 0) m.bans.splice(i, 1);
@@ -58250,7 +58793,7 @@ ACTIVITIES.push({
 			};
 		}
 		if (a?.op === "goal") {
-			if (!(String(a.v) in GOALS$1)) return no$13("Objectif inconnu.");
+			if (!(String(a.v) in GOALS$1)) return no$14("Objectif inconnu.");
 			m.goal = String(a.v);
 			m.goalOk = false;
 			if (m.goal && goalProg(W, e)[0] >= 1) m.goalOk = true;
@@ -58268,7 +58811,7 @@ ACTIVITIES.push({
 		}
 		if (a?.op === "ans") {
 			const q = m.ask;
-			if (!q) return no$13("Plus de question en attente.");
+			if (!q) return no$14("Plus de question en attente.");
 			delete m.ask;
 			const ty = a.v === "yes" ? q.ya : q.na, o = W.S.ents[q.who];
 			if (!ty || !o) return {
@@ -58282,16 +58825,2539 @@ ACTIVITIES.push({
 				t: ev ? ev.t : "Entendu."
 			};
 		}
-		return no$13("Action inconnue.");
+		return no$14("Action inconnue.");
 	}
 });
 for (const a of ACTIVITIES) ACT[a.k] = a;
-// src/sim/move.ts
+// src/sim/money.ts
+var no$13 = (t) => ({
+	ok: false,
+	t
+});
+var amtOf = (v, max) => Math.max(0, Math.min(max, Math.floor(+v || 0)));
+var has = (e, d) => !!e.dipl?.includes(d);
+var COURSES = [
+	{
+		k: "peche",
+		n: "Pêche",
+		e: "🎣",
+		cost: 120,
+		perk: "Plus de poissons rares"
+	},
+	{
+		k: "commerce",
+		n: "Commerce",
+		e: "🛒",
+		cost: 150,
+		perk: "Ton sac se vend 20 % plus cher"
+	},
+	{
+		k: "finance",
+		n: "Finance",
+		e: "🏦",
+		cost: 200,
+		perk: "Intérêts de la banque doublés"
+	},
+	{
+		k: "artisanat",
+		n: "Artisanat",
+		e: "🪓",
+		cost: 100,
+		perk: "+1 bûche, fruit ou coquillage à chaque récolte"
+	},
+	{
+		k: "eloquence",
+		n: "Éloquence",
+		e: "🎓",
+		cost: 180,
+		perk: "Le voyageur te fait 20 % de remise"
+	},
+	{
+		k: "chance",
+		n: "Jeux de hasard",
+		e: "🎲",
+		cost: 250,
+		perk: "Une relance gratuite aux dés du casino"
+	}
+];
+var BANK_RATE = .01;
+var LOAN_MAX = 1e3;
+/** applique les intérêts dus depuis la dernière visite */
+function accrue(e, day) {
+	if ((e.bank || 0) > 0) {
+		const d = Math.max(0, day - (e.bankDay ?? day));
+		if (d) e.bank = Math.round(e.bank + Math.min(300 * d, e.bank * ((1 + BANK_RATE * (has(e, "finance") ? 2 : 1)) ** d - 1)));
+	}
+	e.bankDay = day;
+	if ((e.loan || 0) > 0) {
+		const d = Math.max(0, day - (e.loanDay ?? day));
+		if (d) e.loan = Math.round(e.loan * 1.05 ** d);
+		e.loanDay = day;
+	}
+}
+var BETS$1 = [
+	50,
+	100,
+	500,
+	1e3
+];
+var CARD = [
+	"2",
+	"3",
+	"4",
+	"5",
+	"6",
+	"7",
+	"8",
+	"9",
+	"10",
+	"Valet",
+	"Dame",
+	"Roi",
+	"As"
+];
+var bidOf = (a) => a.bidder < 0 ? a.price : Math.max(a.price + 10, Math.round(a.price * 1.1));
+var nowH$10 = (W) => W.S.day * 24 + W.S.hour;
+function shopNear(W, e, doorOf) {
+	return W.S.ents.find((o) => o.id !== e.id && o.house !== void 0 && o.shop && Object.keys(o.shop).length && Math.hypot(doorOf(o.house).x - e.x, doorOf(o.house).z - e.z) < 5) || null;
+}
+var doorOfFn = () => ({
+	x: 1e9,
+	z: 1e9
+});
+function setDoors(f) {
+	doorOfFn = f;
+}
+var doorAt = (i) => doorOfFn(i);
+var atHome = (e) => e.house !== void 0 && Math.hypot(doorOfFn(e.house).x - e.x, doorOfFn(e.house).z - e.z) < 5;
+ACTIVITIES.push({
+	k: "bank",
+	l: "Banque",
+	e: "🏦",
+	cd: 0,
+	ui: true,
+	at: [
+		"Grand-Place",
+		"Marché",
+		"Bazar"
+	],
+	run: (W, e, _c, a) => {
+		accrue(e, W.S.day);
+		const op = a?.op;
+		if (op === "dep") {
+			const v = amtOf(a.amt, e.gold);
+			if (!v) return no$13("Rien à déposer.");
+			e.gold -= v;
+			e.bank = (e.bank || 0) + v;
+			return {
+				ok: true,
+				t: `🏦 Dépôt de ${money(v)}. Ton compte : ${money(e.bank)}.`
+			};
+		}
+		if (op === "wd") {
+			const v = amtOf(a.amt, e.bank || 0);
+			if (!v) return no$13("Ton compte est vide.");
+			e.bank -= v;
+			e.gold += v;
+			return {
+				ok: true,
+				t: `🏦 Retrait de ${money(v)}.`,
+				g: v
+			};
+		}
+		if (op === "borrow") {
+			const v = amtOf(a.amt, LOAN_MAX - (e.loan || 0));
+			if (!v) return no$13(`La banque ne prête pas plus de ${money(LOAN_MAX)}.`);
+			e.loan = (e.loan || 0) + v;
+			e.loanDay = W.S.day;
+			e.gold += v;
+			return {
+				ok: true,
+				t: `🏦 La banque te prête ${money(v)} (5 % d'intérêts par jour).`,
+				g: v
+			};
+		}
+		if (op === "repay") {
+			const v = amtOf(a.amt ?? e.loan, Math.min(e.gold, e.loan || 0));
+			if (!v) return no$13("Rien à rembourser.");
+			e.gold -= v;
+			e.loan -= v;
+			return {
+				ok: true,
+				t: e.loan ? `🏦 Remboursé ${money(v)}. Il reste ${money(e.loan)}.` : "🏦 Emprunt entièrement remboursé !"
+			};
+		}
+		return no$13("Opération inconnue.");
+	}
+}, {
+	k: "casino",
+	l: "Casino",
+	e: "🎰",
+	cd: 0,
+	ui: true,
+	at: [
+		"Taverne",
+		"Arènes",
+		"Bazar"
+	],
+	run: (_W, e, _c, a) => {
+		const bet = BETS$1.includes(+a?.bet) ? +a.bet : 0;
+		if (!bet) return no$13("Mise inconnue.");
+		if (e.gold < bet) return no$13(`Il te faut ${money(bet)} pour miser.`);
+		let win = 0, t = "";
+		if (a.g === "des") {
+			const roll = () => [1 + Math.floor(Math.random() * 6), 1 + Math.floor(Math.random() * 6)];
+			let d = roll(), s = d[0] + d[1];
+			const ok = (x) => a.pick === "haut" ? x > 7 : a.pick === "bas" ? x < 7 : x === 7;
+			let re = "";
+			if (!ok(s) && has(e, "chance")) {
+				d = roll();
+				s = d[0] + d[1];
+				re = " (relance gratuite)";
+			}
+			win = ok(s) ? bet * (a.pick === "sept" ? 5 : 2) : 0;
+			t = `🎲 ${d[0]} + ${d[1]} = ${s}${re}.`;
+		} else if (a.g === "roulette") {
+			const n = Math.floor(Math.random() * 37), red = n > 0 && [
+				1,
+				3,
+				5,
+				7,
+				9,
+				12,
+				14,
+				16,
+				18,
+				19,
+				21,
+				23,
+				25,
+				27,
+				30,
+				32,
+				34,
+				36
+			].includes(n), col = n === 0 ? "vert" : red ? "rouge" : "noir";
+			win = a.pick === col ? bet * 2 : a.pick === "pair" && n > 0 && n % 2 === 0 ? bet * 2 : a.pick === "impair" && n % 2 === 1 ? bet * 2 : +a.pick === n && a.pick !== "" && !isNaN(+a.pick) ? bet * 36 : 0;
+			t = `🎡 La bille s'arrête sur le ${n} (${col}).`;
+		} else if (a.g === "cartes") {
+			const me = Math.floor(Math.random() * 13), cr = Math.floor(Math.random() * 13);
+			win = me > cr ? bet * 2 : me === cr ? bet : 0;
+			t = `🃏 Toi : ${CARD[me]}. Le croupier : ${CARD[cr]}.`;
+		} else return no$13("Jeu inconnu.");
+		e.gold += win - bet;
+		return {
+			ok: true,
+			t: `${t} ${win > bet ? `Gagné : +${money(win - bet)} !` : win === bet ? "Égalité, mise rendue." : `Perdu : −${money(bet)}.`}`,
+			g: win > bet ? win - bet : 0,
+			ev: win >= bet * 5 && bet >= 500 ? `a touché le gros lot au casino (+${money(win - bet)})` : void 0
+		};
+	}
+}, {
+	k: "auction",
+	l: "Salle des enchères",
+	e: "🔨",
+	cd: 0,
+	ui: true,
+	at: [
+		"Grand-Place",
+		"Bazar",
+		"Marché"
+	],
+	run: (W, e, _c, a) => {
+		const S = W.S;
+		S.auctions ??= [];
+		if (a?.op === "sell") {
+			const it = ITEM[a.item], price = amtOf(a.price, 1e5);
+			if (!it || (e.inv?.[a.item] || 0) <= 0 || price < 1) return no$13("Impossible de mettre cet objet en vente.");
+			if (S.auctions.filter((x) => x.seller === e.id).length >= 3) return no$13("Trois enchères à la fois au maximum.");
+			addItem(e, a.item, -1);
+			S.aucN = (S.aucN || 0) + 1;
+			S.auctions.push({
+				id: S.aucN,
+				seller: e.id,
+				item: a.item,
+				price,
+				bidder: -1,
+				end: nowH$10(W) + 24
+			});
+			return {
+				ok: true,
+				t: `🔨 ${it.e} ${it.n} mis aux enchères à ${money(price)} pour 24 h.`,
+				ev: `met aux enchères : ${it.n}`
+			};
+		}
+		if (a?.op === "bid") {
+			const x = S.auctions.find((q) => q.id === +a.id);
+			if (!x) return no$13("Cette enchère est terminée.");
+			if (x.seller === e.id) return no$13("C'est ta propre enchère.");
+			if (x.bidder === e.id) return no$13("Tu es déjà en tête.");
+			const p = bidOf(x);
+			if (e.gold < p) return no$13(`Il te faut ${money(p)}.`);
+			if (x.bidder >= 0) S.ents[x.bidder].gold += x.price;
+			e.gold -= p;
+			x.price = p;
+			x.bidder = e.id;
+			x.end = Math.max(x.end, nowH$10(W) + 1);
+			return {
+				ok: true,
+				t: `🔨 Tu enchéris à ${money(p)} sur ${ITEM[x.item].e} ${ITEM[x.item].n}.`
+			};
+		}
+		return no$13("Opération inconnue.");
+	}
+}, {
+	k: "school",
+	l: "École",
+	e: "🎓",
+	cd: 0,
+	ui: true,
+	at: ["Château", "Grand-Place"],
+	run: (_W, e, _c, a) => {
+		const c = COURSES.find((x) => x.k === a?.c);
+		if (!c) return no$13("Cours inconnu.");
+		if (has(e, c.k)) return no$13("Tu as déjà ce diplôme.");
+		if (e.gold < c.cost) return no$13(`La leçon coûte ${money(c.cost)}.`);
+		e.gold -= c.cost;
+		e.study ??= {};
+		const n = e.study[c.k] = (e.study[c.k] || 0) + 1;
+		if (n >= 3) {
+			e.dipl = [...e.dipl || [], c.k];
+			delete e.study[c.k];
+			return {
+				ok: true,
+				t: `🎓 Diplôme de ${c.n} obtenu ! ${c.perk}.`,
+				ev: `a obtenu son diplôme de ${c.n}`
+			};
+		}
+		return {
+			ok: true,
+			t: `${c.e} Leçon ${n}/3 de ${c.n} suivie.`
+		};
+	}
+}, {
+	k: "shop",
+	l: "Ma boutique",
+	e: "🏪",
+	cd: 0,
+	ui: true,
+	when: (_c, e) => atHome(e),
+	run: (_W, e, _c, a) => {
+		e.shop ??= {};
+		if (a?.op === "stock") {
+			const it = ITEM[a.item], p = amtOf(a.price, 1e5);
+			if (!it || (e.inv?.[a.item] || 0) <= 0 || p < 1) return no$13("Impossible de mettre cet objet en rayon.");
+			addItem(e, a.item, -1);
+			const s = e.shop[a.item] ??= {
+				n: 0,
+				p
+			};
+			s.n++;
+			s.p = p;
+			return {
+				ok: true,
+				t: `🏪 ${it.e} ${it.n} en rayon à ${money(p)}.`
+			};
+		}
+		if (a?.op === "unstock") {
+			const s = e.shop[a.item];
+			if (!s) return no$13("Pas en rayon.");
+			addItem(e, a.item, s.n);
+			delete e.shop[a.item];
+			return {
+				ok: true,
+				t: "🏪 Objet retiré du rayon."
+			};
+		}
+		if (a?.op === "collect") {
+			const v = e.till || 0;
+			if (!v) return no$13("La caisse est vide.");
+			e.gold += v;
+			e.till = 0;
+			return {
+				ok: true,
+				t: `🏪 Tu récupères la caisse : ${money(v)} !`,
+				g: v
+			};
+		}
+		return no$13("Opération inconnue.");
+	}
+}, {
+	k: "shopbuy",
+	l: (c, e) => {
+		const o = c.W ? shopNear(c.W, e, doorOfFn) : null;
+		return o ? `Boutique de ${o.name}` : "Boutique";
+	},
+	e: "🛍️",
+	cd: 0,
+	ui: true,
+	when: (c, e) => !!c.W && !!shopNear(c.W, e, doorOfFn),
+	run: (W, e, _c, a) => {
+		const o = shopNear(W, e, doorOfFn), s = o?.shop?.[a?.item];
+		if (!o || !s) return no$13("Cet objet n'est plus en vente.");
+		if (e.gold < s.p) return no$13(`Il te faut ${money(s.p)}.`);
+		e.gold -= s.p;
+		o.till = (o.till || 0) + s.p;
+		addItem(e, a.item);
+		if (--s.n <= 0) delete o.shop[a.item];
+		return {
+			ok: true,
+			t: `🛍️ Acheté chez ${o.name} : ${ITEM[a.item].e} ${ITEM[a.item].n} pour ${money(s.p)}.`
+		};
+	}
+}, {
+	k: "lend",
+	l: "Prêter",
+	e: "🤝",
+	cd: 0,
+	hidden: true,
+	when: () => true,
+	run: (W, e, _c, a) => {
+		const b = W.S.ents[+a?.to], v = [100, 500].includes(+a?.amt) ? +a.amt : 0;
+		if (!b || b.id === e.id || !v || Math.hypot(b.x - e.x, b.z - e.z) > 6) return no$13("Prêt impossible.");
+		if (e.gold < v) return no$13(`Il te faut ${money(v)}.`);
+		e.gold -= v;
+		b.gold += v;
+		(W.S.debts ??= []).push({
+			from: e.id,
+			to: b.id,
+			amt: Math.round(v * 1.1),
+			day: W.S.day
+		});
+		W.addRel(b.id, e.id, 8);
+		return {
+			ok: true,
+			t: `🤝 Tu prêtes ${money(v)} à ${b.name}. Il te devra ${money(Math.round(v * 1.1))}.`,
+			ev: `a prêté ${money(v)} à ${b.name}`
+		};
+	}
+}, {
+	k: "payback",
+	l: "Rembourser",
+	e: "💸",
+	cd: 0,
+	hidden: true,
+	when: () => true,
+	run: (W, e, _c, a) => {
+		const i = (W.S.debts || []).findIndex((d) => d.to === e.id && d.from === +a?.to);
+		if (i < 0) return no$13("Tu ne lui dois rien.");
+		const d = W.S.debts[i];
+		if (e.gold < d.amt) return no$13(`Il te faut ${money(d.amt)}.`);
+		e.gold -= d.amt;
+		W.S.ents[d.from].gold += d.amt;
+		W.S.debts.splice(i, 1);
+		W.addRel(d.from, e.id, 10);
+		return {
+			ok: true,
+			t: `💸 Tu rembourses ${money(d.amt)} à ${W.S.ents[d.from].name}.`
+		};
+	}
+});
+for (const a of ACTIVITIES) ACT[a.k] = a;
+function moneyTick(W) {
+	const S = W.S, out = [], h = Math.floor(nowH$10(W));
+	if (S.lifeH === void 0) {
+		S.lifeH = h;
+		return out;
+	}
+	if (h <= S.lifeH) return out;
+	const steps = Math.min(48, h - S.lifeH);
+	S.lifeH = h;
+	const isPlayer = (e) => !!e.pid || !!e.you || !!e.guest;
+	for (let k = 0; k < steps; k++) {
+		const hh = h - steps + 1 + k, day = Math.floor(hh / 24), hour = hh % 24;
+		S.auctions ??= [];
+		for (const a of S.auctions.filter((x) => x.end <= hh)) {
+			const it = ITEM[a.item], seller = S.ents[a.seller];
+			if (a.bidder >= 0) {
+				const w = S.ents[a.bidder];
+				addItem(w, a.item);
+				if (seller) seller.gold += a.price;
+				out.push({
+					t: `🔨 Tu remportes l'enchère : ${it.e} ${it.n} pour ${money(a.price)} !`,
+					to: w.id
+				});
+				if (seller) out.push({
+					t: `🔨 Ton enchère est vendue : ${it.n} pour ${money(a.price)} !`,
+					to: seller.id
+				});
+			} else if (seller) {
+				addItem(seller, a.item);
+				out.push({
+					t: `🔨 Personne n'a enchéri sur ton ${it.n}. Il revient dans ton sac.`,
+					to: seller.id
+				});
+			}
+		}
+		S.auctions = S.auctions.filter((x) => x.end > hh);
+		if (hour === 8) {
+			const npcs = S.ents.filter((e) => !isPlayer(e)), pool = ITEMS.filter((i) => i.v >= 50);
+			for (let n = 0; n < 2 && S.auctions.length < 8; n++) {
+				const it = pool[Math.floor(hash$1(day, n, 31) * pool.length)], s = npcs[Math.floor(hash$1(day, n, 37) * npcs.length)];
+				if (!s) break;
+				S.aucN = (S.aucN || 0) + 1;
+				S.auctions.push({
+					id: S.aucN,
+					seller: s.id,
+					item: it.k,
+					price: Math.round(it.v * (.5 + hash$1(day, n, 41) * .5)),
+					bidder: -1,
+					end: hh + 24
+				});
+			}
+		}
+		for (const a of S.auctions) {
+			const it = ITEM[a.item], p = bidOf(a);
+			if (p > it.v * 1.15 || Math.random() > .22) continue;
+			const cands = S.ents.filter((e) => !isPlayer(e) && e.id !== a.seller && e.id !== a.bidder && e.gold >= p);
+			if (!cands.length) continue;
+			const b = pick$1(cands);
+			if (a.bidder >= 0) {
+				S.ents[a.bidder].gold += a.price;
+				if (isPlayer(S.ents[a.bidder])) out.push({
+					t: `🔨 ${b.name} a surenchéri sur ${it.n} (${money(p)}). Ta mise t'est rendue.`,
+					to: a.bidder
+				});
+			}
+			b.gold -= p;
+			a.price = p;
+			a.bidder = b.id;
+		}
+		for (const o of S.ents) {
+			if (!o.shop) continue;
+			for (const [key, s] of Object.entries(o.shop)) {
+				const it = ITEM[key];
+				if (!it || s.p > it.v * 2) continue;
+				if (Math.random() < Math.min(.6, .28 * it.v / Math.max(1, s.p))) {
+					o.till = (o.till || 0) + s.p;
+					if (--s.n <= 0) delete o.shop[key];
+					if (isPlayer(o)) out.push({
+						t: `🏪 Un client a acheté ${it.e} ${it.n} dans ta boutique (+${money(s.p)} en caisse).`,
+						to: o.id
+					});
+				}
+			}
+		}
+		if (hour === 9) {
+			S.debts ??= [];
+			for (const d of [...S.debts]) {
+				const b = S.ents[d.to], l = S.ents[d.from];
+				if (!b || !l) {
+					S.debts.splice(S.debts.indexOf(d), 1);
+					continue;
+				}
+				if (isPlayer(b) || day - d.day < 2) continue;
+				if ((b.tr.loy > .35 || S.rel[b.id][l.id] > 20) && b.gold >= d.amt) {
+					b.gold -= d.amt;
+					l.gold += d.amt;
+					W.addRel(l.id, b.id, 6);
+					out.push({
+						t: `💸 ${b.name} t'a remboursé ${money(d.amt)}, intérêts compris.`,
+						to: l.id
+					});
+					S.debts.splice(S.debts.indexOf(d), 1);
+				} else if (day - d.day >= 5) {
+					W.addRel(l.id, b.id, -25);
+					W.remember(l.id, {
+						who: b.id,
+						type: "steal",
+						v: -1,
+						g: d.amt
+					});
+					out.push({
+						t: `😤 ${b.name} ne t'a jamais remboursé tes ${money(d.amt)}…`,
+						to: l.id
+					});
+					S.debts.splice(S.debts.indexOf(d), 1);
+				}
+			}
+			for (const e of S.ents) if ((e.loan || 0) > 0) {
+				accrue(e, day);
+				if (day - (e.loanDay ?? day) >= 0 && e.loan > 1600) {
+					const v = Math.min(e.gold + (e.bank || 0), e.loan);
+					const fromBank = Math.min(e.bank || 0, v);
+					e.bank = (e.bank || 0) - fromBank;
+					e.gold -= v - fromBank;
+					e.loan -= v;
+					out.push({
+						t: `🏦 La banque a saisi ${money(v)} pour ton emprunt en retard.`,
+						to: e.id
+					});
+				}
+			}
+		}
+	}
+	return out;
+}
+/** total d'une liste de dettes qu'on te doit ou que tu dois */
+var debtsOf = (W, id) => ({
+	owed: (W.S.debts || []).filter((d) => d.from === id),
+	owe: (W.S.debts || []).filter((d) => d.to === id)
+});
+// src/sim/fun.ts
 var no$12 = (t) => ({
 	ok: false,
 	t
 });
-var P$4 = (n) => PLACES.find((p) => p.n === n);
+var nowH$9 = (W) => W.S.day * 24 + W.S.hour;
+var add$2 = (i) => {
+	const it = {
+		...i,
+		cat: i.cat
+	};
+	ITEMS.push(it);
+	ITEM[it.k] = it;
+};
+var CROPS = {
+	carotte: {
+		n: "Carotte",
+		e: "🥕",
+		seed: 20,
+		h: 6,
+		v: 45,
+		q: 2
+	},
+	fraise: {
+		n: "Fraise",
+		e: "🍓",
+		seed: 60,
+		h: 8,
+		v: 60,
+		q: 3
+	},
+	tomate: {
+		n: "Tomate",
+		e: "🍅",
+		seed: 40,
+		h: 10,
+		v: 70,
+		q: 2
+	},
+	citrouille: {
+		n: "Citrouille",
+		e: "🎃",
+		seed: 100,
+		h: 20,
+		v: 320,
+		q: 1
+	}
+};
+for (const [k, c] of Object.entries(CROPS)) add$2({
+	k,
+	n: c.n,
+	e: c.e,
+	v: c.v,
+	cat: "recolte"
+});
+var plotsOf = (e) => 3 + (e.hlv || 0);
+/** avancement d'une culture, de 0 à 1 (arrosée : 30 % plus vite) */
+var grown = (W, p) => Math.min(1, (nowH$9(W) - p.t) / (CROPS[p.k].h * (p.w ? .7 : 1)));
+var RECIPES = [
+	{
+		k: "tarte",
+		n: "Tarte aux pommes",
+		e: "🥧",
+		v: 90,
+		need: {
+			pomme: 2,
+			ble: 1
+		}
+	},
+	{
+		k: "grillade",
+		n: "Poisson grillé",
+		e: "🍢",
+		v: 110,
+		need: {
+			truite: 1,
+			bois: 1
+		}
+	},
+	{
+		k: "soupe",
+		n: "Soupe du potager",
+		e: "🍲",
+		v: 260,
+		need: {
+			carotte: 1,
+			tomate: 1
+		}
+	},
+	{
+		k: "confiture",
+		n: "Confiture de fraises",
+		e: "🍯",
+		v: 300,
+		need: {
+			fraise: 2,
+			pomme: 1
+		}
+	},
+	{
+		k: "tourte",
+		n: "Tourte à la citrouille",
+		e: "🥮",
+		v: 560,
+		need: {
+			citrouille: 1,
+			ble: 1
+		}
+	},
+	{
+		k: "festin",
+		n: "Festin de l'archipel",
+		e: "🍽️",
+		v: 1200,
+		need: {
+			soupe: 1,
+			grillade: 1,
+			tarte: 1
+		}
+	}
+];
+for (const r of RECIPES) add$2({
+	k: r.k,
+	n: r.n,
+	e: r.e,
+	v: r.v,
+	cat: "plat"
+});
+var isDish = (k) => RECIPES.some((r) => r.k === k);
+var canCook = (e, r) => Object.entries(r.need).every(([k, n]) => (e.inv?.[k] || 0) >= n);
+var fed = (W, e) => (e.fed || 0) > nowH$9(W);
+var PETS = {
+	chick: {
+		n: "Poussin",
+		e: "🐥",
+		cost: 300
+	},
+	bunny: {
+		n: "Lapin",
+		e: "🐰",
+		cost: 500
+	},
+	pig: {
+		n: "Cochon",
+		e: "🐷",
+		cost: 600
+	},
+	cat: {
+		n: "Chat",
+		e: "🐱",
+		cost: 800
+	},
+	dog: {
+		n: "Chien",
+		e: "🐶",
+		cost: 800
+	},
+	fox: {
+		n: "Renard",
+		e: "🦊",
+		cost: 1500
+	},
+	parrot: {
+		n: "Perroquet",
+		e: "🦜",
+		cost: 1500
+	},
+	penguin: {
+		n: "Manchot",
+		e: "🐧",
+		cost: 2500
+	},
+	monkey: {
+		n: "Singe",
+		e: "🐒",
+		cost: 3e3
+	}
+};
+var PET_NAMES = [
+	"Rex",
+	"Mimi",
+	"Caramel",
+	"Pixel",
+	"Biscuit",
+	"Noisette",
+	"Flocon",
+	"Plume",
+	"Gribouille",
+	"Pépin",
+	"Tornade",
+	"Câlin"
+];
+var HORSE = 2e3;
+var CART = 1500;
+var RACE_AT = [
+	"Arènes",
+	"Grand-Place",
+	"Marché",
+	"Prairie",
+	"Bazar",
+	"Chalets"
+];
+var MEDALS = [
+	{
+		t: 20,
+		n: "or",
+		e: "🥇",
+		g: 300
+	},
+	{
+		t: 30,
+		n: "argent",
+		e: "🥈",
+		g: 150
+	},
+	{
+		t: 45,
+		n: "bronze",
+		e: "🥉",
+		g: 60
+	}
+];
+var STAGES = [
+	"Arènes",
+	"Taverne",
+	"Grand-Place",
+	"Plage",
+	"Jardins",
+	"Bazar"
+];
+var BANDS$1 = [
+	"Les Doublons Fous",
+	"Marée Haute",
+	"Les Copies Conformes",
+	"Phare Ouest",
+	"Givre & Sable",
+	"Les Sosies",
+	"Tambours de Rocnoir"
+];
+function concertOf(day, hour) {
+	if (hour < 20) return null;
+	const at = STAGES[day % STAGES.length];
+	return {
+		at,
+		band: BANDS$1[(day * 3 + 1) % BANDS$1.length],
+		place: PLACES.find((p) => p.n === at)
+	};
+}
+/** où vont les habitants un soir de concert (appelé par pickPlace) */
+function concertPull(day, hour, isl) {
+	const c = concertOf(day, hour);
+	return c && Math.random() < ((c.place.isl || 0) === isl ? .5 : .12) ? c.place : null;
+}
+setPull(concertPull);
+var TBETS = [
+	20,
+	50,
+	100
+];
+var BETS = TBETS;
+ACTIVITIES.push({
+	k: "garden",
+	l: "Potager",
+	e: "🌱",
+	cd: 0,
+	hidden: true,
+	when: (_c, e) => e.house !== void 0,
+	run: (W, e, _c, a) => {
+		e.garden ??= [];
+		if (a?.op === "plant") {
+			const c = CROPS[a.k];
+			if (!c) return no$12("Graine inconnue.");
+			if (e.garden.length >= plotsOf(e)) return no$12("Plus de place dans ton potager.");
+			if (e.gold < c.seed) return no$12(`Les graines coûtent ${money(c.seed)}.`);
+			e.gold -= c.seed;
+			e.garden.push({
+				k: a.k,
+				t: nowH$9(W)
+			});
+			return {
+				ok: true,
+				t: `🌱 ${c.n} plantée. Récolte dans ${c.h} h.`
+			};
+		}
+		if (a?.op === "water") {
+			let n = 0;
+			for (const p of e.garden) if (!p.w && grown(W, p) < 1) {
+				const g = grown(W, p);
+				p.w = true;
+				p.t = nowH$9(W) - g * CROPS[p.k].h * .7;
+				n++;
+			}
+			return n ? {
+				ok: true,
+				t: `💧 Tu arroses ${n} plant${n > 1 ? "s" : ""} : ils pousseront plus vite.`
+			} : no$12("Rien à arroser.");
+		}
+		if (a?.op === "harvest") {
+			const ripe = e.garden.filter((p) => grown(W, p) >= 1);
+			if (!ripe.length) return no$12("Rien n'est mûr.");
+			for (const p of ripe) addItem(e, p.k, CROPS[p.k].q);
+			e.garden = e.garden.filter((p) => grown(W, p) < 1);
+			return {
+				ok: true,
+				t: `🧺 Récolte : ${ripe.map((p) => CROPS[p.k].e.repeat(CROPS[p.k].q)).join(" ")}`
+			};
+		}
+		return no$12("Opération inconnue.");
+	}
+}, {
+	k: "cook",
+	l: "Cuisine",
+	e: "🍳",
+	cd: 0,
+	hidden: true,
+	when: () => true,
+	run: (W, e, _c, a) => {
+		if (a?.op === "make") {
+			const r = RECIPES.find((x) => x.k === a.k);
+			if (!r) return no$12("Recette inconnue.");
+			if (!canCook(e, r)) return no$12("Il te manque des ingrédients.");
+			for (const [k, n] of Object.entries(r.need)) addItem(e, k, -n);
+			addItem(e, r.k);
+			return {
+				ok: true,
+				t: `${r.e} Tu as préparé : ${r.n}.`
+			};
+		}
+		if (a?.op === "eat") {
+			if (!isDish(a.k) || !e.inv?.[a.k]) return no$12("Tu n'as pas ce plat.");
+			addItem(e, a.k, -1);
+			const h = Math.max(4, Math.round(ITEM[a.k].v / 40));
+			e.fed = Math.max(nowH$9(W), e.fed || 0) + h;
+			return {
+				ok: true,
+				t: `${ITEM[a.k].e} Délicieux ! En pleine forme pendant ${h} h : tes métiers rapportent 25 % de plus.`
+			};
+		}
+		if (a?.op === "sell") {
+			const it = ITEM[a.k];
+			if (!it || !["plat", "recolte"].includes(it.cat) || !e.inv?.[a.k]) return no$12("Tu n'en as pas.");
+			const n = e.inv[a.k];
+			addItem(e, a.k, -n);
+			e.gold += it.v * n;
+			return {
+				ok: true,
+				t: `${it.e} Vendu ${n > 1 ? "×" + n + " " : ""}pour ${money(it.v * n)}.`,
+				g: it.v * n
+			};
+		}
+		if (a?.op === "treat") {
+			const o = W.S.ents[a.to | 0];
+			if (!o || o.id === e.id || Math.hypot(o.x - e.x, o.z - e.z) > 8) return no$12("Approche-toi de la personne.");
+			const k = Object.keys(e.inv || {}).filter(isDish).sort((x, y) => ITEM[y].v - ITEM[x].v)[0];
+			if (!k) return no$12("Tu n'as aucun plat à offrir.");
+			addItem(e, k, -1);
+			const v = Math.min(25, 6 + Math.round(ITEM[k].v / 40));
+			W.addRel(o.id, e.id, v);
+			W.addRel(e.id, o.id, 3);
+			return {
+				ok: true,
+				t: `${ITEM[k].e} ${o.name} se régale : « Merci, c'est délicieux ! » (+${v})`,
+				ev: `a offert ${ITEM[k].n.toLowerCase()} à ${o.name}`
+			};
+		}
+		return no$12("Opération inconnue.");
+	}
+}, {
+	k: "pet",
+	l: "Refuge des animaux",
+	e: "🐾",
+	cd: 0,
+	ui: true,
+	at: [
+		"Ferme",
+		"Étable",
+		"Prairie",
+		"Bazar",
+		"Jardins"
+	],
+	run: (_W, e, _c, a) => {
+		if (a?.op === "adopt") {
+			const p = PETS[a.k];
+			if (!p) return no$12("Animal inconnu.");
+			if (e.pet) return no$12("Tu as déjà un compagnon.");
+			if (e.gold < p.cost) return no$12(`Il te faut ${money(p.cost)}.`);
+			e.gold -= p.cost;
+			e.pet = {
+				k: a.k,
+				n: pick$1(PET_NAMES)
+			};
+			return {
+				ok: true,
+				t: `${p.e} ${e.pet.n} t'adopte ! Il te suivra partout et te rapportera des trouvailles.`,
+				ev: `a adopté un ${p.n.toLowerCase()} nommé ${e.pet.n}`,
+				g: -p.cost
+			};
+		}
+		if (a?.op === "name") {
+			if (!e.pet) return no$12("Tu n'as pas de compagnon.");
+			const n = String(a.n || "").replace(/[^\p{L}\p{N} '-]/gu, "").trim().slice(0, 12);
+			if (!n) return no$12("Nom invalide.");
+			e.pet.n = n;
+			return {
+				ok: true,
+				t: `Ton compagnon s'appelle maintenant ${n}.`
+			};
+		}
+		if (a?.op === "free") {
+			if (!e.pet) return no$12("Tu n'as pas de compagnon.");
+			const n = e.pet.n;
+			delete e.pet;
+			return {
+				ok: true,
+				t: `${n} retourne au refuge.`
+			};
+		}
+		return no$12("Opération inconnue.");
+	}
+}, {
+	k: "stable",
+	l: "Écurie",
+	e: "🐴",
+	cd: 0,
+	ui: true,
+	at: [
+		"Étable",
+		"Ferme",
+		"Prairie"
+	],
+	run: (_W, e, _c, a) => {
+		if (a?.op === "horse") {
+			if (e.horse) return no$12("Tu as déjà un cheval.");
+			if (e.gold < 2e3) return no$12(`Un cheval coûte ${money(HORSE)}.`);
+			e.gold -= HORSE;
+			e.horse = true;
+			return {
+				ok: true,
+				t: "🐴 Tu as un cheval ! Le bouton de monture te fait galoper, plus vite qu'à vélo.",
+				ev: "a acheté un cheval",
+				g: -2e3
+			};
+		}
+		if (a?.op === "cart") {
+			if (!e.horse) return no$12("Il faut d'abord un cheval.");
+			if (e.cart) return no$12("Tu as déjà une charrette.");
+			if (e.gold < 1500) return no$12(`Une charrette coûte ${money(CART)}.`);
+			e.gold -= CART;
+			e.cart = true;
+			return {
+				ok: true,
+				t: "🛒 Charrette attelée : tu vends le contenu de ton sac 15 % plus cher.",
+				g: -1500
+			};
+		}
+		return no$12("Opération inconnue.");
+	}
+}, {
+	k: "race",
+	l: "Course contre la montre",
+	e: "🏁",
+	cd: 0,
+	ui: true,
+	at: RACE_AT,
+	run: (W, e, _c, a) => {
+		if (a?.op !== "finish") return no$12("Opération inconnue.");
+		const t = Math.round(+a.t * 10) / 10;
+		if (!isFinite(t) || t < 9 || t > 600) return no$12("Temps invalide.");
+		const S = W.S, h = Math.floor(nowH$9(W)), m = MEDALS.find((x) => t <= x.t), board = S.race ??= [];
+		const best = board.find((b) => b.id === e.id);
+		if (!best || t < best.t) {
+			if (best) best.t = t;
+			else board.push({
+				id: e.id,
+				t
+			});
+			board.sort((x, y) => x.t - y.t);
+			board.length = Math.min(board.length, 10);
+		}
+		const g = e.raceH === h ? 0 : m ? m.g : 20;
+		e.raceH = h;
+		e.gold += g;
+		const rec = board[0].id === e.id && board[0].t === t;
+		return {
+			ok: true,
+			t: `🏁 ${t.toFixed(1)} s${m ? ` : médaille ${m.e}` : ""}${g ? ` · prime de ${money(g)}` : " · prime déjà touchée cette heure-ci"}${rec ? " · RECORD de l'archipel !" : ""}`,
+			g,
+			ev: rec ? `bat le record de la course en ${t.toFixed(1)} s` : void 0
+		};
+	}
+}, {
+	k: "tavern",
+	l: "Jeux de taverne",
+	e: "🎯",
+	cd: 0,
+	ui: true,
+	at: [
+		"Taverne",
+		"Chalets",
+		"Quai",
+		"Manoir"
+	],
+	run: (W, e, _c, a) => {
+		const bet = BETS.includes(+a?.bet) ? +a.bet : 0;
+		if (!bet) return no$12("Mise inconnue.");
+		if (e.gold < bet) return no$12(`Il te faut ${money(bet)} pour jouer.`);
+		let win = 0, t = "";
+		if (a.g === "darts") {
+			e.xp ??= {};
+			const sk = Math.min(20, e.xp.darts || 0), d = [
+				0,
+				0,
+				0
+			].map(() => Math.min(60, Math.floor(Math.random() * 50 + sk * 1.2 + (Math.random() < .08 ? 30 : 0)))), s = d[0] + d[1] + d[2];
+			e.xp.darts = (e.xp.darts || 0) + 1;
+			win = s >= 110 ? bet * 3 : s >= 75 ? bet * 2 : 0;
+			t = `🎯 ${d.join(" + ")} = ${s} points.`;
+		} else if (a.g === "arm") {
+			const near = W.S.ents.filter((o) => o.id !== e.id && !isPlayer(o) && Math.hypot(o.x - e.x, o.z - e.z) < 25), o = near.length ? pick$1(near) : null, p = .42 + e.tr.agr * .2 - (o ? o.tr.agr * .1 : .05);
+			const ok = Math.random() < p;
+			win = ok ? bet * 2 : 0;
+			if (o) W.addRel(o.id, e.id, ok ? 2 : 1);
+			t = `💪 Bras de fer contre ${o ? o.name : "le patron"} : ${ok ? "tu plaques son poignet sur la table !" : "ton bras cède…"}`;
+		} else if (a.g === "pfc") {
+			const L = [
+				"pierre",
+				"feuille",
+				"ciseaux"
+			], E = {
+				pierre: "✊",
+				feuille: "✋",
+				ciseaux: "✌️"
+			}, me = L.includes(a.pick) ? a.pick : "pierre", o = pick$1(L), r = (L.indexOf(me) - L.indexOf(o) + 3) % 3;
+			win = r === 1 ? bet * 2 : r === 0 ? bet : 0;
+			t = `${E[me]} contre ${E[o]} : ${r === 1 ? "gagné" : r === 0 ? "égalité, mise rendue" : "perdu"}.`;
+		} else return no$12("Jeu inconnu.");
+		e.gold += win - bet;
+		return {
+			ok: true,
+			t: `${t} ${win > bet ? `Tu gagnes ${money(win - bet)} !` : win === bet ? "" : `Tu perds ${money(bet)}.`}`,
+			g: win - bet
+		};
+	}
+}, {
+	k: "call",
+	l: "Appeler",
+	e: "📞",
+	cd: 0,
+	hidden: true,
+	when: () => true,
+	run: (W, e, _c, a) => {
+		const o = W.S.ents[a?.to | 0];
+		if (!o || o.id === e.id) return no$12("Numéro inconnu.");
+		const rel = W.S.rel[o.id][e.id], h = Math.floor(nowH$9(W)), first = e.calls?.[o.id] !== h, mark = () => {
+			(e.calls ??= {})[o.id] = h;
+		};
+		if (a.op === "ring") {
+			if (rel < -40 && Math.random() < .7) return no$12(`${o.name} voit ton nom s'afficher… et ne décroche pas.`);
+			if (W.S.hour < 6 && Math.random() < .5) return no$12(`${o.name} dort à poings fermés. Rappelle plus tard.`);
+			return {
+				ok: true,
+				t: `Allô ? ${W.smsFrom(o.id, e.id)}`
+			};
+		}
+		if (a.op === "news") {
+			if (first) {
+				W.addRel(o.id, e.id, 2);
+				mark();
+			}
+			return {
+				ok: true,
+				t: W.smsReply(e.id, o.id, "Comment tu vas ? Quoi de neuf ?")
+			};
+		}
+		if (a.op === "sweet") {
+			if (first) {
+				W.addRel(o.id, e.id, rel > 15 ? 3 : -1);
+				mark();
+			}
+			return {
+				ok: true,
+				t: rel > 15 ? W.smsReply(e.id, o.id, "Tu me manques, je pense à toi") : "Euh… on se connaît à peine, non ?"
+			};
+		}
+		if (a.op === "meet") {
+			const d = Math.hypot(o.x - e.x, o.z - e.z);
+			if (rel < -10) return {
+				ok: true,
+				t: "Non merci, j'ai autre chose à faire."
+			};
+			if (d > 80 || o.jail) return {
+				ok: true,
+				t: "Je suis trop loin pour le moment. On se voit plus tard ?"
+			};
+			o.route = [];
+			o.tx = e.x + 1.2;
+			o.tz = e.z;
+			if (first) {
+				W.addRel(o.id, e.id, 1);
+				mark();
+			}
+			return {
+				ok: true,
+				t: `J'arrive ! Attends-moi ${placeOf(e.x, e.z).a}.`
+			};
+		}
+		return no$12("Opération inconnue.");
+	}
+}, {
+	k: "listen",
+	l: "Écouter le concert",
+	e: "🎶",
+	cd: 40,
+	when: (c, e) => {
+		const k = concertOf(c.day, c.hour);
+		return !!k && Math.hypot(k.place.x - e.x, k.place.z - e.z) < k.place.r + 6;
+	},
+	run: (W, e) => {
+		const around = W.S.ents.filter((o) => o.id !== e.id && !isPlayer(o) && Math.hypot(o.x - e.x, o.z - e.z) < 18).slice(0, 6);
+		for (const o of around) {
+			W.addRel(o.id, e.id, 2);
+			W.addRel(e.id, o.id, 1);
+		}
+		return {
+			ok: true,
+			t: `🎶 Tu danses avec la foule${around.length ? ` : ${around.length} habitant${around.length > 1 ? "s" : ""} t'apprécie${around.length > 1 ? "nt" : ""} un peu plus` : ""}.`
+		};
+	}
+}, {
+	k: "stage",
+	l: "Monter sur scène",
+	e: "🎤",
+	cd: 90,
+	when: (c, e) => {
+		const k = concertOf(c.day, c.hour);
+		return !!k && Math.hypot(k.place.x - e.x, k.place.z - e.z) < k.place.r + 6;
+	},
+	run: (W, e) => {
+		const fans = W.S.rel.filter((r, i) => i !== e.id && r[e.id] >= 30).length, crowd = W.S.ents.filter((o) => o.id !== e.id && Math.hypot(o.x - e.x, o.z - e.z) < 20).length, g = 30 + fans * 8 + crowd * 6 + Math.floor(Math.random() * 40);
+		e.gold += g;
+		return {
+			ok: true,
+			t: `🎤 Tu chantes devant ${crowd} personne${crowd > 1 ? "s" : ""} : ${money(g)} de pourboires !`,
+			ev: "est monté·e sur scène au concert",
+			g
+		};
+	}
+});
+for (const a of ACTIVITIES) ACT[a.k] = a;
+/** bien nourri : les métiers rapportent 25 % de plus */
+function installFun(W) {
+	const work = W.work.bind(W);
+	W.work = (id, job) => {
+		let g = work(id, job);
+		const e = W.S.ents[id];
+		if (g > 0 && fed(W, e)) {
+			const x = Math.round(g * .25);
+			e.gold += x;
+			g += x;
+		}
+		return g;
+	};
+}
+var FINDS = [
+	"coquillage",
+	"pomme",
+	"fleur",
+	"bois",
+	"piece",
+	"piece",
+	"perle",
+	"bague"
+];
+/** heure par heure : trouvailles des familiers, annonce du concert, potagers des habitants */
+function funTick(W) {
+	const S = W.S, h = Math.floor(nowH$9(W)), out = [];
+	if (S.funH === void 0) S.funH = h;
+	if (h <= S.funH) return out;
+	S.funH = h;
+	const hour = h % 24;
+	for (const e of S.ents) {
+		if (e.pet && Math.random() < .1) {
+			const k = pick$1(FINDS);
+			addItem(e, k);
+			if (isPlayer(e)) out.push({
+				t: `${PETS[e.pet.k]?.e || "🐾"} ${e.pet.n} t'a rapporté : ${ITEM[k].e} ${ITEM[k].n.toLowerCase()} !`,
+				to: e.id
+			});
+		}
+		const ripe = (e.garden || []).filter((p) => !p.told && grown(W, p) >= 1);
+		for (const p of ripe) p.told = true;
+		if (isPlayer(e) && ripe.length) out.push({
+			t: "🧺 Ton potager est prêt à être récolté !",
+			to: e.id
+		});
+	}
+	if (hour === 20) {
+		const c = concertOf(S.day, 20);
+		out.push({
+			t: `🎶 Concert ce soir ${c.place.a} : ${c.band} jouent jusqu'à minuit !`,
+			all: true
+		});
+	}
+	return out;
+}
+// src/sim/house2.ts
+var no$11 = (t) => ({
+	ok: false,
+	t
+});
+var tH$1 = (W) => W.S.day * 24 + W.S.hour;
+var pick = (a) => a[Math.floor(Math.random() * a.length)];
+var atDoor = (e, o, r = 5) => o.house !== void 0 && Math.hypot(doorAt(o.house).x - e.x, doorAt(o.house).z - e.z) < r;
+var INFURN = {
+	lit: {
+		n: "Lit douillet",
+		e: "🛏️",
+		cost: 300,
+		p: 3,
+		w: 2,
+		d: 2
+	},
+	canape: {
+		n: "Canapé",
+		e: "🛋️",
+		cost: 250,
+		p: 3,
+		w: 2,
+		d: 1
+	},
+	table: {
+		n: "Table à manger",
+		e: "🍽️",
+		cost: 200,
+		p: 2,
+		w: 2,
+		d: 2
+	},
+	chaise: {
+		n: "Chaise",
+		e: "🪑",
+		cost: 60,
+		p: 1,
+		w: 1,
+		d: 1
+	},
+	tapis: {
+		n: "Tapis",
+		e: "🟥",
+		cost: 120,
+		p: 1,
+		w: 2,
+		d: 2
+	},
+	lampe: {
+		n: "Lampadaire",
+		e: "💡",
+		cost: 90,
+		p: 1,
+		w: 1,
+		d: 1
+	},
+	plante: {
+		n: "Plante verte",
+		e: "🪴",
+		cost: 50,
+		p: 1,
+		w: 1,
+		d: 1
+	},
+	biblio: {
+		n: "Bibliothèque",
+		e: "📚",
+		cost: 220,
+		p: 3,
+		w: 2,
+		d: 1
+	},
+	tv: {
+		n: "Télévision",
+		e: "📺",
+		cost: 400,
+		p: 4,
+		w: 2,
+		d: 1
+	},
+	cuisine: {
+		n: "Cuisinière",
+		e: "🍳",
+		cost: 350,
+		p: 3,
+		w: 2,
+		d: 1
+	},
+	frigo: {
+		n: "Frigo",
+		e: "🧊",
+		cost: 300,
+		p: 2,
+		w: 1,
+		d: 1
+	},
+	baignoire: {
+		n: "Baignoire",
+		e: "🛁",
+		cost: 600,
+		p: 5,
+		w: 2,
+		d: 1
+	},
+	panier: {
+		n: "Panier pour animal",
+		e: "🧺",
+		cost: 80,
+		p: 1,
+		w: 1,
+		d: 1
+	},
+	tableau: {
+		n: "Tableau",
+		e: "🖼️",
+		cost: 150,
+		p: 2,
+		w: 1,
+		d: 1
+	},
+	aquarium: {
+		n: "Aquarium",
+		e: "🐠",
+		cost: 700,
+		p: 6,
+		w: 2,
+		d: 1
+	},
+	cheminee: {
+		n: "Cheminée",
+		e: "🔥",
+		cost: 900,
+		p: 8,
+		w: 2,
+		d: 1
+	},
+	vitrine: {
+		n: "Vitrine de collection",
+		e: "🏺",
+		cost: 500,
+		p: 4,
+		w: 2,
+		d: 1
+	},
+	jukebox: {
+		n: "Juke-box",
+		e: "🎶",
+		cost: 800,
+		p: 6,
+		w: 1,
+		d: 1
+	},
+	arcade: {
+		n: "Borne d'arcade",
+		e: "🕹️",
+		cost: 1e3,
+		p: 7,
+		w: 1,
+		d: 1
+	},
+	piano: {
+		n: "Piano",
+		e: "🎹",
+		cost: 1500,
+		p: 10,
+		w: 2,
+		d: 1
+	}
+};
+var gridOf = (e) => ({
+	w: 6 + (e.hlv || 0) + (e.ext?.includes("etage") ? 2 : 0),
+	d: 5 + (e.hlv || 0) + (e.ext?.includes("veranda") ? 2 : 0)
+});
+var innMax = (e) => 8 + 3 * (e.hlv || 0) + (e.ext?.includes("etage") ? 4 : 0) + (e.ext?.includes("veranda") ? 2 : 0);
+var sizeOf = (k, r) => {
+	const f = INFURN[k];
+	return r % 2 ? [f.d, f.w] : [f.w, f.d];
+};
+/** la case est-elle libre pour ce meuble (en ignorant le meuble numéro skip) ? Les tapis se posent sous les meubles. */
+function fits(e, L, k, x, y, r, skip = -1) {
+	const G = gridOf(e), [w, d] = sizeOf(k, r);
+	if (x < 0 || y < 0 || x + w > G.w || y + d > G.d) return false;
+	if (k === "tapis") return true;
+	return L.every(([k2, x2, y2, r2], i) => {
+		if (i === skip || k2 === "tapis" || !INFURN[k2]) return true;
+		const [w2, d2] = sizeOf(k2, r2);
+		return x + w <= x2 || x2 + w2 <= x || y + d <= y2 || y2 + d2 <= y;
+	});
+}
+function freeSpot(e, L, k) {
+	const G = gridOf(e);
+	for (let y = 0; y < G.d; y++) for (let x = 0; x < G.w; x++) for (const r of [0, 1]) if (fits(e, L, k, x, y, r)) return [
+		x,
+		y,
+		r
+	];
+	return null;
+}
+/** les habitants ont un intérieur déjà meublé, toujours le même */
+function innOf(e) {
+	if (e.inn || isPlayer(e)) return e.inn || [];
+	const keys = Object.keys(INFURN), L = [], fake = {
+		...e,
+		inn: L
+	};
+	let s = e.id * 9301 + 49297;
+	for (const k of [
+		"lit",
+		"table",
+		"chaise",
+		"plante"
+	]) {
+		const p = freeSpot(fake, L, k);
+		if (p) L.push([
+			k,
+			p[0],
+			p[1],
+			p[2]
+		]);
+	}
+	for (let i = 0; i < 3; i++) {
+		s = (s * 9301 + 49297) % 233280;
+		const k = keys[s % keys.length];
+		const p = freeSpot(fake, L, k);
+		if (p && k !== "panier") L.push([
+			k,
+			p[0],
+			p[1],
+			p[2]
+		]);
+	}
+	return L;
+}
+var FENCES = [
+	{
+		n: "Aucune",
+		c: 0
+	},
+	{
+		n: "Barrière en bois",
+		c: 150
+	},
+	{
+		n: "Palissade blanche",
+		c: 250
+	},
+	{
+		n: "Haie taillée",
+		c: 300
+	},
+	{
+		n: "Grille en fer",
+		c: 600
+	}
+];
+var PATHS = [
+	{
+		n: "Herbe",
+		c: 0
+	},
+	{
+		n: "Dalles de pierre",
+		c: 120
+	},
+	{
+		n: "Gravier",
+		c: 80
+	},
+	{
+		n: "Briques",
+		c: 200
+	}
+];
+var TREES = [
+	{
+		n: "Aucun",
+		c: 0
+	},
+	{
+		n: "Pommier",
+		c: 300
+	},
+	{
+		n: "Cerisier en fleurs",
+		c: 450
+	},
+	{
+		n: "Palmier",
+		c: 400
+	}
+];
+var LITES = [
+	{
+		n: "Chaleureux",
+		c: "#ffd9a0",
+		cost: 0
+	},
+	{
+		n: "Lumière du jour",
+		c: "#e8f2ff",
+		cost: 50
+	},
+	{
+		n: "Tamisé",
+		c: "#c98a5a",
+		cost: 80
+	},
+	{
+		n: "Bougies",
+		c: "#ffb257",
+		cost: 120
+	},
+	{
+		n: "Néon rose",
+		c: "#ff6fd0",
+		cost: 300
+	},
+	{
+		n: "Disco",
+		c: "#7d7dff",
+		cost: 600
+	}
+];
+var PLANS = {
+	veranda: {
+		n: "Véranda",
+		e: "🌿",
+		cost: 1500,
+		d: "Une pièce vitrée de plus : deux rangées de cases."
+	},
+	etage: {
+		n: "Étage en tourelle",
+		e: "🏰",
+		cost: 2500,
+		d: "Une tourelle à un étage : deux colonnes de cases et 4 meubles de plus.",
+		lv: 1
+	},
+	piscine: {
+		n: "Piscine",
+		e: "🏊",
+		cost: 2e3,
+		d: "Une piscine dans le jardin. Les voisins adorent (prestige +12)."
+	},
+	cave: {
+		n: "Cave voûtée",
+		e: "🍷",
+		cost: 1200,
+		d: "Pour exposer ta collection d'objets rares."
+	}
+};
+var cellarValue = (e) => Object.entries(e.cellar || {}).reduce((a, [k, n]) => a + (ITEM[k]?.v || 0) * n, 0);
+var cellarN = (e) => Object.values(e.cellar || {}).reduce((a, b) => a + b, 0);
+/** prestige ajouté par la maison 2.0 */
+var prestige2 = (e) => innOf(e).reduce((a, [k]) => a + (INFURN[k]?.p || 0), 0) + (e.ext?.includes("piscine") ? 12 : 0) + (e.ext?.length || 0) * 3 + (e.yard?.f ? 2 : 0) + (e.yard?.t ? 3 : 0) + (e.yard?.fl || 0) + Math.floor(cellarValue(e) / 300);
+var matesMax = (e) => 1 + ((e.hlv || 0) >= 2 ? 1 : 0) + (e.ext?.includes("etage") ? 1 : 0);
+/** maison où dort quelqu'un : la sienne, ou celle de son colocataire */
+var homeLot = (W, e) => {
+	return (e.roomOf !== void 0 ? W.S.ents[e.roomOf]?.house : void 0) ?? e.house;
+};
+var partyOf = (W, id) => {
+	const p = W.S.party?.[id];
+	return p && p.u > tH$1(W) ? p : null;
+};
+var RING_CD = .5;
+var logBell = (o, n, W, g) => {
+	(o.bell ??= []).unshift({
+		n,
+		d: W.S.day,
+		h: Math.floor(W.S.hour),
+		g
+	});
+	o.bell.length = Math.min(o.bell.length, 8);
+};
+/** qui se trouve à l'intérieur de la maison de o (pour l'affichage) */
+function insideOf(W, o, me) {
+	const S = W.S, out = [], night = S.hour < 7 || S.hour >= 22;
+	if (atDoor(o, o, 7) || night && !isPlayer(o)) out.push(o);
+	for (const id of o.mates || []) {
+		const m = S.ents[id];
+		if (m && (atDoor(m, o, 7) || night)) out.push(m);
+	}
+	const p = partyOf(W, o.id);
+	if (p) for (const id of p.g) {
+		const g = S.ents[id];
+		if (g && !out.includes(g)) out.push(g);
+	}
+	return out.filter((x) => x !== me).slice(0, 12);
+}
+ACTIVITIES.push({
+	k: "house",
+	l: "Maison 2.0",
+	e: "🏡",
+	cd: 0,
+	hidden: true,
+	when: () => true,
+	run: (W, e, c, a) => {
+		const op = a?.op, S = W.S;
+		if (op === "ring") {
+			const o = S.ents[a.to | 0];
+			if (!o || o.id === e.id || o.house === void 0) return no$11("Personne n'habite ici.");
+			if (!atDoor(e, o)) return no$11("Approche-toi de sa porte pour sonner.");
+			if ((e.ringH || 0) > tH$1(W)) return no$11("Tu viens de sonner : patiente un peu.");
+			e.ringH = tH$1(W) + RING_CD;
+			const night = c.hour < 7 || c.hour >= 23;
+			logBell(o, e.name, W);
+			if (isPlayer(o) && !away(W, o)) return {
+				ok: true,
+				t: `🔔 Ding-dong ! ${o.name} est prévenu·e que tu sonnes.`
+			};
+			if (night) {
+				W.addRel(o.id, e.id, -2);
+				return {
+					ok: true,
+					t: `🔔 Ding-dong… à cette heure-ci ? ${o.name} grogne derrière la porte. (-2 relation)`
+				};
+			}
+			W.addRel(o.id, e.id, 2);
+			W.addRel(e.id, o.id, 1);
+			return {
+				ok: true,
+				t: isPlayer(o) ? `🔔 Le Double de ${o.name} t'ouvre et te sert un thé. Il lui dira que tu es passé·e.` : `🔔 ${o.name} t'ouvre, tout sourire : « Entre donc ! »`
+			};
+		}
+		if (op === "join") {
+			const o = S.ents[a.to | 0], p = o && partyOf(W, o.id);
+			if (!o || !p) return no$11("Il n'y a pas de fête ici.");
+			if (!atDoor(e, o, 7)) return no$11("Va devant sa porte pour entrer.");
+			if (p.g.includes(e.id) || o.id === e.id) return {
+				ok: true,
+				t: "🎉 Tu es déjà dans la fête !"
+			};
+			p.g.push(e.id);
+			W.addRel(o.id, e.id, 3);
+			W.addRel(e.id, o.id, 3);
+			e.mood = Math.min(100, (e.mood || 0) + 12);
+			return {
+				ok: true,
+				t: `🎉 Tu entres dans la fête de ${o.name} ! La musique est forte et l'ambiance au top.`,
+				ev: `danse à la fête de ${o.name}`
+			};
+		}
+		if (op === "mateok") {
+			const o = S.ents[a.from | 0];
+			if (!o || e.mateInv !== o.id) return no$11("Pas d'invitation.");
+			delete e.mateInv;
+			if (e.roomOf !== void 0) return no$11("Tu habites déjà en colocation.");
+			if ((o.mates?.length || 0) >= matesMax(o)) return no$11("Plus de chambre libre chez elle ou lui.");
+			(o.mates ??= []).push(e.id);
+			e.roomOf = o.id;
+			return {
+				ok: true,
+				t: `🏡 Tu emménages chez ${o.name} ! Vous partagez la maison.`,
+				ev: `emménage en colocation chez ${o.name}`
+			};
+		}
+		if (op === "mateno") {
+			delete e.mateInv;
+			return {
+				ok: true,
+				t: "Invitation déclinée."
+			};
+		}
+		if (op === "leave") {
+			const o = e.roomOf !== void 0 ? S.ents[e.roomOf] : null;
+			if (!o) return no$11("Tu n'es pas en colocation.");
+			o.mates = (o.mates || []).filter((i) => i !== e.id);
+			delete e.roomOf;
+			return {
+				ok: true,
+				t: `📦 Tu quittes la colocation chez ${o.name}.`
+			};
+		}
+		if (e.house === void 0) return no$11("Tu n'as pas encore de maison.");
+		e.inn ??= [];
+		if (op === "buy") {
+			const f = INFURN[a.k];
+			if (!f) return no$11("Meuble inconnu.");
+			if (e.inn.length >= innMax(e)) return no$11("Ta maison est pleine : agrandis-la ou fais appel à l'architecte.");
+			if (e.gold < f.cost) return no$11(`Il te faut ${money(f.cost)}.`);
+			const p = freeSpot(e, e.inn, a.k);
+			if (!p) return no$11("Plus de place libre pour ce meuble : range ou déplace quelque chose.");
+			e.gold -= f.cost;
+			e.inn.push([
+				a.k,
+				p[0],
+				p[1],
+				p[2]
+			]);
+			return {
+				ok: true,
+				g: -f.cost,
+				t: `${f.e} ${f.n} livré·e ! Entre chez toi (🏠 Entrer) pour le placer où tu veux.`
+			};
+		}
+		if (op === "mv") {
+			const i = a.i | 0, it = e.inn[i];
+			if (!it) return no$11("Meuble introuvable.");
+			const x = a.x | 0, y = a.y | 0, r = ((a.r | 0) % 4 + 4) % 4;
+			if (!fits(e, e.inn, it[0], x, y, r, i)) return no$11("Ça ne rentre pas ici.");
+			e.inn[i] = [
+				it[0],
+				x,
+				y,
+				r
+			];
+			return {
+				ok: true,
+				t: ""
+			};
+		}
+		if (op === "rm") {
+			const i = a.i | 0, it = e.inn[i];
+			if (!it) return no$11("Meuble introuvable.");
+			const f = INFURN[it[0]], v = Math.round((f?.cost || 0) / 2);
+			e.inn.splice(i, 1);
+			e.gold += v;
+			return {
+				ok: true,
+				g: v,
+				t: `${f?.e || ""} Revendu pour ${money(v)}.`
+			};
+		}
+		if (op === "lite") {
+			const L = LITES[a.c | 0];
+			if (!L) return no$11("Éclairage inconnu.");
+			if ((e.lite ?? 0) === (a.c | 0)) return {
+				ok: true,
+				t: ""
+			};
+			if (e.gold < L.cost) return no$11(`Il te faut ${money(L.cost)}.`);
+			e.gold -= L.cost;
+			e.lite = a.c | 0;
+			return {
+				ok: true,
+				g: -L.cost,
+				t: `💡 Nouvelle ambiance : ${L.n.toLowerCase()}.`
+			};
+		}
+		if (op === "yard") {
+			e.yard ??= {};
+			const key = String(a.k), v = a.v | 0, Y = e.yard;
+			const table = {
+				f: FENCES,
+				p: PATHS,
+				t: TREES
+			};
+			let cost = 0, label = "";
+			if (table[key]) {
+				const o = table[key][v];
+				if (!o) return no$11("Choix inconnu.");
+				cost = o.c;
+				label = o.n;
+			} else if (key === "fl") {
+				if (v < 0 || v > 3) return no$11("Choix inconnu.");
+				cost = v > (Y.fl || 0) ? (v - (Y.fl || 0)) * 120 : 0;
+				label = `${v} massif${v > 1 ? "s" : ""} de fleurs`;
+			} else if (key === "gl") {
+				cost = v && !Y.gl ? 250 : 0;
+				label = v ? "guirlande lumineuse" : "sans guirlande";
+			} else if (key === "bell") {
+				cost = v && !Y.bell ? 100 : 0;
+				label = "sonnette dorée";
+			} else return no$11("Choix inconnu.");
+			if ((Y[key] || 0) === v) return {
+				ok: true,
+				t: ""
+			};
+			if (e.gold < cost) return no$11(`Il te faut ${money(cost)}.`);
+			e.gold -= cost;
+			Y[key] = v;
+			return {
+				ok: true,
+				g: -cost,
+				t: `🌳 Jardin : ${label.toLowerCase()}.`
+			};
+		}
+		if (op === "plan") {
+			const P = PLANS[a.k];
+			if (!P) return no$11("Plan inconnu.");
+			e.ext ??= [];
+			if (e.ext.includes(a.k)) return no$11("C'est déjà construit.");
+			if ((P.lv || 0) > (e.hlv || 0)) return no$11("Il faut d'abord agrandir ta cabane en maison.");
+			if (e.gold < P.cost) return no$11(`Il te faut ${money(P.cost)}.`);
+			e.gold -= P.cost;
+			e.ext.push(a.k);
+			return {
+				ok: true,
+				g: -P.cost,
+				t: `📐 L'architecte a fini : ${P.e} ${P.n} !`,
+				ev: `fait construire une ${P.n.toLowerCase()} chez elle ou lui`
+			};
+		}
+		if (op === "store" || op === "take") {
+			if (!e.ext?.includes("cave")) return no$11("Il te faut une cave (plans d'architecte).");
+			const k = String(a.k);
+			if (!ITEM[k]) return no$11("Objet inconnu.");
+			e.cellar ??= {};
+			if (op === "store") {
+				if ((e.inv?.[k] || 0) < 1) return no$11("Tu n'en as pas sur toi.");
+				if (cellarN(e) >= 40) return no$11(`La cave est pleine (40 objets).`);
+				addItem(e, k, -1);
+				e.cellar[k] = (e.cellar[k] || 0) + 1;
+				return {
+					ok: true,
+					t: `🍷 ${ITEM[k].e} ${ITEM[k].n} rangé·e dans ta cave.`
+				};
+			}
+			if ((e.cellar[k] || 0) < 1) return no$11("Pas dans ta cave.");
+			e.cellar[k]--;
+			if (!e.cellar[k]) delete e.cellar[k];
+			addItem(e, k);
+			return {
+				ok: true,
+				t: `${ITEM[k].e} ${ITEM[k].n} repris·e.`
+			};
+		}
+		if (op === "petHome") {
+			if (!e.pet) return no$11("Tu n'as pas de compagnon.");
+			e.pet.h = !e.pet.h;
+			return {
+				ok: true,
+				t: e.pet.h ? `🏡 ${e.pet.n} reste à la maison et garde le jardin.` : `🐾 ${e.pet.n} te suit de nouveau partout.`
+			};
+		}
+		if (op === "feed") {
+			if (!e.pet) return no$11("Tu n'as pas de compagnon.");
+			if (!atDoor(e, e, 7)) return no$11("Rentre chez toi pour le nourrir.");
+			if (e.gold < 10) return no$11(`La gamelle coûte ${money(10)}.`);
+			e.gold -= 10;
+			e.pet.j = Math.min(100, (e.pet.j ?? 60) + 40);
+			return {
+				ok: true,
+				g: -10,
+				t: `🥣 ${e.pet.n} se régale et te fait la fête !`
+			};
+		}
+		if (op === "mate") {
+			const o = S.ents[a.to | 0];
+			if (!o || o.id === e.id) return no$11("Choisis quelqu'un.");
+			if ((e.mates?.length || 0) >= matesMax(e)) return no$11("Plus de chambre libre : agrandis ta maison.");
+			if (o.roomOf !== void 0 || o.mates?.length) return no$11(`${o.name} vit déjà en colocation.`);
+			if ((S.rel[o.id]?.[e.id] || 0) < 40) return no$11(`${o.name} ne te connaît pas assez (il faut une relation de 40).`);
+			if (isPlayer(o)) {
+				o.mateInv = e.id;
+				return {
+					ok: true,
+					t: `📨 Invitation envoyée à ${o.name}. Elle ou il peut accepter depuis sa maison.`
+				};
+			}
+			(e.mates ??= []).push(o.id);
+			o.roomOf = e.id;
+			return {
+				ok: true,
+				t: `🏡 ${o.name} emménage chez toi ! Il ou elle paiera ${money(10)} de loyer chaque matin.`,
+				ev: `accueille ${o.name} en colocation`
+			};
+		}
+		if (op === "evict") {
+			const o = S.ents[a.to | 0];
+			if (!o || !e.mates?.includes(o.id)) return no$11("Pas ton colocataire.");
+			e.mates = e.mates.filter((i) => i !== o.id);
+			delete o.roomOf;
+			W.addRel(o.id, e.id, -5);
+			return {
+				ok: true,
+				t: `📦 ${o.name} déménage.`
+			};
+		}
+		if (op === "party") {
+			if (partyOf(W, e.id)) return no$11("La fête bat déjà son plein !");
+			if (!atDoor(e, e, 7)) return no$11("Organise la fête devant chez toi.");
+			if (e.gold < 200) return no$11(`Une fête coûte ${money(200)} (boissons et musique).`);
+			e.gold -= 200;
+			S.party ??= {};
+			const p = {
+				u: tH$1(W) + 3,
+				g: []
+			};
+			S.party[e.id] = p;
+			e.parties = (e.parties || 0) + 1;
+			const d = doorAt(e.house);
+			let n = 0;
+			const fr = S.ents.filter((o) => o.id !== e.id && (S.rel[o.id]?.[e.id] || 0) >= 20).sort((x, y) => S.rel[y.id][e.id] - S.rel[x.id][e.id]);
+			for (const o of fr) {
+				if (n >= 8) break;
+				if (isPlayer(o) || o.goto || o.lead) continue;
+				o.goto = {
+					x: d.x + (Math.random() - .5) * 5,
+					z: d.z + 1 + Math.random() * 3,
+					until: p.u,
+					n: "Fête",
+					a: `chez ${e.name}`
+				};
+				o.route = [];
+				p.g.push(o.id);
+				n++;
+			}
+			return {
+				ok: true,
+				g: -200,
+				t: `🎉 C'est la fête chez toi pour 3 heures ! ${n} ami${n > 1 ? "s" : ""} arrive${n > 1 ? "nt" : ""}, et tes amis joueurs ont reçu un SMS d'invitation.`,
+				ev: "organise une fête chez elle ou lui : tout le monde est invité !"
+			};
+		}
+		return no$11("Opération inconnue.");
+	}
+});
+for (const a of ACTIVITIES) ACT[a.k] = a;
+setPrestige2(prestige2);
+var invTold = /* @__PURE__ */ new Set();
+/** chaque heure : loyers, fêtes qui se terminent, invitations par SMS, animaux, visiteurs qui sonnent */
+function houseTick(W) {
+	const S = W.S, out = [], h = Math.floor(tH$1(W));
+	if (S.houseH === void 0) S.houseH = h - 1;
+	if (h <= S.houseH) return out;
+	S.houseH = h;
+	const hour = Math.floor(S.hour);
+	for (const [k, p] of Object.entries(S.party || {})) {
+		const host = S.ents[+k];
+		if (!host) {
+			delete S.party[+k];
+			continue;
+		}
+		if (p.u <= tH$1(W)) {
+			for (const id of p.g) {
+				W.addRel(id, host.id, 3);
+				W.addRel(host.id, id, 2);
+				const g = S.ents[id];
+				if (g?.goto?.n === "Fête") delete g.goto;
+			}
+			if (isPlayer(host)) out.push({
+				t: `🎉 Ta fête est finie : ${p.g.length} invité${p.g.length > 1 ? "s" : ""}. Tout le monde t'apprécie un peu plus.`,
+				to: host.id
+			});
+			delete S.party[+k];
+			continue;
+		}
+		if (p.u - tH$1(W) > 1.99) {
+			for (const o of S.ents) if (isPlayer(o) && o.id !== host.id && !away(W, o) && (S.rel[o.id]?.[host.id] || 0) >= 20) out.push({
+				t: `📱 SMS de ${host.name} : « Fête chez moi, là maintenant ! Viens ! 🎉 » (🏠 dans son profil pour y aller)`,
+				to: o.id
+			});
+		}
+	}
+	for (const e of S.ents) {
+		if (e.mateInv !== void 0 && isPlayer(e) && !invTold.has(e.id * 1e4 + e.mateInv)) {
+			invTold.add(e.id * 1e4 + e.mateInv);
+			const o = S.ents[e.mateInv];
+			if (o) out.push({
+				t: `📨 ${o.name} te propose d'emménager chez elle ou lui. Réponds dans 🏠 Ma maison, onglet Vie.`,
+				to: e.id
+			});
+		}
+		if (hour === 8 && e.mates?.length) for (const id of e.mates) {
+			const m = S.ents[id];
+			if (!m) continue;
+			W.addRel(id, e.id, 2);
+			W.addRel(e.id, id, 2);
+			const r = Math.min(10, m.gold);
+			m.gold -= r;
+			e.gold += r;
+		}
+		if (e.pet) {
+			e.pet.j = Math.max(0, (e.pet.j ?? 60) - 2 + (e.pet.h && innOf(e).some(([k]) => k === "panier") ? 1 : 0));
+			if (e.pet.h && (e.pet.j || 0) > 60 && Math.random() < .06) {
+				const k = pick([
+					"fleur",
+					"champi",
+					"baie",
+					"coquillage"
+				].filter((x) => ITEM[x]));
+				if (k) {
+					addItem(e, k);
+					if (isPlayer(e)) out.push({
+						t: `${PETS[e.pet.k]?.e || "🐾"} ${e.pet.n} a déterré ${ITEM[k].e} ${ITEM[k].n.toLowerCase()} dans le jardin !`,
+						to: e.id
+					});
+				}
+			}
+			if (isPlayer(e) && e.pet.j === 20) out.push({
+				t: `${PETS[e.pet.k]?.e || "🐾"} ${e.pet.n} a faim : passe le nourrir à la maison (🏠 Ma maison).`,
+				to: e.id
+			});
+		}
+		if (isPlayer(e) && e.house !== void 0 && hour >= 10 && hour <= 19 && Math.random() < .05) {
+			const fr = S.ents.filter((o) => !isPlayer(o) && o.id !== e.id && (S.rel[o.id]?.[e.id] || 0) >= 25);
+			const o = fr.length ? pick(fr) : null;
+			if (o) {
+				const gift = Math.random() < .4 ? pick([
+					"fleur",
+					"baie",
+					"pomme",
+					"champi"
+				].filter((x) => ITEM[x])) : void 0;
+				if (gift) addItem(e, gift);
+				logBell(e, o.name, W, gift);
+				W.addRel(o.id, e.id, 1);
+				out.push({
+					t: `🔔 ${o.name} a sonné chez toi${away(W, e) ? " et ton Double a ouvert" : ""}${gift ? ` : ${ITEM[gift].e} un petit cadeau t'attend` : ""}.`,
+					to: e.id
+				});
+			}
+		}
+	}
+	return out;
+}
+// src/render/interior.ts
+var box$2 = (w, h, d) => new BoxGeometry(w, h, d);
+var cyl$1 = (a, b, h, n = 12) => new CylinderGeometry(a, b, h, n);
+var sph$1 = (r) => new SphereGeometry(r, 12, 9);
+var WOOD = "#8a5a33";
+var DARK = "#5d4037";
+var LIGHT = "#c9a27a";
+/** un meuble d'intérieur : origine au centre de son emprise, w selon x et d selon z, le dos vers -z */
+function inMesh(k, col) {
+	const g = new Group(), f = INFURN[k] || {
+		w: 1,
+		d: 1
+	}, W = f.w * .92, D = f.d * .92;
+	switch (k) {
+		case "lit":
+			g.add(part(box$2(W, .35, D), WOOD, 0, .18), part(box$2(W - .1, .18, D - .15), "#f4f1ea", 0, .44, .03), part(box$2(W - .14, .1, D * .55), col, 0, .56, .3), part(box$2(.6, .12, .32), "#ffffff", -.4, .58, -.6), part(box$2(.6, .12, .32), "#ffffff", .4, .58, -.6), part(box$2(W, .8, .1), DARK, 0, .5, -D / 2 + .05));
+			break;
+		case "canape":
+			g.add(part(box$2(W, .4, D * .8), col, 0, .2, .05), part(box$2(W, .55, .22), col, 0, .5, -D / 2 + .13), part(box$2(.2, .5, D * .8), col, -W / 2 + .1, .35, .05), part(box$2(.2, .5, D * .8), col, W / 2 - .1, .35, .05), part(box$2(.5, .14, .4), "#ffffff", -.45, .47, .05), part(box$2(.5, .14, .4), "#ffffff", .45, .47, .05));
+			break;
+		case "table":
+			g.add(part(box$2(W * .85, .08, D * .7), LIGHT, 0, .72));
+			for (const sx of [-1, 1]) for (const sz of [-1, 1]) g.add(part(box$2(.08, .7, .08), WOOD, sx * W * .36, .35, sz * D * .28));
+			g.add(part(cyl$1(.08, .06, .2, 10), "#ffffff", 0, .86), part(sph$1(.09), "#ff6f91", 0, 1));
+			break;
+		case "chaise":
+			g.add(part(box$2(.45, .06, .45), LIGHT, 0, .45), part(box$2(.45, .5, .06), LIGHT, 0, .72, -.2));
+			for (const sx of [-1, 1]) for (const sz of [-1, 1]) g.add(part(box$2(.05, .45, .05), WOOD, sx * .19, .22, sz * .19));
+			break;
+		case "tapis":
+			g.add(part(box$2(W, .03, D), col, 0, .015), part(box$2(W * .7, .035, D * .7), "#f4d35e", 0, .02));
+			break;
+		case "lampe":
+			g.add(part(cyl$1(.18, .2, .05, 12), DARK, 0, .03), part(cyl$1(.03, .03, 1.5, 8), DARK, 0, .78), part(cyl$1(.18, .28, .3, 12), "#fff3d6", 0, 1.55, 0, .9));
+			break;
+		case "plante":
+			g.add(part(cyl$1(.2, .15, .35, 12), "#c8643c", 0, .18), part(sph$1(.28), "#3f8f4a", 0, .6), part(sph$1(.2), "#4caf50", .12, .8, .05), part(sph$1(.17), "#4caf50", -.12, .78, -.06));
+			break;
+		case "biblio": {
+			g.add(part(box$2(W, 1.8, .4), WOOD, 0, .9, -D / 2 + .2));
+			const C = [
+				"#e2574c",
+				"#4aa3df",
+				"#f4d35e",
+				"#5fbf6a",
+				"#8e6fd8"
+			];
+			for (let r = 0; r < 4; r++) for (let i = 0; i < 7; i++) g.add(part(box$2(.12, .32, .26), C[(i + r * 3) % 5], -W / 2 + .2 + i * (W - .4) / 6, .25 + r * .44, -D / 2 + .24));
+			break;
+		}
+		case "tv":
+			g.add(part(box$2(W * .8, .45, .4), DARK, 0, .23, -D / 2 + .22), part(box$2(W * .85, .7, .06), "#111111", 0, .95, -D / 2 + .2), part(box$2(W * .78, .6, .02), "#3a6ea5", 0, .95, -D / 2 + .24, .6));
+			break;
+		case "cuisine":
+			g.add(part(box$2(W, .9, .6), "#e8e4dc", 0, .45, -D / 2 + .3), part(box$2(W, .05, .62), "#3a3a3a", 0, .92, -D / 2 + .3), part(cyl$1(.14, .14, .03, 14), "#222222", -.4, .95, -D / 2 + .3), part(cyl$1(.14, .14, .03, 14), "#222222", .1, .95, -D / 2 + .3), part(box$2(.5, .3, .02), "#222222", -.3, .5, -D / 2 + .61), part(cyl$1(.13, .1, .18, 12), "#d0d0d0", .55, 1.03, -D / 2 + .3));
+			break;
+		case "frigo":
+			g.add(part(box$2(.7, 1.7, .6), "#f4f4f4", 0, .85, -.1), part(box$2(.04, .5, .04), "#a0a0a0", .25, 1.2, .22), part(box$2(.04, .3, .04), "#a0a0a0", .25, .55, .22), part(box$2(.66, .02, .02), "#cccccc", 0, .95, .21));
+			break;
+		case "baignoire":
+			g.add(part(box$2(W, .55, .75), "#f4f4f4", 0, .28, -D / 2 + .4), part(box$2(W - .2, .05, .55), "#59b7e8", 0, .5, -D / 2 + .4, .2), part(cyl$1(.03, .03, .3, 6), "#c0c0c0", -W / 2 + .2, .7, -D / 2 + .1));
+			break;
+		case "panier":
+			g.add(part(cyl$1(.38, .32, .2, 14), "#c49a5c", 0, .1), part(cyl$1(.3, .3, .06, 14), col, 0, .2));
+			break;
+		case "tableau":
+			g.add(part(box$2(.06, .9, .06), WOOD, 0, .45, .15), part(box$2(.7, .55, .05), "#f1ede4", 0, 1.1, 0), part(box$2(.6, .45, .02), col, 0, 1.1, .03), part(sph$1(.09), "#f4d35e", .12, 1.2, .05));
+			break;
+		case "aquarium":
+			g.add(part(box$2(W * .85, .7, .45), DARK, 0, .35, -D / 2 + .25), part(box$2(W * .85, .6, .45), "#59b7e8", 0, 1, -D / 2 + .25, .35), part(sph$1(.06), "#ff8c1a", -.2, 1, -D / 2 + .3, .4), part(sph$1(.05), "#f4d35e", .25, .9, -D / 2 + .25, .4));
+			break;
+		case "cheminee":
+			g.add(part(box$2(W, 1.3, .5), "#b9b4a8", 0, .65, -D / 2 + .25), part(box$2(W * .55, .6, .1), "#2b1d14", 0, .4, -D / 2 + .46), part(sph$1(.17), "#ff8c1a", 0, .32, -D / 2 + .4, 2.5), part(box$2(W + .1, .08, .6), "#8a8478", 0, 1.33, -D / 2 + .25));
+			break;
+		case "vitrine":
+			g.add(part(box$2(W * .9, 1.6, .45), WOOD, 0, .8, -D / 2 + .25), part(box$2(W * .8, 1.4, .05), "#cfefff", 0, .85, -D / 2 + .48, .15), part(box$2(W * .8, .04, .4), LIGHT, 0, .6, -D / 2 + .25), part(box$2(W * .8, .04, .4), LIGHT, 0, 1.1, -D / 2 + .25));
+			break;
+		case "jukebox":
+			g.add(part(box$2(.7, 1.3, .5), "#e2574c", 0, .65, -.1), part(cyl$1(.35, .35, .5, 16), "#e2574c", 0, 1.3, -.1), part(box$2(.5, .4, .04), "#f4d35e", 0, .9, .16, .8), part(box$2(.5, .1, .04), "#7dff9a", 0, .5, .16, 1));
+			break;
+		case "arcade":
+			g.add(part(box$2(.6, 1.6, .6), "#3a2a6e", 0, .8, -.05), part(box$2(.5, .4, .04), "#7d7dff", 0, 1.2, .26, 1), part(box$2(.55, .1, .3), "#222222", 0, .9, .35), part(sph$1(.05), "#e2574c", -.1, .97, .38));
+			break;
+		case "piano":
+			g.add(part(box$2(W * .9, 1.1, .55), "#1b1b1b", 0, .7, -D / 2 + .3), part(box$2(W * .85, .06, .3), "#f4f4f4", 0, .78, -D / 2 + .7), part(box$2(.1, .6, .1), "#1b1b1b", -W * .4, .3, -D / 2 + .7), part(box$2(.1, .6, .1), "#1b1b1b", W * .4, .3, -D / 2 + .7));
+			break;
+		default: g.add(part(box$2(W * .8, .5, D * .8), col, 0, .25));
+	}
+	return g;
+}
+var emojiTex$1 = /* @__PURE__ */ new Map();
+function emojiSprite(e, s = .35) {
+	let t = emojiTex$1.get(e);
+	if (!t) {
+		const c = document.createElement("canvas");
+		c.width = c.height = 64;
+		const g = c.getContext("2d");
+		g.font = "48px serif";
+		g.textAlign = "center";
+		g.textBaseline = "middle";
+		g.fillText(e, 32, 36);
+		t = new CanvasTexture(c);
+		t.colorSpace = SRGBColorSpace;
+		emojiTex$1.set(e, t);
+	}
+	const sp = new Sprite(new SpriteMaterial({
+		map: t,
+		transparent: true,
+		depthWrite: false
+	}));
+	sp.scale.setScalar(s);
+	return sp;
+}
+var petCache = {};
+var Interior = class {
+	hooks;
+	scene = new Scene();
+	cam = new OrthographicCamera(-5, 5, 5, -5, .1, 100);
+	open = false;
+	room = new Group();
+	furn = new Group();
+	ppl = new Group();
+	fx = new Group();
+	key = "";
+	pkey = "";
+	owner;
+	meE;
+	chars = [];
+	me;
+	tgt = null;
+	lamp = new PointLight("#ffd9a0", 30, 30, 1.4);
+	hemi = new HemisphereLight("#fff6e8", "#6b5040", 1.4);
+	sun = new DirectionalLight("#ffffff", 1.2);
+	G = {
+		w: 6,
+		d: 5
+	};
+	sel = -1;
+	edit = false;
+	t = 0;
+	pet;
+	ray = new Raycaster();
+	ov;
+	bar;
+	who;
+	tip;
+	selBox;
+	constructor(hooks) {
+		this.hooks = hooks;
+		this.scene.add(this.room, this.furn, this.ppl, this.fx, this.lamp, this.hemi, this.sun);
+		this.scene.background = new Color("#1a2630");
+		this.sun.position.set(6, 10, 8);
+		this.sun.castShadow = true;
+		this.sun.shadow.mapSize.set(1024, 1024);
+		const sc = this.sun.shadow.camera;
+		sc.left = sc.bottom = -9;
+		sc.right = sc.top = 9;
+		this.sun.shadow.bias = -5e-4;
+		this.selBox = new Mesh(box$2(1, .04, 1), new MeshBasicMaterial({
+			color: "#7dff9a",
+			transparent: true,
+			opacity: .45,
+			depthWrite: false
+		}));
+		this.selBox.visible = false;
+		this.scene.add(this.selBox);
+		const ov = this.ov = document.createElement("div");
+		ov.id = "inside";
+		ov.hidden = true;
+		ov.innerHTML = `<div class="inTop"><div class="inHead"><b id="inTitle"></b><span id="inWho"></span><small id="inTip"></small></div><button id="inExit">🚪 Sortir</button></div><div class="inBar" id="inBar"></div>`;
+		document.body.appendChild(ov);
+		this.bar = ov.querySelector("#inBar");
+		this.who = ov.querySelector("#inWho");
+		this.tip = ov.querySelector("#inTip");
+		ov.addEventListener("pointerdown", (ev) => {
+			if (ev.target !== ov) return;
+			this.tap(ev.clientX, ev.clientY);
+		});
+		ov.addEventListener("click", (ev) => {
+			const b = ev.target.closest("button");
+			if (!b) return;
+			if (b.id === "inExit") this.hooks.onExit();
+			else if (b.dataset.in === "rot" && this.sel >= 0) {
+				const it = innOf(this.owner)[this.sel];
+				if (it) this.hooks.onMove(this.sel, it[1], it[2], (it[3] + 1) % 4);
+			} else if (b.dataset.in === "rm" && this.sel >= 0) {
+				this.hooks.onRemove(this.sel);
+				this.select(-1);
+			} else if (b.dataset.in === "done") this.select(-1);
+			else if (b.dataset.in === "shop") this.hooks.onShop();
+		});
+	}
+	enter(owner, me, edit) {
+		this.owner = owner;
+		this.G = gridOf(owner);
+		this.meE = {
+			...me,
+			rid: false,
+			sail: false,
+			x: 0,
+			z: this.G.d / 2 - .5
+		};
+		this.edit = edit;
+		this.open = true;
+		this.key = "";
+		this.pkey = "";
+		this.sel = -1;
+		this.tgt = null;
+		this.ov.hidden = false;
+		document.body.classList.add("inside");
+		this.ov.querySelector("#inTitle").textContent = edit ? "🏠 Chez toi" : `🏠 Chez ${this.hooks.name(owner)}`;
+		this.sync(owner, [], true);
+		this.renderBar();
+	}
+	exit() {
+		this.open = false;
+		this.ov.hidden = true;
+		document.body.classList.remove("inside");
+		for (const c of this.chars) c.root.removeFromParent();
+		this.chars = [];
+		this.me = void 0;
+		this.pet?.root.removeFromParent();
+		this.pet = void 0;
+	}
+	renderBar() {
+		if (!this.edit) {
+			this.bar.innerHTML = "";
+			this.tip.textContent = "Touche le sol pour te promener.";
+			return;
+		}
+		const it = this.sel >= 0 ? innOf(this.owner)[this.sel] : null, f = it && INFURN[it[0]];
+		this.tip.textContent = f ? `${f.e} ${f.n} : touche une case libre pour le déplacer.` : "Touche un meuble pour le déplacer, ou le sol pour marcher.";
+		this.bar.innerHTML = f ? `<button data-in="rot">↻ Tourner</button><button data-in="rm" class="ghost">🗑️ Revendre</button><button data-in="done" class="good">✓ OK</button>` : `<button data-in="shop" class="good">🛒 Acheter des meubles</button>`;
+	}
+	select(i) {
+		this.sel = i;
+		this.renderBar();
+		this.placeSel();
+	}
+	placeSel() {
+		const it = this.sel >= 0 ? innOf(this.owner)[this.sel] : null;
+		this.selBox.visible = !!it;
+		if (!it || !INFURN[it[0]]) return;
+		const f = INFURN[it[0]], [w, d] = it[3] % 2 ? [f.d, f.w] : [f.w, f.d];
+		this.selBox.scale.set(w, 1, d);
+		this.selBox.position.set(-this.G.w / 2 + it[1] + w / 2, .03, -this.G.d / 2 + it[2] + d / 2);
+	}
+	cellAt(cx, cy) {
+		const r = this.ov.getBoundingClientRect(), v = new Vector2((cx - r.left) / r.width * 2 - 1, -((cy - r.top) / r.height) * 2 + 1);
+		this.ray.setFromCamera(v, this.cam);
+		const hit = this.ray.intersectObjects(this.furn.children, true)[0];
+		let i = -1;
+		if (hit) {
+			let o = hit.object;
+			while (o && o.userData.i === void 0) o = o.parent;
+			if (o) i = o.userData.i;
+		}
+		const p = new Vector3();
+		this.ray.ray.intersectPlane(new Plane(new Vector3(0, 1, 0), 0), p);
+		return {
+			i,
+			x: p.x,
+			z: p.z,
+			cx: Math.floor(p.x + this.G.w / 2),
+			cy: Math.floor(p.z + this.G.d / 2)
+		};
+	}
+	tap(cx, cy) {
+		const h = this.cellAt(cx, cy);
+		if (this.edit && h.i >= 0 && h.i !== this.sel && INFURN[innOf(this.owner)[h.i]?.[0]]) {
+			this.select(h.i);
+			return;
+		}
+		if (this.edit && this.sel >= 0) {
+			const it = innOf(this.owner)[this.sel], f = INFURN[it[0]], [w, d] = it[3] % 2 ? [f.d, f.w] : [f.w, f.d];
+			this.hooks.onMove(this.sel, Math.round(h.x + this.G.w / 2 - w / 2), Math.round(h.z + this.G.d / 2 - d / 2), it[3]);
+			return;
+		}
+		if (Math.abs(h.x) < this.G.w / 2 && Math.abs(h.z) < this.G.d / 2) this.tgt = [h.x, h.z];
+	}
+	/** reconstruit la pièce et les meubles si la maison a changé ; met à jour les présents */
+	sync(owner, present, force = false) {
+		this.owner = owner;
+		const L = innOf(owner), key = JSON.stringify([
+			L,
+			owner.hlv,
+			owner.ext,
+			owner.hcol,
+			owner.lite,
+			owner.cellar
+		]);
+		if (key !== this.key || force) {
+			this.key = key;
+			const G = this.G = gridOf(owner);
+			this.room.clear();
+			this.furn.clear();
+			const wall = new Color(COLORS[owner.hcol ?? 7]).lerp(new Color("#f4efe6"), .72).getStyle(), H = 2.6;
+			for (let z = 0; z < G.d; z++) for (let x = 0; x < G.w; x++) {
+				const ver = owner.ext?.includes("veranda") && z >= G.d - 2;
+				this.room.add(part(box$2(.98, .1, .98), ver ? (x + z) % 2 ? "#e8e4dc" : "#b9b4a8" : z % 2 ? "#a8754a" : "#b5814f", -G.w / 2 + x + .5, -.05, -G.d / 2 + z + .5));
+			}
+			this.room.add(part(box$2(G.w + .2, H, .2), wall, 0, H / 2, -G.d / 2 - .1), part(box$2(.2, H, G.d), wall, -G.w / 2 - .1, H / 2, 0), part(box$2(G.w, .14, .05), "#ffffff", 0, .07, -G.d / 2 + .02), part(box$2(.05, .14, G.d), "#ffffff", -G.w / 2 + .02, .07, 0));
+			for (const x of G.w > 7 ? [-G.w / 4, G.w / 4] : [0]) this.room.add(part(box$2(1.3, 1, .06), "#ffffff", x, 1.55, -G.d / 2 + .02), part(box$2(1.15, .85, .04), "#9fd3f0", x, 1.55, -G.d / 2 + .05, .5));
+			this.room.add(part(box$2(.06, 1.9, .9), DARK, -G.w / 2 + .03, .95, G.d / 2 - 1.2));
+			if (owner.ext?.includes("veranda")) for (let x = 0; x <= G.w; x += 2) this.room.add(part(box$2(.06, H, .06), "#ffffff", -G.w / 2 + x, H / 2, G.d / 2 - .03));
+			if (owner.ext?.includes("etage")) for (let s = 0; s < 6; s++) this.room.add(part(box$2(.9, .35 * (s + 1), .4), LIGHT, G.w / 2 + .5, .175 * (s + 1), -G.d / 2 + .2 + s * .4));
+			if (owner.ext?.includes("cave")) this.room.add(part(box$2(1, .05, .8), DARK, G.w / 2 - .6, .01, G.d / 2 - .5), part(box$2(.8, .04, .6), "#2b1d14", G.w / 2 - .6, .02, G.d / 2 - .5));
+			const col = COLORS[owner.hcol ?? 0];
+			L.forEach(([k, x, y, r], i) => {
+				const f = INFURN[k];
+				if (!f) return;
+				const [w, d] = r % 2 ? [f.d, f.w] : [f.w, f.d], m = inMesh(k, col);
+				m.position.set(-G.w / 2 + x + w / 2, 0, -G.d / 2 + y + d / 2);
+				m.rotation.y = -r * Math.PI / 2;
+				m.userData.i = i;
+				this.furn.add(m);
+				if (k === "vitrine") Object.keys(owner.cellar || {}).slice(0, 6).forEach((it, j) => {
+					const s = emojiSprite(ITEM[it]?.e || "❔", .3);
+					s.position.set((j % 3 - 1) * .5, j < 3 ? .82 : 1.32, -f.d / 2 + .25);
+					m.add(s);
+				});
+			});
+			if (owner.cellar && !L.some(([k]) => k === "vitrine")) Object.keys(owner.cellar).slice(0, 8).forEach((it, j) => {
+				const s = emojiSprite(ITEM[it]?.e || "❔", .32);
+				s.position.set(-G.w / 2 + .5 + j * .45, 2.2, -G.d / 2 + .15);
+				this.furn.add(s);
+			});
+			const s = Math.max(G.w, G.d) * .56 + .9;
+			this.cam.userData.s = s;
+			this.cam.position.set(G.w * .9 + 6, 9, G.d * 1.1 + 8);
+			this.cam.lookAt(0, .6, 0);
+			this.lamp.position.set(0, 2.3, 0);
+			this.lamp.color.set(LITES[owner.lite || 0]?.c || "#ffd9a0");
+			this.placeSel();
+			if (this.sel >= L.length) this.select(-1);
+		}
+		const pk = present.map((p) => p.id + ":" + p.model + JSON.stringify(p.look || {})).join() + "|" + (owner.pet?.k || "") + (owner.pet?.h ? "h" : "");
+		if (pk !== this.pkey || force || !this.me) {
+			this.pkey = pk;
+			for (const c of this.chars) c.root.removeFromParent();
+			this.chars = [];
+			if (this.me) {
+				this.meE.x = this.me.e.x;
+				this.meE.z = this.me.e.z;
+				this.me.root.removeFromParent();
+			}
+			this.me = new Char(this.meE, this.ppl);
+			this.me.setLook(this.meE.look, true);
+			this.me.setLabel(false);
+			const busy = /* @__PURE__ */ new Set();
+			for (const [k, x, y, r] of innOf(owner)) {
+				const f = INFURN[k];
+				if (!f || k === "tapis") continue;
+				const [w, d] = r % 2 ? [f.d, f.w] : [f.w, f.d];
+				for (let a = x; a < x + w; a++) for (let b = y; b < y + d; b++) busy.add(b * 100 + a);
+			}
+			const free = [];
+			for (let y = 0; y < this.G.d; y++) for (let x = 0; x < this.G.w; x++) if (!busy.has(y * 100 + x)) free.push([x, y]);
+			present.forEach((p, i) => {
+				const c0 = free.length ? free[Math.floor((i + 1) * .618034 % 1 * free.length)] : [this.G.w / 2, this.G.d / 2], fe = {
+					...p,
+					rid: false,
+					sail: false,
+					x: -this.G.w / 2 + c0[0] + .5,
+					z: -this.G.d / 2 + c0[1] + .5
+				};
+				const c = new Char(fe, this.ppl);
+				c.setLook(p.look, true);
+				c.setLabel(false);
+				c.facing = Math.atan2(-fe.x, -fe.z);
+				this.chars.push(c);
+			});
+			this.pet?.root.removeFromParent();
+			this.pet = void 0;
+			const pk2 = owner.pet?.k;
+			if (pk2 && KINDS[pk2] && (owner.pet.h || present.includes(owner))) (petCache[pk2] ??= loadGLB(`cube-pets/animal-${pk2}.glb`)).then((src) => {
+				if (!this.open || this.owner !== owner) return;
+				const m = clone(src.scene), b = new Box3().setFromObject(m);
+				m.scale.setScalar(KINDS[pk2].h / Math.max(.01, b.getSize(new Vector3()).y));
+				const root = new Group();
+				root.add(m);
+				const bed = innOf(owner).find(([k]) => k === "panier");
+				root.position.set(bed ? -this.G.w / 2 + bed[1] + .5 : 1, bed ? .2 : 0, bed ? -this.G.d / 2 + bed[2] + .5 : 1);
+				this.ppl.add(root);
+				const mixer = new AnimationMixer(m), clip = src.animations.find((c) => c.name === "idle") || src.animations[0];
+				if (clip) mixer.clipAction(clip).play();
+				this.pet = {
+					root,
+					mixer
+				};
+			}).catch(() => {});
+		}
+		this.who.textContent = present.length ? `${present.length} présent${present.length > 1 ? "s" : ""} : ${present.slice(0, 5).map((p) => this.hooks.name(p)).join(", ")}${present.length > 5 ? "…" : ""}` : "";
+	}
+	update(dt, t, party) {
+		this.t += dt;
+		const L = LITES[this.owner.lite || 0];
+		if (this.owner.lite === 5 || party) this.lamp.color.setHSL(t * .25 % 1, .8, .6);
+		else if (this.owner.lite === 3) this.lamp.intensity = 26 + Math.sin(t * 13) * 3 + Math.sin(t * 7) * 2;
+		else this.lamp.color.set(L?.c || "#ffd9a0");
+		if (this.me && this.tgt) {
+			const e = this.me.e, dx = this.tgt[0] - e.x, dz = this.tgt[1] - e.z, d = Math.hypot(dx, dz);
+			if (d < .08) this.tgt = null;
+			else {
+				const s = Math.min(d, dt * 2.4);
+				e.x += dx / d * s;
+				e.z += dz / d * s;
+			}
+		}
+		for (const c of [...this.chars, ...this.me ? [this.me] : []]) {
+			c.update(dt, t);
+			c.root.position.y = 0;
+			if (party && c !== this.me && c.gestT <= 0 && Math.random() < dt * .6) c.startGest(Math.random() < .5 ? "disco" : "hops", 3);
+		}
+		this.pet?.mixer.update(dt);
+		this.selBox.visible && (this.selBox.material.opacity = .3 + Math.sin(t * 6) * .15);
+		if (party && this.fx.children.length === 0) {
+			const C = [
+				"#e2574c",
+				"#f4d35e",
+				"#4aa3df",
+				"#ef7fb2",
+				"#5fbf6a"
+			];
+			for (let i = 0; i < 8; i++) {
+				const b = part(sph$1(.18), C[i % 5], -this.G.w / 2 + .3, 1.7 + i % 3 * .25, -this.G.d / 2 + .6 + i * .5, .3);
+				this.fx.add(b);
+			}
+			this.fx.add(part(sph$1(.25), "#dddddd", 0, 2.4, 0, .6));
+		}
+		if (!party && this.fx.children.length) this.fx.clear();
+		this.fx.children.forEach((b, i) => {
+			b.position.y += Math.sin(t * 2 + i) * .002;
+		});
+	}
+	render(r) {
+		const s = this.cam.userData.s || 6, el = r.domElement, a = el.clientWidth / Math.max(1, el.clientHeight), k = a < 1 ? s / a : s;
+		this.cam.left = -k * a;
+		this.cam.right = k * a;
+		this.cam.top = k;
+		this.cam.bottom = -k;
+		this.cam.updateProjectionMatrix();
+		r.setRenderTarget(null);
+		r.render(this.scene, this.cam);
+	}
+};
+// src/sim/move.ts
+var no$10 = (t) => ({
+	ok: false,
+	t
+});
+var P$3 = (n) => PLACES.find((p) => p.n === n);
 var tH = (W) => W.S.day * 24 + W.S.hour;
 var RENT_AT = [
 	"Port",
@@ -58319,7 +61385,7 @@ var TAXI_AT = [
 	"Quai"
 ];
 var taxiPrice = (from, to) => {
-	const a = P$4(from), b = P$4(to);
+	const a = P$3(from), b = P$3(to);
 	return Math.round(10 + Math.hypot(a.x - b.x, a.z - b.z) * .35);
 };
 var BOOTHS = [
@@ -58400,9 +61466,9 @@ ACTIVITIES.push({
 	at: RENT_AT,
 	when: (_c, e) => !e.boat,
 	run: (W, e) => {
-		if (e.boat) return no$12("Tu as déjà ton bateau.");
-		if ((e.rentB || 0) > tH(W)) return no$12("Ta barque t'attend : touche ⛵ près de l'eau.");
-		if (e.gold < 30) return no$12(`La location coûte ${money(30)}.`);
+		if (e.boat) return no$10("Tu as déjà ton bateau.");
+		if ((e.rentB || 0) > tH(W)) return no$10("Ta barque t'attend : touche ⛵ près de l'eau.");
+		if (e.gold < 30) return no$10(`La location coûte ${money(30)}.`);
 		e.gold -= 30;
 		e.rentB = tH(W) + 3;
 		return {
@@ -58419,9 +61485,9 @@ ACTIVITIES.push({
 	at: ["Port"],
 	when: (c) => regOpen(c.hour),
 	run: (W, e, c) => {
-		if (!regOpen(c.hour)) return no$12("La régate a lieu de 17 h à 18 h.");
-		if (!canSail(W, e)) return no$12("Il te faut un bateau : loue une barque ici même.");
-		if (e.reg?.d === W.S.day && e.reg.i >= BUOYS.length) return no$12("Tu as déjà fini la régate aujourd'hui. Bravo !");
+		if (!regOpen(c.hour)) return no$10("La régate a lieu de 17 h à 18 h.");
+		if (!canSail(W, e)) return no$10("Il te faut un bateau : loue une barque ici même.");
+		if (e.reg?.d === W.S.day && e.reg.i >= BUOYS.length) return no$10("Tu as déjà fini la régate aujourd'hui. Bravo !");
 		e.reg = {
 			d: W.S.day,
 			t0: tH(W),
@@ -58440,8 +61506,8 @@ ACTIVITIES.push({
 	at: BIKE_SHOPS,
 	when: (_c, e) => !e.scoot,
 	run: (_W, e) => {
-		if (e.scoot) return no$12("Tu as déjà une trottinette.");
-		if (e.gold < 150) return no$12(`Il te faut ${money(150)}.`);
+		if (e.scoot) return no$10("Tu as déjà une trottinette.");
+		if (e.gold < 150) return no$10(`Il te faut ${money(150)}.`);
 		e.gold -= 150;
 		e.scoot = true;
 		return {
@@ -58460,9 +61526,9 @@ ACTIVITIES.push({
 	when: (c) => c.hour >= 6 && c.hour < 23,
 	run: (_W, e, c, a) => {
 		const to = String(a?.to || ""), p = PLACES.find((q) => q.n === to);
-		if (!p || to === c.place.n) return no$12("Choisis une destination.");
+		if (!p || to === c.place.n) return no$10("Choisis une destination.");
 		const pr = taxiPrice(c.place.n, to);
-		if (e.gold < pr) return no$12(`La course coûte ${money(pr)}.`);
+		if (e.gold < pr) return no$10(`La course coûte ${money(pr)}.`);
 		e.gold -= pr;
 		return {
 			ok: true,
@@ -58481,13 +61547,13 @@ ACTIVITIES.push({
 	when: () => true,
 	run: (_W, e, c, a) => {
 		const to = String(a?.to || "");
-		if (!BOOTHS.includes(to) || to === c.place.n) return no$12("Choisis une cabine.");
-		if (e.gold < 25) return no$12(`L'appel coûte ${money(25)}.`);
+		if (!BOOTHS.includes(to) || to === c.place.n) return no$10("Choisis une cabine.");
+		if (e.gold < 25) return no$10(`L'appel coûte ${money(25)}.`);
 		e.gold -= 25;
 		return {
 			ok: true,
 			g: -25,
-			t: `☎️ Drrring… Tu décroches et pouf ! Te voilà ${P$4(to).a}.`,
+			t: `☎️ Drrring… Tu décroches et pouf ! Te voilà ${P$3(to).a}.`,
 			tp: to
 		};
 	}
@@ -58521,10 +61587,10 @@ ACTIVITIES.push({
 		const S = W.S, op = a?.op;
 		if (op === "fast") {
 			const to = String(a.to || ""), p = PLACES.find((q) => q.n === to);
-			if (!p) return no$12("Lieu inconnu.");
-			if (!e.seenP?.includes(to)) return no$12("Tu dois d'abord y être allé une fois.");
-			if (e.sail) return no$12("Accoste d'abord.");
-			if (e.gold < 10) return no$12(`Le voyage rapide coûte ${money(10)}.`);
+			if (!p) return no$10("Lieu inconnu.");
+			if (!e.seenP?.includes(to)) return no$10("Tu dois d'abord y être allé une fois.");
+			if (e.sail) return no$10("Accoste d'abord.");
+			if (e.gold < 10) return no$10(`Le voyage rapide coûte ${money(10)}.`);
 			e.gold -= 10;
 			return {
 				ok: true,
@@ -58535,8 +61601,8 @@ ACTIVITIES.push({
 		}
 		if (op === "buoy") {
 			const R = e.reg, i = a.i | 0, B = BUOYS[i];
-			if (!R || R.d !== S.day || R.i !== i || !B) return no$12("");
-			if (Math.hypot(e.x - B[0], e.z - B[1]) > 10) return no$12("");
+			if (!R || R.d !== S.day || R.i !== i || !B) return no$10("");
+			if (Math.hypot(e.x - B[0], e.z - B[1]) > 10) return no$10("");
 			R.i++;
 			if (R.i < BUOYS.length) return {
 				ok: true,
@@ -58562,10 +61628,10 @@ ACTIVITIES.push({
 		}
 		if (op === "hand" || op === "back") {
 			const o = S.ents[a.to | 0];
-			if (!o || o === e) return no$12("Personne à côté.");
-			if (Math.hypot(o.x - e.x, o.z - e.z) > 4) return no$12(`Rapproche-toi de ${o.name}.`);
-			if (isPlayer(o) && !away(W, o)) return no$12(`${o.name} se déplace tout seul. Propose-lui plutôt de te suivre !`);
-			if ((S.rel[o.id]?.[e.id] || 0) < 25) return no$12(`${o.name} ne te connaît pas assez pour ça (il faut être amis).`);
+			if (!o || o === e) return no$10("Personne à côté.");
+			if (Math.hypot(o.x - e.x, o.z - e.z) > 4) return no$10(`Rapproche-toi de ${o.name}.`);
+			if (isPlayer(o) && !away(W, o)) return no$10(`${o.name} se déplace tout seul. Propose-lui plutôt de te suivre !`);
+			if ((S.rel[o.id]?.[e.id] || 0) < 25) return no$10(`${o.name} ne te connaît pas assez pour ça (il faut être amis).`);
 			for (const x of S.ents) if (x.lead?.id === e.id) delete x.lead;
 			o.lead = {
 				id: e.id,
@@ -58588,9 +61654,9 @@ ACTIVITIES.push({
 			return n ? {
 				ok: true,
 				t: "👋 Vous vous séparez."
-			} : no$12("Personne ne te suit.");
+			} : no$10("Personne ne te suit.");
 		}
-		return no$12("Action inconnue.");
+		return no$10("Action inconnue.");
 	}
 });
 for (const a of ACTIVITIES) ACT[a.k] = a;
@@ -59563,412 +62629,6 @@ var WorldMap = class {
 		}
 	}
 };
-// src/render/animals.ts
-var KINDS = {
-	cow: {
-		n: "Vache",
-		e: "🐄",
-		h: 1.25,
-		sp: .7
-	},
-	pig: {
-		n: "Cochon",
-		e: "🐷",
-		h: .75,
-		sp: .9
-	},
-	chick: {
-		n: "Poussin",
-		e: "🐥",
-		h: .38,
-		sp: 1.1
-	},
-	dog: {
-		n: "Chien",
-		e: "🐶",
-		h: .7,
-		sp: 1.6
-	},
-	cat: {
-		n: "Chat",
-		e: "🐱",
-		h: .5,
-		sp: 1.2
-	},
-	bunny: {
-		n: "Lapin",
-		e: "🐰",
-		h: .5,
-		sp: 1.5
-	},
-	deer: {
-		n: "Cerf",
-		e: "🦌",
-		h: 1.3,
-		sp: 1.3
-	},
-	fox: {
-		n: "Renard",
-		e: "🦊",
-		h: .6,
-		sp: 1.5
-	},
-	penguin: {
-		n: "Manchot",
-		e: "🐧",
-		h: .7,
-		sp: .7
-	},
-	polar: {
-		n: "Ours polaire",
-		e: "🐻‍❄️",
-		h: 1.2,
-		sp: .9
-	},
-	parrot: {
-		n: "Perroquet",
-		e: "🦜",
-		h: .45,
-		sp: 1
-	},
-	crab: {
-		n: "Crabe",
-		e: "🦀",
-		h: .32,
-		sp: .8
-	},
-	hog: {
-		n: "Sanglier",
-		e: "🐗",
-		h: .8,
-		sp: 1.2
-	},
-	monkey: {
-		n: "Singe",
-		e: "🐒",
-		h: .7,
-		sp: 1.4
-	}
-};
-var P$3 = (n) => PLACES.find((p) => p.n === n);
-/** où vit chaque troupeau : [espèce, lieu, décalage x, décalage z, rayon, nombre] */
-var HERDS = [
-	[
-		"chick",
-		"Ferme",
-		4,
-		6,
-		7,
-		5
-	],
-	[
-		"dog",
-		"Marché",
-		0,
-		0,
-		12,
-		3
-	],
-	[
-		"cat",
-		"Taverne",
-		0,
-		3,
-		9,
-		2
-	],
-	[
-		"bunny",
-		"Forêt",
-		0,
-		0,
-		14,
-		4
-	],
-	[
-		"deer",
-		"Forêt",
-		-6,
-		6,
-		16,
-		3
-	],
-	[
-		"fox",
-		"Ruines",
-		0,
-		6,
-		10,
-		1
-	],
-	[
-		"cat",
-		"Port",
-		0,
-		-4,
-		8,
-		1
-	],
-	[
-		"crab",
-		"Crique",
-		0,
-		4,
-		9,
-		5
-	],
-	[
-		"parrot",
-		"Oasis",
-		0,
-		0,
-		7,
-		3
-	],
-	[
-		"monkey",
-		"Oasis",
-		0,
-		0,
-		9,
-		2
-	],
-	[
-		"penguin",
-		"Chalets",
-		-12,
-		16,
-		9,
-		5
-	],
-	[
-		"polar",
-		"Sommet",
-		-6,
-		8,
-		10,
-		2
-	],
-	[
-		"fox",
-		"Scierie",
-		0,
-		0,
-		10,
-		2
-	],
-	[
-		"cow",
-		"Étable",
-		10,
-		9,
-		6,
-		4
-	],
-	[
-		"pig",
-		"Prairie",
-		0,
-		0,
-		10,
-		3
-	],
-	[
-		"chick",
-		"Verger",
-		0,
-		0,
-		8,
-		4
-	],
-	[
-		"hog",
-		"Verger",
-		8,
-		-8,
-		9,
-		2
-	],
-	[
-		"bunny",
-		"Prairie",
-		6,
-		6,
-		10,
-		2
-	],
-	[
-		"cat",
-		"Cimetière",
-		0,
-		0,
-		10,
-		3
-	],
-	[
-		"fox",
-		"Grotte",
-		0,
-		0,
-		10,
-		2
-	],
-	[
-		"dog",
-		"Grand-Place",
-		0,
-		0,
-		12,
-		3
-	],
-	[
-		"cat",
-		"Jardins",
-		0,
-		0,
-		9,
-		2
-	],
-	[
-		"bunny",
-		"Jardins",
-		0,
-		0,
-		9,
-		2
-	]
-];
-var animals = [];
-async function buildAnimals(scene) {
-	const kinds = [...new Set(HERDS.map((h) => h[0]))];
-	const g = {};
-	await Promise.all(kinds.map(async (k) => {
-		g[k] = await loadGLB(`cube-pets/animal-${k}.glb`);
-	}));
-	let seed = 3;
-	const rnd = () => {
-		seed = seed * 16807 % 0x7fffffff;
-		return (seed - 1) / 0x7ffffffe;
-	};
-	for (const [k, place, dx, dz, r, n] of HERDS) {
-		const p = P$3(place);
-		if (!p) continue;
-		const hx = p.x + dx, hz = p.z + dz;
-		for (let i = 0; i < n; i++) {
-			const src = g[k];
-			if (!src) continue;
-			const model = clone(src.scene), box = new Box3().setFromObject(model);
-			model.scale.setScalar(KINDS[k].h / Math.max(.01, box.getSize(new Vector3()).y));
-			model.traverse((c) => {
-				if (c.isMesh) {
-					c.castShadow = true;
-					c.frustumCulled = false;
-				}
-			});
-			const root = new Group();
-			root.add(model);
-			scene.add(root);
-			const mixer = new AnimationMixer(model), acts = {};
-			for (const clip of src.animations) {
-				const a = mixer.clipAction(clip);
-				acts[clip.name] = a;
-				if (/gesture|dance/.test(clip.name)) {
-					a.setLoop(LoopOnce, 1);
-					a.clampWhenFinished = true;
-				}
-			}
-			const a = rnd() * 6.3, d = rnd() * r * .8, x = hx + Math.cos(a) * d, z = hz + Math.sin(a) * d;
-			const an = {
-				id: animals.length,
-				kind: k,
-				root,
-				model,
-				mixer,
-				acts,
-				cur: "",
-				x,
-				z,
-				tx: x,
-				tz: z,
-				hx,
-				hz,
-				hr: r,
-				wait: rnd() * 5,
-				lock: 0,
-				facing: rnd() * 6.3,
-				isl: isleAt(hx, hz)
-			};
-			root.position.set(x, heightAt(x, z), z);
-			play$1(an, "idle");
-			animals.push(an);
-		}
-	}
-}
-function play$1(a, name) {
-	const act = a.acts[name] || a.acts.idle;
-	if (!act || a.cur === name) return;
-	const prev = a.acts[a.cur];
-	act.reset().fadeIn(.2).play();
-	if (prev && prev !== act) prev.fadeOut(.2);
-	a.cur = name;
-	if (/gesture|dance/.test(name)) a.lock = act.getClip().duration;
-}
-/** un geste (caresse : contente, on la nourrit : danse) */
-function cheer(a, how) {
-	play$1(a, how === "feed" ? "dance" : "gesture-positive");
-	a.tx = a.x;
-	a.tz = a.z;
-	a.wait = 4;
-}
-function nearestAnimal(x, z, r = 2.2) {
-	let b = null, bd = r;
-	for (const a of animals) {
-		const d = Math.hypot(a.x - x, a.z - z);
-		if (d < bd) {
-			bd = d;
-			b = a;
-		}
-	}
-	return b;
-}
-function updateAnimals(dt, cx, cz) {
-	for (const a of animals) {
-		const far = Math.hypot(a.x - cx, a.z - cz) > 70;
-		a.root.visible = !far;
-		if (far) continue;
-		if (a.lock > 0) {
-			a.lock -= dt;
-			if (a.lock <= 0) a.cur = "";
-		}
-		const dx = a.tx - a.x, dz = a.tz - a.z, d = Math.hypot(dx, dz);
-		if (d > .08) {
-			const sp = KINDS[a.kind].sp * dt;
-			a.x += dx / d * Math.min(sp, d);
-			a.z += dz / d * Math.min(sp, d);
-			a.facing = Math.atan2(dx, dz);
-			if (a.lock <= 0) play$1(a, "walk");
-		} else {
-			a.wait -= dt;
-			if (a.lock <= 0) play$1(a, a.kind === "cow" || a.kind === "pig" || a.kind === "chick" ? a.wait % 6 < 3 ? "eat" : "idle" : "idle");
-			if (a.wait < 0) {
-				a.wait = 3 + Math.random() * 7;
-				for (let k = 0; k < 6; k++) {
-					const ang = Math.random() * 6.3, r = Math.random() * a.hr, x = a.hx + Math.cos(ang) * r, z = a.hz + Math.sin(ang) * r;
-					if (heightAt(x, z) > .15) {
-						a.tx = x;
-						a.tz = z;
-						break;
-					}
-				}
-			}
-		}
-		let df = a.facing - a.model.rotation.y;
-		df = Math.atan2(Math.sin(df), Math.cos(df));
-		a.model.rotation.y += df * Math.min(1, dt * 8);
-		a.root.position.set(a.x, heightAt(a.x, a.z), a.z);
-		a.mixer.update(dt);
-	}
-}
 // src/render/weather.ts
 var N = LOW ? 500 : 1400;
 var BOX = 46;
@@ -60143,581 +62803,17 @@ update(dt, t, w, s, night) {
 		return bolt;
 	} };
 }
-// src/sim/money.ts
-var no$11 = (t) => ({
-	ok: false,
-	t
-});
-var amtOf = (v, max) => Math.max(0, Math.min(max, Math.floor(+v || 0)));
-var has = (e, d) => !!e.dipl?.includes(d);
-var COURSES = [
-	{
-		k: "peche",
-		n: "Pêche",
-		e: "🎣",
-		cost: 120,
-		perk: "Plus de poissons rares"
-	},
-	{
-		k: "commerce",
-		n: "Commerce",
-		e: "🛒",
-		cost: 150,
-		perk: "Ton sac se vend 20 % plus cher"
-	},
-	{
-		k: "finance",
-		n: "Finance",
-		e: "🏦",
-		cost: 200,
-		perk: "Intérêts de la banque doublés"
-	},
-	{
-		k: "artisanat",
-		n: "Artisanat",
-		e: "🪓",
-		cost: 100,
-		perk: "+1 bûche, fruit ou coquillage à chaque récolte"
-	},
-	{
-		k: "eloquence",
-		n: "Éloquence",
-		e: "🎓",
-		cost: 180,
-		perk: "Le voyageur te fait 20 % de remise"
-	},
-	{
-		k: "chance",
-		n: "Jeux de hasard",
-		e: "🎲",
-		cost: 250,
-		perk: "Une relance gratuite aux dés du casino"
-	}
-];
-var BANK_RATE = .01;
-var LOAN_MAX = 1e3;
-/** applique les intérêts dus depuis la dernière visite */
-function accrue(e, day) {
-	if ((e.bank || 0) > 0) {
-		const d = Math.max(0, day - (e.bankDay ?? day));
-		if (d) e.bank = Math.round(e.bank + Math.min(300 * d, e.bank * ((1 + BANK_RATE * (has(e, "finance") ? 2 : 1)) ** d - 1)));
-	}
-	e.bankDay = day;
-	if ((e.loan || 0) > 0) {
-		const d = Math.max(0, day - (e.loanDay ?? day));
-		if (d) e.loan = Math.round(e.loan * 1.05 ** d);
-		e.loanDay = day;
-	}
-}
-var BETS$1 = [
-	50,
-	100,
-	500,
-	1e3
-];
-var CARD = [
-	"2",
-	"3",
-	"4",
-	"5",
-	"6",
-	"7",
-	"8",
-	"9",
-	"10",
-	"Valet",
-	"Dame",
-	"Roi",
-	"As"
-];
-var bidOf = (a) => a.bidder < 0 ? a.price : Math.max(a.price + 10, Math.round(a.price * 1.1));
-var nowH$10 = (W) => W.S.day * 24 + W.S.hour;
-function shopNear(W, e, doorOf) {
-	return W.S.ents.find((o) => o.id !== e.id && o.house !== void 0 && o.shop && Object.keys(o.shop).length && Math.hypot(doorOf(o.house).x - e.x, doorOf(o.house).z - e.z) < 5) || null;
-}
-var doorOfFn = () => ({
-	x: 1e9,
-	z: 1e9
-});
-function setDoors(f) {
-	doorOfFn = f;
-}
-var atHome = (e) => e.house !== void 0 && Math.hypot(doorOfFn(e.house).x - e.x, doorOfFn(e.house).z - e.z) < 5;
-ACTIVITIES.push({
-	k: "bank",
-	l: "Banque",
-	e: "🏦",
-	cd: 0,
-	ui: true,
-	at: [
-		"Grand-Place",
-		"Marché",
-		"Bazar"
-	],
-	run: (W, e, _c, a) => {
-		accrue(e, W.S.day);
-		const op = a?.op;
-		if (op === "dep") {
-			const v = amtOf(a.amt, e.gold);
-			if (!v) return no$11("Rien à déposer.");
-			e.gold -= v;
-			e.bank = (e.bank || 0) + v;
-			return {
-				ok: true,
-				t: `🏦 Dépôt de ${money(v)}. Ton compte : ${money(e.bank)}.`
-			};
-		}
-		if (op === "wd") {
-			const v = amtOf(a.amt, e.bank || 0);
-			if (!v) return no$11("Ton compte est vide.");
-			e.bank -= v;
-			e.gold += v;
-			return {
-				ok: true,
-				t: `🏦 Retrait de ${money(v)}.`,
-				g: v
-			};
-		}
-		if (op === "borrow") {
-			const v = amtOf(a.amt, LOAN_MAX - (e.loan || 0));
-			if (!v) return no$11(`La banque ne prête pas plus de ${money(LOAN_MAX)}.`);
-			e.loan = (e.loan || 0) + v;
-			e.loanDay = W.S.day;
-			e.gold += v;
-			return {
-				ok: true,
-				t: `🏦 La banque te prête ${money(v)} (5 % d'intérêts par jour).`,
-				g: v
-			};
-		}
-		if (op === "repay") {
-			const v = amtOf(a.amt ?? e.loan, Math.min(e.gold, e.loan || 0));
-			if (!v) return no$11("Rien à rembourser.");
-			e.gold -= v;
-			e.loan -= v;
-			return {
-				ok: true,
-				t: e.loan ? `🏦 Remboursé ${money(v)}. Il reste ${money(e.loan)}.` : "🏦 Emprunt entièrement remboursé !"
-			};
-		}
-		return no$11("Opération inconnue.");
-	}
-}, {
-	k: "casino",
-	l: "Casino",
-	e: "🎰",
-	cd: 0,
-	ui: true,
-	at: [
-		"Taverne",
-		"Arènes",
-		"Bazar"
-	],
-	run: (_W, e, _c, a) => {
-		const bet = BETS$1.includes(+a?.bet) ? +a.bet : 0;
-		if (!bet) return no$11("Mise inconnue.");
-		if (e.gold < bet) return no$11(`Il te faut ${money(bet)} pour miser.`);
-		let win = 0, t = "";
-		if (a.g === "des") {
-			const roll = () => [1 + Math.floor(Math.random() * 6), 1 + Math.floor(Math.random() * 6)];
-			let d = roll(), s = d[0] + d[1];
-			const ok = (x) => a.pick === "haut" ? x > 7 : a.pick === "bas" ? x < 7 : x === 7;
-			let re = "";
-			if (!ok(s) && has(e, "chance")) {
-				d = roll();
-				s = d[0] + d[1];
-				re = " (relance gratuite)";
-			}
-			win = ok(s) ? bet * (a.pick === "sept" ? 5 : 2) : 0;
-			t = `🎲 ${d[0]} + ${d[1]} = ${s}${re}.`;
-		} else if (a.g === "roulette") {
-			const n = Math.floor(Math.random() * 37), red = n > 0 && [
-				1,
-				3,
-				5,
-				7,
-				9,
-				12,
-				14,
-				16,
-				18,
-				19,
-				21,
-				23,
-				25,
-				27,
-				30,
-				32,
-				34,
-				36
-			].includes(n), col = n === 0 ? "vert" : red ? "rouge" : "noir";
-			win = a.pick === col ? bet * 2 : a.pick === "pair" && n > 0 && n % 2 === 0 ? bet * 2 : a.pick === "impair" && n % 2 === 1 ? bet * 2 : +a.pick === n && a.pick !== "" && !isNaN(+a.pick) ? bet * 36 : 0;
-			t = `🎡 La bille s'arrête sur le ${n} (${col}).`;
-		} else if (a.g === "cartes") {
-			const me = Math.floor(Math.random() * 13), cr = Math.floor(Math.random() * 13);
-			win = me > cr ? bet * 2 : me === cr ? bet : 0;
-			t = `🃏 Toi : ${CARD[me]}. Le croupier : ${CARD[cr]}.`;
-		} else return no$11("Jeu inconnu.");
-		e.gold += win - bet;
-		return {
-			ok: true,
-			t: `${t} ${win > bet ? `Gagné : +${money(win - bet)} !` : win === bet ? "Égalité, mise rendue." : `Perdu : −${money(bet)}.`}`,
-			g: win > bet ? win - bet : 0,
-			ev: win >= bet * 5 && bet >= 500 ? `a touché le gros lot au casino (+${money(win - bet)})` : void 0
-		};
-	}
-}, {
-	k: "auction",
-	l: "Salle des enchères",
-	e: "🔨",
-	cd: 0,
-	ui: true,
-	at: [
-		"Grand-Place",
-		"Bazar",
-		"Marché"
-	],
-	run: (W, e, _c, a) => {
-		const S = W.S;
-		S.auctions ??= [];
-		if (a?.op === "sell") {
-			const it = ITEM[a.item], price = amtOf(a.price, 1e5);
-			if (!it || (e.inv?.[a.item] || 0) <= 0 || price < 1) return no$11("Impossible de mettre cet objet en vente.");
-			if (S.auctions.filter((x) => x.seller === e.id).length >= 3) return no$11("Trois enchères à la fois au maximum.");
-			addItem(e, a.item, -1);
-			S.aucN = (S.aucN || 0) + 1;
-			S.auctions.push({
-				id: S.aucN,
-				seller: e.id,
-				item: a.item,
-				price,
-				bidder: -1,
-				end: nowH$10(W) + 24
-			});
-			return {
-				ok: true,
-				t: `🔨 ${it.e} ${it.n} mis aux enchères à ${money(price)} pour 24 h.`,
-				ev: `met aux enchères : ${it.n}`
-			};
-		}
-		if (a?.op === "bid") {
-			const x = S.auctions.find((q) => q.id === +a.id);
-			if (!x) return no$11("Cette enchère est terminée.");
-			if (x.seller === e.id) return no$11("C'est ta propre enchère.");
-			if (x.bidder === e.id) return no$11("Tu es déjà en tête.");
-			const p = bidOf(x);
-			if (e.gold < p) return no$11(`Il te faut ${money(p)}.`);
-			if (x.bidder >= 0) S.ents[x.bidder].gold += x.price;
-			e.gold -= p;
-			x.price = p;
-			x.bidder = e.id;
-			x.end = Math.max(x.end, nowH$10(W) + 1);
-			return {
-				ok: true,
-				t: `🔨 Tu enchéris à ${money(p)} sur ${ITEM[x.item].e} ${ITEM[x.item].n}.`
-			};
-		}
-		return no$11("Opération inconnue.");
-	}
-}, {
-	k: "school",
-	l: "École",
-	e: "🎓",
-	cd: 0,
-	ui: true,
-	at: ["Château", "Grand-Place"],
-	run: (_W, e, _c, a) => {
-		const c = COURSES.find((x) => x.k === a?.c);
-		if (!c) return no$11("Cours inconnu.");
-		if (has(e, c.k)) return no$11("Tu as déjà ce diplôme.");
-		if (e.gold < c.cost) return no$11(`La leçon coûte ${money(c.cost)}.`);
-		e.gold -= c.cost;
-		e.study ??= {};
-		const n = e.study[c.k] = (e.study[c.k] || 0) + 1;
-		if (n >= 3) {
-			e.dipl = [...e.dipl || [], c.k];
-			delete e.study[c.k];
-			return {
-				ok: true,
-				t: `🎓 Diplôme de ${c.n} obtenu ! ${c.perk}.`,
-				ev: `a obtenu son diplôme de ${c.n}`
-			};
-		}
-		return {
-			ok: true,
-			t: `${c.e} Leçon ${n}/3 de ${c.n} suivie.`
-		};
-	}
-}, {
-	k: "shop",
-	l: "Ma boutique",
-	e: "🏪",
-	cd: 0,
-	ui: true,
-	when: (_c, e) => atHome(e),
-	run: (_W, e, _c, a) => {
-		e.shop ??= {};
-		if (a?.op === "stock") {
-			const it = ITEM[a.item], p = amtOf(a.price, 1e5);
-			if (!it || (e.inv?.[a.item] || 0) <= 0 || p < 1) return no$11("Impossible de mettre cet objet en rayon.");
-			addItem(e, a.item, -1);
-			const s = e.shop[a.item] ??= {
-				n: 0,
-				p
-			};
-			s.n++;
-			s.p = p;
-			return {
-				ok: true,
-				t: `🏪 ${it.e} ${it.n} en rayon à ${money(p)}.`
-			};
-		}
-		if (a?.op === "unstock") {
-			const s = e.shop[a.item];
-			if (!s) return no$11("Pas en rayon.");
-			addItem(e, a.item, s.n);
-			delete e.shop[a.item];
-			return {
-				ok: true,
-				t: "🏪 Objet retiré du rayon."
-			};
-		}
-		if (a?.op === "collect") {
-			const v = e.till || 0;
-			if (!v) return no$11("La caisse est vide.");
-			e.gold += v;
-			e.till = 0;
-			return {
-				ok: true,
-				t: `🏪 Tu récupères la caisse : ${money(v)} !`,
-				g: v
-			};
-		}
-		return no$11("Opération inconnue.");
-	}
-}, {
-	k: "shopbuy",
-	l: (c, e) => {
-		const o = c.W ? shopNear(c.W, e, doorOfFn) : null;
-		return o ? `Boutique de ${o.name}` : "Boutique";
-	},
-	e: "🛍️",
-	cd: 0,
-	ui: true,
-	when: (c, e) => !!c.W && !!shopNear(c.W, e, doorOfFn),
-	run: (W, e, _c, a) => {
-		const o = shopNear(W, e, doorOfFn), s = o?.shop?.[a?.item];
-		if (!o || !s) return no$11("Cet objet n'est plus en vente.");
-		if (e.gold < s.p) return no$11(`Il te faut ${money(s.p)}.`);
-		e.gold -= s.p;
-		o.till = (o.till || 0) + s.p;
-		addItem(e, a.item);
-		if (--s.n <= 0) delete o.shop[a.item];
-		return {
-			ok: true,
-			t: `🛍️ Acheté chez ${o.name} : ${ITEM[a.item].e} ${ITEM[a.item].n} pour ${money(s.p)}.`
-		};
-	}
-}, {
-	k: "lend",
-	l: "Prêter",
-	e: "🤝",
-	cd: 0,
-	hidden: true,
-	when: () => true,
-	run: (W, e, _c, a) => {
-		const b = W.S.ents[+a?.to], v = [100, 500].includes(+a?.amt) ? +a.amt : 0;
-		if (!b || b.id === e.id || !v || Math.hypot(b.x - e.x, b.z - e.z) > 6) return no$11("Prêt impossible.");
-		if (e.gold < v) return no$11(`Il te faut ${money(v)}.`);
-		e.gold -= v;
-		b.gold += v;
-		(W.S.debts ??= []).push({
-			from: e.id,
-			to: b.id,
-			amt: Math.round(v * 1.1),
-			day: W.S.day
-		});
-		W.addRel(b.id, e.id, 8);
-		return {
-			ok: true,
-			t: `🤝 Tu prêtes ${money(v)} à ${b.name}. Il te devra ${money(Math.round(v * 1.1))}.`,
-			ev: `a prêté ${money(v)} à ${b.name}`
-		};
-	}
-}, {
-	k: "payback",
-	l: "Rembourser",
-	e: "💸",
-	cd: 0,
-	hidden: true,
-	when: () => true,
-	run: (W, e, _c, a) => {
-		const i = (W.S.debts || []).findIndex((d) => d.to === e.id && d.from === +a?.to);
-		if (i < 0) return no$11("Tu ne lui dois rien.");
-		const d = W.S.debts[i];
-		if (e.gold < d.amt) return no$11(`Il te faut ${money(d.amt)}.`);
-		e.gold -= d.amt;
-		W.S.ents[d.from].gold += d.amt;
-		W.S.debts.splice(i, 1);
-		W.addRel(d.from, e.id, 10);
-		return {
-			ok: true,
-			t: `💸 Tu rembourses ${money(d.amt)} à ${W.S.ents[d.from].name}.`
-		};
-	}
-});
-for (const a of ACTIVITIES) ACT[a.k] = a;
-function moneyTick(W) {
-	const S = W.S, out = [], h = Math.floor(nowH$10(W));
-	if (S.lifeH === void 0) {
-		S.lifeH = h;
-		return out;
-	}
-	if (h <= S.lifeH) return out;
-	const steps = Math.min(48, h - S.lifeH);
-	S.lifeH = h;
-	const isPlayer = (e) => !!e.pid || !!e.you || !!e.guest;
-	for (let k = 0; k < steps; k++) {
-		const hh = h - steps + 1 + k, day = Math.floor(hh / 24), hour = hh % 24;
-		S.auctions ??= [];
-		for (const a of S.auctions.filter((x) => x.end <= hh)) {
-			const it = ITEM[a.item], seller = S.ents[a.seller];
-			if (a.bidder >= 0) {
-				const w = S.ents[a.bidder];
-				addItem(w, a.item);
-				if (seller) seller.gold += a.price;
-				out.push({
-					t: `🔨 Tu remportes l'enchère : ${it.e} ${it.n} pour ${money(a.price)} !`,
-					to: w.id
-				});
-				if (seller) out.push({
-					t: `🔨 Ton enchère est vendue : ${it.n} pour ${money(a.price)} !`,
-					to: seller.id
-				});
-			} else if (seller) {
-				addItem(seller, a.item);
-				out.push({
-					t: `🔨 Personne n'a enchéri sur ton ${it.n}. Il revient dans ton sac.`,
-					to: seller.id
-				});
-			}
-		}
-		S.auctions = S.auctions.filter((x) => x.end > hh);
-		if (hour === 8) {
-			const npcs = S.ents.filter((e) => !isPlayer(e)), pool = ITEMS.filter((i) => i.v >= 50);
-			for (let n = 0; n < 2 && S.auctions.length < 8; n++) {
-				const it = pool[Math.floor(hash$1(day, n, 31) * pool.length)], s = npcs[Math.floor(hash$1(day, n, 37) * npcs.length)];
-				if (!s) break;
-				S.aucN = (S.aucN || 0) + 1;
-				S.auctions.push({
-					id: S.aucN,
-					seller: s.id,
-					item: it.k,
-					price: Math.round(it.v * (.5 + hash$1(day, n, 41) * .5)),
-					bidder: -1,
-					end: hh + 24
-				});
-			}
-		}
-		for (const a of S.auctions) {
-			const it = ITEM[a.item], p = bidOf(a);
-			if (p > it.v * 1.15 || Math.random() > .22) continue;
-			const cands = S.ents.filter((e) => !isPlayer(e) && e.id !== a.seller && e.id !== a.bidder && e.gold >= p);
-			if (!cands.length) continue;
-			const b = pick(cands);
-			if (a.bidder >= 0) {
-				S.ents[a.bidder].gold += a.price;
-				if (isPlayer(S.ents[a.bidder])) out.push({
-					t: `🔨 ${b.name} a surenchéri sur ${it.n} (${money(p)}). Ta mise t'est rendue.`,
-					to: a.bidder
-				});
-			}
-			b.gold -= p;
-			a.price = p;
-			a.bidder = b.id;
-		}
-		for (const o of S.ents) {
-			if (!o.shop) continue;
-			for (const [key, s] of Object.entries(o.shop)) {
-				const it = ITEM[key];
-				if (!it || s.p > it.v * 2) continue;
-				if (Math.random() < Math.min(.6, .28 * it.v / Math.max(1, s.p))) {
-					o.till = (o.till || 0) + s.p;
-					if (--s.n <= 0) delete o.shop[key];
-					if (isPlayer(o)) out.push({
-						t: `🏪 Un client a acheté ${it.e} ${it.n} dans ta boutique (+${money(s.p)} en caisse).`,
-						to: o.id
-					});
-				}
-			}
-		}
-		if (hour === 9) {
-			S.debts ??= [];
-			for (const d of [...S.debts]) {
-				const b = S.ents[d.to], l = S.ents[d.from];
-				if (!b || !l) {
-					S.debts.splice(S.debts.indexOf(d), 1);
-					continue;
-				}
-				if (isPlayer(b) || day - d.day < 2) continue;
-				if ((b.tr.loy > .35 || S.rel[b.id][l.id] > 20) && b.gold >= d.amt) {
-					b.gold -= d.amt;
-					l.gold += d.amt;
-					W.addRel(l.id, b.id, 6);
-					out.push({
-						t: `💸 ${b.name} t'a remboursé ${money(d.amt)}, intérêts compris.`,
-						to: l.id
-					});
-					S.debts.splice(S.debts.indexOf(d), 1);
-				} else if (day - d.day >= 5) {
-					W.addRel(l.id, b.id, -25);
-					W.remember(l.id, {
-						who: b.id,
-						type: "steal",
-						v: -1,
-						g: d.amt
-					});
-					out.push({
-						t: `😤 ${b.name} ne t'a jamais remboursé tes ${money(d.amt)}…`,
-						to: l.id
-					});
-					S.debts.splice(S.debts.indexOf(d), 1);
-				}
-			}
-			for (const e of S.ents) if ((e.loan || 0) > 0) {
-				accrue(e, day);
-				if (day - (e.loanDay ?? day) >= 0 && e.loan > 1600) {
-					const v = Math.min(e.gold + (e.bank || 0), e.loan);
-					const fromBank = Math.min(e.bank || 0, v);
-					e.bank = (e.bank || 0) - fromBank;
-					e.gold -= v - fromBank;
-					e.loan -= v;
-					out.push({
-						t: `🏦 La banque a saisi ${money(v)} pour ton emprunt en retard.`,
-						to: e.id
-					});
-				}
-			}
-		}
-	}
-	return out;
-}
-/** total d'une liste de dettes qu'on te doit ou que tu dois */
-var debtsOf = (W, id) => ({
-	owed: (W.S.debts || []).filter((d) => d.from === id),
-	owe: (W.S.debts || []).filter((d) => d.to === id)
-});
 // src/sim/wild.ts
-var no$10 = (t) => ({
+var no$9 = (t) => ({
 	ok: false,
 	t
 });
-var nowH$9 = (W) => W.S.day * 24 + W.S.hour;
+var nowH$8 = (W) => W.S.day * 24 + W.S.hour;
 var Q$6 = /* @__PURE__ */ new WeakMap();
 var push$5 = (W, n) => {
 	(Q$6.get(W) || Q$6.set(W, []).get(W)).push(n);
 };
-var add$2 = (k, n, e, v, cat) => {
+var add$1 = (k, n, e, v, cat) => {
 	const it = {
 		k,
 		n,
@@ -60737,27 +62833,27 @@ var roll = (T) => {
 	}
 	return T[0][0];
 };
-add$2("coccinelle", "Coccinelle", "🐞", 18, "nature");
-add$2("papillon", "Papillon", "🦋", 28, "nature");
-add$2("scarabee", "Scarabée", "🪲", 45, "nature");
-add$2("luciole", "Luciole", "✨", 75, "nature");
-add$2("sauterelle", "Sauterelle dorée", "🦗", 160, "nature");
-add$2("charbon", "Charbon", "⚫", 15, "butin");
-add$2("fer", "Minerai de fer", "🔩", 35, "butin");
-add$2("argentm", "Minerai d'argent", "🥈", 90, "butin");
-add$2("pepite", "Pépite d'or", "🥇", 260, "butin");
-add$2("rubis", "Rubis", "♦️", 520, "butin");
-add$2("fraisebois", "Fraises des bois", "🍓", 22, "butin");
-add$2("muguet", "Muguet", "🌱", 30, "butin");
-add$2("lavande", "Lavande", "🪻", 25, "butin");
-add$2("miel", "Miel sauvage", "🍯", 48, "butin");
-add$2("champignon", "Champignon", "🍄", 32, "butin");
-add$2("chataigne", "Châtaignes", "🌰", 22, "butin");
-add$2("houx", "Houx", "🎄", 28, "butin");
-add$2("gui", "Gui", "🌿", 42, "butin");
-add$2("crabe", "Crabe", "🦀", 35, "butin");
-add$2("etoilemer", "Étoile de mer", "⭐", 55, "butin");
-add$2("ormeau", "Ormeau nacré", "🦪", 130, "butin");
+add$1("coccinelle", "Coccinelle", "🐞", 18, "nature");
+add$1("papillon", "Papillon", "🦋", 28, "nature");
+add$1("scarabee", "Scarabée", "🪲", 45, "nature");
+add$1("luciole", "Luciole", "✨", 75, "nature");
+add$1("sauterelle", "Sauterelle dorée", "🦗", 160, "nature");
+add$1("charbon", "Charbon", "⚫", 15, "butin");
+add$1("fer", "Minerai de fer", "🔩", 35, "butin");
+add$1("argentm", "Minerai d'argent", "🥈", 90, "butin");
+add$1("pepite", "Pépite d'or", "🥇", 260, "butin");
+add$1("rubis", "Rubis", "♦️", 520, "butin");
+add$1("fraisebois", "Fraises des bois", "🍓", 22, "butin");
+add$1("muguet", "Muguet", "🌱", 30, "butin");
+add$1("lavande", "Lavande", "🪻", 25, "butin");
+add$1("miel", "Miel sauvage", "🍯", 48, "butin");
+add$1("champignon", "Champignon", "🍄", 32, "butin");
+add$1("chataigne", "Châtaignes", "🌰", 22, "butin");
+add$1("houx", "Houx", "🎄", 28, "butin");
+add$1("gui", "Gui", "🌿", 42, "butin");
+add$1("crabe", "Crabe", "🦀", 35, "butin");
+add$1("etoilemer", "Étoile de mer", "⭐", 55, "butin");
+add$1("ormeau", "Ormeau nacré", "🦪", 130, "butin");
 /** plantes sauvages selon la saison (l'ordre suit les quatre saisons du jeu) */
 var PLANTS = [
 	["fraisebois", "muguet"],
@@ -60788,7 +62884,7 @@ var FOODS = [
 	"fraisebois",
 	"chataigne"
 ];
-var fireNear = (W, e, d = 7) => (W.S.fires || []).find((f) => f.until > nowH$9(W) && Math.hypot(f.x - e.x, f.z - e.z) < d);
+var fireNear = (W, e, d = 7) => (W.S.fires || []).find((f) => f.until > nowH$8(W) && Math.hypot(f.x - e.x, f.z - e.z) < d);
 var STORIES = [
 	"Quelqu'un raconte l'histoire du Kraken qui dort sous le rocher.",
 	"On chante une vieille chanson de marins, faux mais fort.",
@@ -60936,10 +63032,10 @@ ACTIVITIES.push({
 	ui: true,
 	at: ["Grotte", "Ruines"],
 	run: (W, e, _c, a) => {
-		const t = nowH$9(W);
+		const t = nowH$8(W);
 		if (a?.op === "lamp") {
-			if (e.lamp) return no$10("Tu as déjà une lanterne.");
-			if (e.gold < 80) return no$10(`Une lanterne coûte ${money(80)}.`);
+			if (e.lamp) return no$9("Tu as déjà une lanterne.");
+			if (e.gold < 80) return no$9(`Une lanterne coûte ${money(80)}.`);
 			e.gold -= 80;
 			e.lamp = true;
 			return {
@@ -60948,9 +63044,9 @@ ACTIVITIES.push({
 			};
 		}
 		if (a?.op === "enter") {
-			if (!e.lamp) return no$10("Il te faut une lanterne.");
-			if (e.cave) return no$10("Tu es déjà en bas.");
-			if ((e.caveH || 0) > t) return no$10(`Reprends ton souffle : encore ${Math.ceil(e.caveH - t)} h avant de redescendre.`);
+			if (!e.lamp) return no$9("Il te faut une lanterne.");
+			if (e.cave) return no$9("Tu es déjà en bas.");
+			if ((e.caveH || 0) > t) return no$9(`Reprends ton souffle : encore ${Math.ceil(e.caveH - t)} h avant de redescendre.`);
 			e.cave = {
 				d: 0,
 				loot: []
@@ -60959,7 +63055,7 @@ ACTIVITIES.push({
 		}
 		if (a?.op === "deeper") {
 			const c = e.cave;
-			if (!c) return no$10("Tu n'es pas dans la grotte.");
+			if (!c) return no$9("Tu n'es pas dans la grotte.");
 			if (c.d > 0 && Math.random() < caveRisk(c.d)) {
 				delete e.cave;
 				e.caveH = t + 2;
@@ -60981,7 +63077,7 @@ ACTIVITIES.push({
 		}
 		if (a?.op === "leave") {
 			const c = e.cave;
-			if (!c) return no$10("Tu n'es pas dans la grotte.");
+			if (!c) return no$9("Tu n'es pas dans la grotte.");
 			for (const k of c.loot) addItem(e, k);
 			const v = c.loot.reduce((s, k) => s + ITEM[k].v, 0);
 			delete e.cave;
@@ -60991,7 +63087,7 @@ ACTIVITIES.push({
 				t: `🔦 Tu remontes avec ${c.loot.length} trouvaille${c.loot.length > 1 ? "s" : ""} (${money(v)}).`
 			};
 		}
-		return no$10("Action inconnue.");
+		return no$9("Action inconnue.");
 	}
 }, {
 	k: "wishstar",
@@ -61001,9 +63097,9 @@ ACTIVITIES.push({
 	hidden: true,
 	when: () => true,
 	run: (W, e) => {
-		const s = W.S.sky, t = nowH$9(W);
-		if (!s || s.until <= t) return no$10("Le ciel est vide pour le moment.");
-		if (e.wishH === s.until) return no$10("Tu as déjà fait ton vœu.");
+		const s = W.S.sky, t = nowH$8(W);
+		if (!s || s.until <= t) return no$9("Le ciel est vide pour le moment.");
+		if (e.wishH === s.until) return no$9("Tu as déjà fait ton vœu.");
 		e.wishH = s.until;
 		const r = Math.random();
 		if (r < .4) {
@@ -61037,13 +63133,13 @@ ACTIVITIES.push({
 	hidden: true,
 	when: () => true,
 	run: (W, e, c, a) => {
-		const S = W.S, t = nowH$9(W);
+		const S = W.S, t = nowH$8(W);
 		S.fires = (S.fires || []).filter((f) => f.until > t);
 		if (a?.op === "light") {
-			if (S.fires.some((f) => f.by === e.id)) return no$10("Ton feu brûle déjà.");
-			if ((e.inv?.bois || 0) < 3) return no$10("Il faut 3 bûches.");
-			if (e.sail) return no$10("Pas en mer !");
-			if (["pluie", "orage"].includes(c.weather)) return no$10("Impossible sous la pluie.");
+			if (S.fires.some((f) => f.by === e.id)) return no$9("Ton feu brûle déjà.");
+			if ((e.inv?.bois || 0) < 3) return no$9("Il faut 3 bûches.");
+			if (e.sail) return no$9("Pas en mer !");
+			if (["pluie", "orage"].includes(c.weather)) return no$9("Impossible sous la pluie.");
 			addItem(e, "bois", -3);
 			S.fires.push({
 				x: Math.round(e.x * 10) / 10 + 1.2,
@@ -61069,8 +63165,8 @@ ACTIVITIES.push({
 			};
 		}
 		if (a?.op === "sit") {
-			if (!fireNear(W, e)) return no$10("Il n'y a pas de feu ici.");
-			if (e.fireH === Math.floor(t)) return no$10("Tu es déjà installé·e près du feu.");
+			if (!fireNear(W, e)) return no$9("Il n'y a pas de feu ici.");
+			if (e.fireH === Math.floor(t)) return no$9("Tu es déjà installé·e près du feu.");
 			e.fireH = Math.floor(t);
 			let n = 0;
 			for (const o of S.ents) if (o.id !== e.id && Math.hypot(o.x - e.x, o.z - e.z) < 9) {
@@ -61081,10 +63177,10 @@ ACTIVITIES.push({
 			e.mood = Math.min(100, (e.mood || 0) + 15);
 			return {
 				ok: true,
-				t: `🔥 ${pick(STORIES)}${n ? ` (${n} personne${n > 1 ? "s" : ""} autour du feu t'apprécie${n > 1 ? "nt" : ""} un peu plus)` : ""}`
+				t: `🔥 ${pick$1(STORIES)}${n ? ` (${n} personne${n > 1 ? "s" : ""} autour du feu t'apprécie${n > 1 ? "nt" : ""} un peu plus)` : ""}`
 			};
 		}
-		return no$10("Action inconnue.");
+		return no$9("Action inconnue.");
 	}
 }, {
 	k: "tame",
@@ -61095,11 +63191,11 @@ ACTIVITIES.push({
 	when: () => true,
 	run: (_W, e, _c, a) => {
 		const kind = String(a?.kind || "").slice(0, 16), name = String(a?.name || "animal").slice(0, 20);
-		if (!kind) return no$10("Aucun animal ici.");
+		if (!kind) return no$9("Aucun animal ici.");
 		e.zoo ??= [];
-		if (e.zoo.includes(kind)) return no$10("Cette espèce te fait déjà confiance.");
+		if (e.zoo.includes(kind)) return no$9("Cette espèce te fait déjà confiance.");
 		const food = FOODS.find((f) => (e.inv?.[f] || 0) > 0);
-		if (!food) return no$10("Il te faut de quoi le nourrir : pomme, blé, carotte, sardine, fraises des bois ou châtaignes.");
+		if (!food) return no$9("Il te faut de quoi le nourrir : pomme, blé, carotte, sardine, fraises des bois ou châtaignes.");
 		addItem(e, food, -1);
 		e.tame ??= {};
 		e.tame[kind] = (e.tame[kind] || 0) + 1;
@@ -61122,7 +63218,7 @@ for (const a of ACTIVITIES) ACT[a.k] = a;
 function installWild(W) {
 	const work = W.work.bind(W);
 	W.work = (id, job) => {
-		const g = work(id, job), e = W.S.ents[id], t = nowH$9(W);
+		const g = work(id, job), e = W.S.ents[id], t = nowH$8(W);
 		if (g <= 0) return g;
 		const f = ((e.wet || 0) > t ? -.2 : 0) + ((e.luck || 0) > t ? .5 : 0) + Math.min(10, e.zoo?.length || 0) * .01, x = Math.round(g * f);
 		e.gold += x;
@@ -61133,7 +63229,7 @@ function installWild(W) {
 function wildTick(W) {
 	const S = W.S, out = Q$6.get(W) || [];
 	Q$6.set(W, []);
-	const t = nowH$9(W), h = Math.floor(t);
+	const t = nowH$8(W), h = Math.floor(t);
 	if (S.wildH === void 0) S.wildH = h;
 	if (h <= S.wildH) return out;
 	S.wildH = h;
@@ -61172,11 +63268,11 @@ function wildTick(W) {
 	return out;
 }
 // src/sim/feast.ts
-var no$9 = (t) => ({
+var no$8 = (t) => ({
 	ok: false,
 	t
 });
-var nowH$8 = (W) => W.S.day * 24 + W.S.hour;
+var nowH$7 = (W) => W.S.day * 24 + W.S.hour;
 var Q$5 = /* @__PURE__ */ new WeakMap();
 var push$4 = (W, n) => {
 	(Q$5.get(W) || Q$5.set(W, []).get(W)).push(n);
@@ -61296,7 +63392,7 @@ function nightGoods(day, hour) {
 var treeOf = (W) => W.S.treeY === yearOf(W.S.day) ? W.S.tree || 0 : 0;
 var eggsOf = (e, day) => e.eggY === yearOf(day) ? e.eggs || [] : [];
 var festOf = (e, day) => e.festY === yearOf(day) ? e.fest || [] : [];
-var BANDS$1 = [
+var BANDS = [
 	"Les Mouettes Électriques",
 	"Givre & Fils",
 	"La Fanfare de Rocnoir"
@@ -61344,13 +63440,13 @@ function launch(W, x, z, dur, big = false) {
 	(S.fw ??= []).push({
 		x: Math.round(x),
 		z: Math.round(z),
-		until: nowH$8(W) + dur,
+		until: nowH$7(W) + dur,
 		big
 	});
 	if (S.fw.length > 20) S.fw.shift();
 }
 function gather(W, place, n, hours, who) {
-	const p = P$2(place), t = nowH$8(W);
+	const p = P$2(place), t = nowH$7(W);
 	let k = 0;
 	for (const o of W.S.ents.slice().sort(() => Math.random() - .5)) {
 		if (k >= n) break;
@@ -61467,7 +63563,7 @@ ACTIVITIES.push({
 		const S = W.S, y = yearOf(c.day), k = (e.inv?.houx || 0) > 0 ? "houx" : (e.inv?.gui || 0) > 0 ? "gui" : "";
 		if (k) addItem(e, k, -1);
 		else {
-			if (e.gold < 20) return no$9(`Il te faut du houx, du gui ou ${money(20)} pour une guirlande.`);
+			if (e.gold < 20) return no$8(`Il te faut du houx, du gui ou ${money(20)} pour une guirlande.`);
 			e.gold -= 20;
 		}
 		if (S.treeY !== y) {
@@ -61515,7 +63611,7 @@ ACTIVITIES.push({
 		}
 		return {
 			ok: true,
-			t: `🎶 ${BANDS$1[(d - 12) % 3] || BANDS$1[0]} sur scène : les Arènes dansent (soir ${e.fest.length}/3).${n ? ` ${n} personne${n > 1 ? "s" : ""} danse${n > 1 ? "nt" : ""} avec toi.` : ""}${extra}`,
+			t: `🎶 ${BANDS[(d - 12) % 3] || BANDS[0]} sur scène : les Arènes dansent (soir ${e.fest.length}/3).${n ? ` ${n} personne${n > 1 ? "s" : ""} danse${n > 1 ? "nt" : ""} avec toi.` : ""}${extra}`,
 			ev: extra ? "a fait les trois soirs du festival" : void 0
 		};
 	}
@@ -61529,8 +63625,8 @@ ACTIVITIES.push({
 	when: (c) => nightOpen(c.day, c.hour),
 	run: (_W, e, c, a) => {
 		const g = nightGoods(c.day, c.hour).find((x) => x.k === a?.k);
-		if (!g) return no$9("Ce n'est plus en vente.");
-		if (e.gold < g.p) return no$9(`Il te faut ${money(g.p)}.`);
+		if (!g) return no$8("Ce n'est plus en vente.");
+		if (e.gold < g.p) return no$8(`Il te faut ${money(g.p)}.`);
 		e.gold -= g.p;
 		addItem(e, g.k);
 		return {
@@ -61549,7 +63645,7 @@ ACTIVITIES.push({
 	run: (W, e, c, a) => {
 		if (a?.op === "buy") {
 			const n = Math.max(1, Math.min(10, a.n | 0)), p = fwPrice(c.day, c.hour) * n;
-			if (e.gold < p) return no$9(`Il te faut ${money(p)}.`);
+			if (e.gold < p) return no$8(`Il te faut ${money(p)}.`);
 			e.gold -= p;
 			e.fwN = (e.fwN || 0) + n;
 			return {
@@ -61559,8 +63655,8 @@ ACTIVITIES.push({
 			};
 		}
 		if (a?.op === "launch") {
-			if (!e.fwN) return no$9("Tu n'as pas de fusée.");
-			if (e.sail) return no$9("Pas en mer !");
+			if (!e.fwN) return no$8("Tu n'as pas de fusée.");
+			if (e.sail) return no$8("Pas en mer !");
 			e.fwN--;
 			launch(W, e.x, e.z, .12);
 			let n = 0;
@@ -61576,7 +63672,7 @@ ACTIVITIES.push({
 				ev: `a tiré un feu d'artifice ${c.place.a}`
 			};
 		}
-		return no$9("Action inconnue.");
+		return no$8("Action inconnue.");
 	}
 }, {
 	k: "wedding",
@@ -61586,12 +63682,12 @@ ACTIVITIES.push({
 	hidden: true,
 	when: () => true,
 	run: (W, e, _c, a) => {
-		const S = W.S, t = nowH$8(W), sp = e.spouse !== void 0 ? S.ents[e.spouse] : void 0;
-		if (!sp) return no$9("Il faut d'abord être marié·e.");
-		if (e.wed) return no$9("Votre mariage a déjà été célébré.");
-		if ((S.weds || []).some((w) => w.a === e.id || w.b === e.id)) return no$9("La cérémonie est déjà annoncée.");
-		if (!WED_PLACES.includes(a?.at)) return no$9("Lieu inconnu.");
-		if (e.gold < 300) return no$9(`La fête coûte ${money(300)}.`);
+		const S = W.S, t = nowH$7(W), sp = e.spouse !== void 0 ? S.ents[e.spouse] : void 0;
+		if (!sp) return no$8("Il faut d'abord être marié·e.");
+		if (e.wed) return no$8("Votre mariage a déjà été célébré.");
+		if ((S.weds || []).some((w) => w.a === e.id || w.b === e.id)) return no$8("La cérémonie est déjà annoncée.");
+		if (!WED_PLACES.includes(a?.at)) return no$8("Lieu inconnu.");
+		if (e.gold < 300) return no$8(`La fête coûte ${money(300)}.`);
 		e.gold -= 300;
 		const p = P$2(a.at);
 		(S.weds ??= []).push({
@@ -61641,7 +63737,7 @@ function installFeast(_W) {
 function feastTick(W) {
 	const S = W.S, out = Q$5.get(W) || [];
 	Q$5.set(W, []);
-	const t = nowH$8(W), h = Math.floor(t);
+	const t = nowH$7(W), h = Math.floor(t);
 	if (S.feastH === void 0) S.feastH = h;
 	if (h <= S.feastH) return out;
 	S.feastH = h;
@@ -61727,7 +63823,7 @@ function feastTick(W) {
 		if (hour === 16) {
 			gather(W, "Arènes", 10, 7);
 			push$4(W, {
-				t: `🎶 Festival, soir ${d - 11}/3 : ${BANDS$1[(d - 12) % 3]} sur scène aux Arènes jusqu'à minuit.`,
+				t: `🎶 Festival, soir ${d - 11}/3 : ${BANDS[(d - 12) % 3]} sur scène aux Arènes jusqu'à minuit.`,
 				all: true
 			});
 		}
@@ -61859,11 +63955,11 @@ function feastTick(W) {
 	return out;
 }
 // src/sim/games.ts
-var no$8 = (t) => ({
+var no$7 = (t) => ({
 	ok: false,
 	t
 });
-var nowH$7 = (W) => W.S.day * 24 + W.S.hour;
+var nowH$6 = (W) => W.S.day * 24 + W.S.hour;
 var Q$4 = /* @__PURE__ */ new WeakMap();
 var push$3 = (W, n) => {
 	(Q$4.get(W) || Q$4.set(W, []).get(W)).push(n);
@@ -61885,7 +63981,7 @@ var BEACHES = ["Plage", "Crique"];
 var atOne = (c, e, L) => L.includes(c.place.n) && Math.hypot(c.place.x - e.x, c.place.z - e.z) < c.place.r + 9;
 /** au plus n parties d'un même jeu par heure de jeu */
 function limit(W, e, g, n) {
-	const h = Math.floor(nowH$7(W)), L = e.gp ??= {}, x = L[g];
+	const h = Math.floor(nowH$6(W)), L = e.gp ??= {}, x = L[g];
 	if (!x || x[0] !== h) {
 		L[g] = [h, 1];
 		return true;
@@ -62194,7 +64290,7 @@ var SU = [
 	"♦",
 	"♣"
 ];
-var draw = () => pick(RK) + pick(SU);
+var draw = () => pick$1(RK) + pick$1(SU);
 function total(H) {
 	let s = 0, a = 0;
 	for (const c of H) {
@@ -62225,7 +64321,7 @@ function oddsOf(r) {
 		o: Math.max(1.3, Math.round(.88 / (x / sum) * 10) / 10)
 	}));
 }
-var myBet = (W, e) => (W.S.derby?.bets || []).find((b) => b.who === e.id && b.r === raceOf(nowH$7(W)));
+var myBet = (W, e) => (W.S.derby?.bets || []).find((b) => b.who === e.id && b.r === raceOf(nowH$6(W)));
 var PFC = [
 	"pierre",
 	"feuille",
@@ -62250,8 +64346,8 @@ function duel(W, a, b, bet, pa, pb) {
 }
 var duelsFor = (W, e) => (W.S.duels || []).filter((d) => d.b === e.id);
 var duelsBy = (W, e) => (W.S.duels || []).filter((d) => d.a === e.id);
-var hidden = (W, e) => !!e.hid && e.hid.until > nowH$7(W);
-var hideGain = (W, e) => Math.min(120, Math.floor((nowH$7(W) - e.hid.t0) * 40));
+var hidden = (W, e) => !!e.hid && e.hid.until > nowH$6(W);
+var hideGain = (W, e) => Math.min(120, Math.floor((nowH$6(W) - e.hid.t0) * 40));
 ACTIVITIES.push({
 	k: "game",
 	l: "Jouer",
@@ -62260,7 +64356,7 @@ ACTIVITIES.push({
 	hidden: true,
 	when: () => true,
 	run: (W, e, c, a) => {
-		const S = W.S, t = nowH$7(W), g = String(a?.g || ""), bet = GBETS.includes(+a?.bet) ? +a.bet : 0;
+		const S = W.S, t = nowH$6(W), g = String(a?.g || ""), bet = GBETS.includes(+a?.bet) ? +a.bet : 0;
 		const tav = () => atOne(c, e, TAVERNS) ? "" : "Ce jeu se joue dans une taverne (Taverne, Chalets, Quai ou Manoir).";
 		const stake = () => !bet ? "Mise inconnue." : e.gold < bet ? `Il te faut ${money(bet)} pour jouer.` : "";
 		const pay = (win, txt) => {
@@ -62273,8 +64369,8 @@ ACTIVITIES.push({
 		};
 		if (g === "darts") {
 			const w = tav() || stake();
-			if (w) return no$8(w);
-			if (!limit(W, e, g, 10)) return no$8(tired);
+			if (w) return no$7(w);
+			if (!limit(W, e, g, 10)) return no$7(tired);
 			const d = [
 				0,
 				1,
@@ -62287,16 +64383,16 @@ ACTIVITIES.push({
 		}
 		if (g === "arm") {
 			const w = tav() || stake();
-			if (w) return no$8(w);
-			if (!limit(W, e, g, 10)) return no$8(tired);
+			if (w) return no$7(w);
+			if (!limit(W, e, g, 10)) return no$7(tired);
 			const o = S.ents[a?.to | 0], ok = !!a?.w;
 			if (o && o.id !== e.id) W.addRel(o.id, e.id, ok ? 2 : 1);
 			return pay(ok ? bet * 2 : 0, `💪 Bras de fer contre ${o && o.id !== e.id ? o.name : "le patron"} : ${ok ? "tu plaques son poignet sur la table !" : "ton bras cède…"}`);
 		}
 		if (g === "memo") {
 			const w = tav() || stake();
-			if (w) return no$8(w);
-			if (!limit(W, e, g, 10)) return no$8(tired);
+			if (w) return no$7(w);
+			if (!limit(W, e, g, 10)) return no$7(tired);
 			const n = Math.max(6, a?.tries | 0);
 			return pay(n <= 8 ? bet * 3 : n <= 11 ? bet * 2 : n <= 14 ? bet : 0, `🃏 Toutes les paires trouvées en ${n} essais.`);
 		}
@@ -62304,9 +64400,9 @@ ACTIVITIES.push({
 			const show = (H) => `${H.join(" ")} (${total(H)})`;
 			if (a?.op === "deal") {
 				const w = tav() || stake();
-				if (w) return no$8(w);
-				if (e.bj) return no$8("Une partie est déjà en cours.");
-				if (!limit(W, e, g, 12)) return no$8(tired);
+				if (w) return no$7(w);
+				if (e.bj) return no$7("Une partie est déjà en cours.");
+				if (!limit(W, e, g, 12)) return no$7(tired);
 				e.gold -= bet;
 				e.bj = {
 					me: [draw(), draw()],
@@ -62330,7 +64426,7 @@ ACTIVITIES.push({
 				};
 			}
 			const b = e.bj;
-			if (!b) return no$8("Aucune partie en cours.");
+			if (!b) return no$7("Aucune partie en cours.");
 			if (a?.op === "hit") {
 				b.me.push(draw());
 				if (total(b.me) > 21) {
@@ -62357,11 +64453,11 @@ ACTIVITIES.push({
 					t: `🃏 Toi ${show(b.me)}, le patron ${show(b.d)}. ${win > b.bet ? `Tu gagnes ${money(b.bet)} !` : win ? "Égalité, mise rendue." : `Tu perds ${money(b.bet)}.`}`
 				};
 			}
-			return no$8("Action inconnue.");
+			return no$7("Action inconnue.");
 		}
 		if (g === "quiz") {
 			const st = quizSt(e, c.day), L = quizOf(c.day);
-			if (st.n >= L.length) return no$8("Tu as déjà répondu au quiz du jour. Nouvelles questions demain.");
+			if (st.n >= L.length) return no$7("Tu as déjà répondu au quiz du jour. Nouvelles questions demain.");
 			const q = QUIZ[L[st.n]], ok = (a?.a | 0) === q.ok;
 			st.n++;
 			if (ok) st.ok++;
@@ -62382,7 +64478,7 @@ ACTIVITIES.push({
 			};
 		}
 		if (g === "dance") {
-			if (!limit(W, e, g, 6)) return no$8(tired);
+			if (!limit(W, e, g, 6)) return no$7(tired);
 			const q = cl(a?.q), g2 = q >= .5 ? Math.round(q * 50) : 0;
 			let n = 0;
 			if (q >= .5) {
@@ -62400,8 +64496,8 @@ ACTIVITIES.push({
 			};
 		}
 		if (g === "goal") {
-			if (!atOne(c, e, BEACHES)) return no$8("Le tir au but se joue sur la Plage ou à la Crique.");
-			if (!limit(W, e, g, 6)) return no$8(tired);
+			if (!atOne(c, e, BEACHES)) return no$7("Le tir au but se joue sur la Plage ou à la Crique.");
+			if (!limit(W, e, g, 6)) return no$7(tired);
 			const n = Math.max(0, Math.min(5, a?.n | 0)), g2 = n * 12 + (n === 5 ? 100 : 0);
 			e.gold += g2;
 			return {
@@ -62414,7 +64510,7 @@ ACTIVITIES.push({
 		if (g === "pfc") {
 			if (a?.op === "ans") {
 				const d = (S.duels || []).find((x) => x.id === (a.id | 0) && x.b === e.id), pb = PFC.includes(a.pick) ? a.pick : "";
-				if (!d || !pb) return no$8("Ce défi n'existe plus.");
+				if (!d || !pb) return no$7("Ce défi n'existe plus.");
 				S.duels = S.duels.filter((x) => x !== d);
 				const A = S.ents[d.a], pa = A?.mind?.pfc?.[d.id];
 				if (A?.mind?.pfc) delete A.mind.pfc[d.id];
@@ -62427,7 +64523,7 @@ ACTIVITIES.push({
 				}
 				if (e.gold < d.bet) {
 					A.gold += d.bet;
-					return no$8(`Il te faut ${money(d.bet)} pour relever ce défi. Il est annulé.`);
+					return no$7(`Il te faut ${money(d.bet)} pour relever ce défi. Il est annulé.`);
 				}
 				const [ta, tb] = duel(W, A, e, d.bet, pa, pb);
 				push$3(W, {
@@ -62440,12 +64536,12 @@ ACTIVITIES.push({
 				};
 			}
 			const o = S.ents[a?.to | 0], pa = PFC.includes(a?.pick) ? a.pick : "", w = stake();
-			if (!o || o.id === e.id || !pa) return no$8("Défi impossible.");
-			if (w) return no$8(w);
-			if (Math.hypot(o.x - e.x, o.z - e.z) > 12) return no$8("Rapproche-toi.");
-			if (!limit(W, e, g, 12)) return no$8(tired);
+			if (!o || o.id === e.id || !pa) return no$7("Défi impossible.");
+			if (w) return no$7(w);
+			if (Math.hypot(o.x - e.x, o.z - e.z) > 12) return no$7("Rapproche-toi.");
+			if (!limit(W, e, g, 12)) return no$7(tired);
 			if (isPlayer(o) && here$1(o)) {
-				if (duelsBy(W, e).some((d) => d.b === o.id)) return no$8("Tu l'as déjà défié·e. Attends sa réponse.");
+				if (duelsBy(W, e).some((d) => d.b === o.id)) return no$7("Tu l'as déjà défié·e. Attends sa réponse.");
 				S.duelN = (S.duelN || 0) + 1;
 				(S.duels ??= []).push({
 					id: S.duelN,
@@ -62466,16 +64562,16 @@ ACTIVITIES.push({
 					t: `✊ Défi lancé à ${o.name} pour ${money(bet)}. Ton coup est gardé secret jusqu'à sa réponse.`
 				};
 			}
-			if (o.gold < bet) return no$8(`${o.name} n'a pas de quoi miser autant.`);
+			if (o.gold < bet) return no$7(`${o.name} n'a pas de quoi miser autant.`);
 			e.gold -= bet;
 			return {
 				ok: true,
-				t: duel(W, e, o, bet, pa, pick(PFC))[0]
+				t: duel(W, e, o, bet, pa, pick$1(PFC))[0]
 			};
 		}
 		if (g === "hide") {
 			if (a?.op === "stop") {
-				if (!e.hid) return no$8("Tu ne te caches pas.");
+				if (!e.hid) return no$7("Tu ne te caches pas.");
 				const g2 = hideGain(W, e);
 				delete e.hid;
 				e.gold += g2;
@@ -62485,9 +64581,9 @@ ACTIVITIES.push({
 					t: `🙈 Tu sors de ta cachette${g2 ? ` avec ${money(g2)}` : ""}.`
 				};
 			}
-			if (hidden(W, e)) return no$8("Tu es déjà caché·e.");
-			if (e.sail) return no$8("Pas en mer !");
-			if (!limit(W, e, g, 2)) return no$8(tired);
+			if (hidden(W, e)) return no$7("Tu es déjà caché·e.");
+			if (e.sail) return no$7("Pas en mer !");
+			if (!limit(W, e, g, 2)) return no$7(tired);
 			e.hid = {
 				x: e.x,
 				z: e.z,
@@ -62502,10 +64598,10 @@ ACTIVITIES.push({
 		}
 		if (g === "derby") {
 			const r = raceOf(t), h = a?.h | 0, amt = GBETS.includes(+a?.amt) ? +a.amt : 0;
-			if (!HORSES[h] || !amt) return no$8("Pari inconnu.");
-			if (r * 3 - t < .15) return no$8("Les paris sont fermés, la course part.");
-			if (myBet(W, e)) return no$8("Tu as déjà parié sur cette course.");
-			if (e.gold < amt) return no$8(`Il te faut ${money(amt)}.`);
+			if (!HORSES[h] || !amt) return no$7("Pari inconnu.");
+			if (r * 3 - t < .15) return no$7("Les paris sont fermés, la course part.");
+			if (myBet(W, e)) return no$7("Tu as déjà parié sur cette course.");
+			if (e.gold < amt) return no$7(`Il te faut ${money(amt)}.`);
 			e.gold -= amt;
 			(S.derby ??= { bets: [] }).bets.push({
 				r,
@@ -62519,7 +64615,7 @@ ACTIVITIES.push({
 				t: `🏇 ${money(amt)} sur ${HORSES[h]} (cote ${oddsOf(r)[h].o.toFixed(1).replace(".", ",")}). Départ dans ${Math.max(1, Math.round((r * 3 - t) * 60))} min de jeu.`
 			};
 		}
-		return no$8("Jeu inconnu.");
+		return no$7("Jeu inconnu.");
 	}
 }, {
 	k: "found",
@@ -62530,8 +64626,8 @@ ACTIVITIES.push({
 	when: () => true,
 	run: (W, e, _c, a) => {
 		const o = W.S.ents[a?.to | 0];
-		if (!o || o.id === e.id || !hidden(W, o)) return no$8("Personne ne se cache ici.");
-		if (Math.hypot(o.x - e.x, o.z - e.z) > 8) return no$8("Rapproche-toi.");
+		if (!o || o.id === e.id || !hidden(W, o)) return no$7("Personne ne se cache ici.");
+		if (Math.hypot(o.x - e.x, o.z - e.z) > 8) return no$7("Rapproche-toi.");
 		const g = hideGain(W, o);
 		delete o.hid;
 		o.gold += g;
@@ -62553,7 +64649,7 @@ for (const a of ACTIVITIES) ACT[a.k] = a;
 function gamesTick(W) {
 	const S = W.S, out = Q$4.get(W) || [];
 	Q$4.set(W, []);
-	const t = nowH$7(W), h = Math.floor(t);
+	const t = nowH$6(W), h = Math.floor(t);
 	if (S.gamesH === void 0) S.gamesH = h;
 	if (h <= S.gamesH) return out;
 	S.gamesH = h;
@@ -62625,7 +64721,7 @@ function gamesTick(W) {
 		}
 		const near = S.ents.filter((o) => o.id !== e.id && !isPlayer(o) && Math.hypot(o.x - e.x, o.z - e.z) < 10);
 		if (near.length && Math.random() < .3) {
-			const o = pick(near), g = hideGain(W, e);
+			const o = pick$1(near), g = hideGain(W, e);
 			delete e.hid;
 			e.gold += g;
 			out.push({
@@ -62637,11 +64733,11 @@ function gamesTick(W) {
 	return out;
 }
 // src/sim/social.ts
-var no$7 = (t) => ({
+var no$6 = (t) => ({
 	ok: false,
 	t
 });
-var nowH$6 = (W) => W.S.day * 24 + W.S.hour;
+var nowH$5 = (W) => W.S.day * 24 + W.S.hour;
 var here = (e) => !!(e.pid ? e.peer : e.you);
 var nm = (W, e) => e.you && W.S.playerName ? W.S.playerName : e.name;
 var weekOf = (day) => Math.floor((Math.max(1, day) - 1) / 7);
@@ -62855,7 +64951,7 @@ var SECRETS = [
 		n: "Jusqu'aux os",
 		e: "⛈️",
 		d: "Se faire tremper par l'orage",
-		ok: (W, e) => (e.wet || 0) > nowH$6(W)
+		ok: (W, e) => (e.wet || 0) > nowH$5(W)
 	},
 	{
 		k: "sac",
@@ -62883,7 +64979,7 @@ var SECRETS = [
 		n: "Veinard",
 		e: "🍀",
 		d: "Avoir la chance de son côté",
-		ok: (W, e) => (e.luck || 0) > nowH$6(W)
+		ok: (W, e) => (e.luck || 0) > nowH$5(W)
 	},
 	{
 		k: "ermite",
@@ -62932,8 +65028,8 @@ ACTIVITIES.push({
 		const S = W.S, op = String(a?.op || "");
 		if (op === "claim") {
 			const i = claimed(e, c.day), T = TIERS[i];
-			if (!T) return no$7("Tous les paliers sont réclamés.");
-			if (seasonPts(e, c.day) < T.p) return no$7(`Il te faut ${T.p} points de saison.`);
+			if (!T) return no$6("Tous les paliers sont réclamés.");
+			if (seasonPts(e, c.day) < T.p) return no$6(`Il te faut ${T.p} points de saison.`);
 			e.spC = i + 1;
 			if (T.g) e.gold += T.g;
 			if (T.fw) e.fwN = (e.fwN || 0) + T.fw;
@@ -62950,9 +65046,9 @@ ACTIVITIES.push({
 		}
 		if (op === "ref") {
 			const o = S.ents[a.id | 0];
-			if (e.refBy !== void 0) return no$7("Tu as déjà un parrain.");
-			if (!o || o.id === e.id || !isPlayer(o)) return no$7("Parrain introuvable.");
-			if ((e.jobsT || 0) > 30) return no$7("Le parrainage est réservé aux nouveaux arrivants.");
+			if (e.refBy !== void 0) return no$6("Tu as déjà un parrain.");
+			if (!o || o.id === e.id || !isPlayer(o)) return no$6("Parrain introuvable.");
+			if ((e.jobsT || 0) > 30) return no$6("Le parrainage est réservé aux nouveaux arrivants.");
 			e.refBy = o.id;
 			e.gold += 300;
 			if ((o.refs || 0) < 10) {
@@ -62973,9 +65069,9 @@ ACTIVITIES.push({
 		}
 		if (op === "visit") {
 			const o = S.ents[a.to | 0];
-			if (!o || o.id === e.id || o.house === void 0) return no$7("Maison introuvable.");
+			if (!o || o.id === e.id || o.house === void 0) return no$6("Maison introuvable.");
 			e.vis ??= {};
-			if (e.vis[o.id] === c.day) return no$7("Tu es déjà passé·e aujourd'hui.");
+			if (e.vis[o.id] === c.day) return no$6("Tu es déjà passé·e aujourd'hui.");
 			e.vis[o.id] = c.day;
 			const K = Object.keys(e.vis);
 			if (K.length > 12) delete e.vis[+K[0]];
@@ -62991,7 +65087,7 @@ ACTIVITIES.push({
 				t: `🏠 Tu visites la maison de ${o.name}. ${o.furn?.length ? "Joliment meublée !" : "Encore un peu vide, mais accueillante."} Pense à signer son livre d'or.`
 			};
 		}
-		return no$7("Action inconnue.");
+		return no$6("Action inconnue.");
 	}
 });
 for (const a of ACTIVITIES) ACT[a.k] = a;
@@ -63030,7 +65126,7 @@ function installSocial(W) {
 function socialTick(W) {
 	const S = W.S, out = Q$3.get(W) || [];
 	Q$3.set(W, []);
-	const h = Math.floor(nowH$6(W));
+	const h = Math.floor(nowH$5(W));
 	if (S.socialH === void 0) S.socialH = h;
 	if (h <= S.socialH) return out;
 	S.socialH = h;
@@ -63107,11 +65203,11 @@ function socialTick(W) {
 	return out;
 }
 // src/sim/quest.ts
-var no$6 = (t) => ({
+var no$5 = (t) => ({
 	ok: false,
 	t
 });
-var nowH$5 = (W) => W.S.day * 24 + W.S.hour;
+var nowH$4 = (W) => W.S.day * 24 + W.S.hour;
 var clean = (s, n) => String(s || "").replace(/[\u0000-\u001f\u007f<>]/g, " ").replace(/\s+/g, " ").trim().slice(0, n);
 var stat = (e, k, n = 1) => {
 	(e.stat ??= {})[k] = (e.stat[k] || 0) + n;
@@ -63538,9 +65634,9 @@ ACTIVITIES.push({
 	],
 	run: (_W, e, _c, a) => {
 		const b = BOATS[a?.k];
-		if (a?.op !== "buy" || !b) return no$6("Opération inconnue.");
-		if (e.boat === a.k || e.boat === "voilier") return no$6("Tu as déjà mieux.");
-		if (e.gold < b.cost) return no$6(`Il te faut ${money(b.cost)}.`);
+		if (a?.op !== "buy" || !b) return no$5("Opération inconnue.");
+		if (e.boat === a.k || e.boat === "voilier") return no$5("Tu as déjà mieux.");
+		if (e.gold < b.cost) return no$5(`Il te faut ${money(b.cost)}.`);
 		e.gold -= b.cost;
 		e.boat = a.k;
 		return {
@@ -63564,9 +65660,9 @@ ACTIVITIES.push({
 	},
 	run: (W, e) => {
 		const I = ISLETS[isletAt(e.x, e.z)];
-		if (!I?.secret) return no$6("Rien à explorer ici.");
+		if (!I?.secret) return no$5("Rien à explorer ici.");
 		const first = !e.found?.[I.n], l = LOOT[I.n];
-		if (e.found?.[I.n] === W.S.day) return no$6("Tu as déjà fouillé cet îlot aujourd'hui.");
+		if (e.found?.[I.n] === W.S.day) return no$5("Tu as déjà fouillé cet îlot aujourd'hui.");
 		(e.found ??= {})[I.n] = W.S.day;
 		addItem(e, l.k);
 		const g = first ? 500 : 0;
@@ -63590,12 +65686,12 @@ ACTIVITIES.push({
 	},
 	run: (W, e, _c, a) => {
 		const i = isletAt(e.x, e.z), I = ISLETS[i];
-		if (!I || I.secret || I.mist) return no$6("Tu n'es pas sur un îlot à fonder.");
+		if (!I || I.secret || I.mist) return no$5("Tu n'es pas sur un îlot à fonder.");
 		const L = W.S.isles ??= {}, own = L[i];
 		if (a?.op === "claim") {
-			if (own) return no$6("Cet îlot a déjà un propriétaire.");
-			if (Object.values(L).some((x) => x.by === e.id)) return no$6("Tu as déjà un îlot.");
-			if (e.gold < 1e4) return no$6(`Fonder un îlot coûte ${money(CLAIM)}.`);
+			if (own) return no$5("Cet îlot a déjà un propriétaire.");
+			if (Object.values(L).some((x) => x.by === e.id)) return no$5("Tu as déjà un îlot.");
+			if (e.gold < 1e4) return no$5(`Fonder un îlot coûte ${money(CLAIM)}.`);
 			const n = clean(a.n, 20) || `Îlot de ${e.name}`;
 			e.gold -= CLAIM;
 			L[i] = {
@@ -63610,10 +65706,10 @@ ACTIVITIES.push({
 				g: -1e4
 			};
 		}
-		if (!own || own.by !== e.id) return no$6("Cet îlot n'est pas à toi.");
+		if (!own || own.by !== e.id) return no$5("Cet îlot n'est pas à toi.");
 		if (a?.op === "name") {
 			const n = clean(a.n, 20);
-			if (!n) return no$6("Nom invalide.");
+			if (!n) return no$5("Nom invalide.");
 			own.n = n;
 			return {
 				ok: true,
@@ -63622,9 +65718,9 @@ ACTIVITIES.push({
 		}
 		if (a?.op === "put") {
 			const d = DECO[a.k];
-			if (!d) return no$6("Décor inconnu.");
-			if (own.deco.length >= 30) return no$6("Ton îlot est plein (30 décors).");
-			if (e.gold < d.cost) return no$6(`Il te faut ${money(d.cost)}.`);
+			if (!d) return no$5("Décor inconnu.");
+			if (own.deco.length >= 30) return no$5("Ton îlot est plein (30 décors).");
+			if (e.gold < d.cost) return no$5(`Il te faut ${money(d.cost)}.`);
 			e.gold -= d.cost;
 			own.deco.push({
 				k: a.k,
@@ -63638,14 +65734,14 @@ ACTIVITIES.push({
 			};
 		}
 		if (a?.op === "undo") {
-			if (!own.deco.length) return no$6("Rien à enlever.");
+			if (!own.deco.length) return no$5("Rien à enlever.");
 			own.deco.pop();
 			return {
 				ok: true,
 				t: "Dernier décor enlevé."
 			};
 		}
-		return no$6("Opération inconnue.");
+		return no$5("Opération inconnue.");
 	}
 }, {
 	k: "clan",
@@ -63658,11 +65754,11 @@ ACTIVITIES.push({
 		seedClans(W);
 		const C = W.S.clans, mine = clanOf(W, e);
 		if (a?.op === "new") {
-			if (mine) return no$6("Quitte d'abord ton clan.");
-			if (e.gold < 1e3) return no$6(`Fonder un clan coûte ${money(CLAN_COST)}.`);
+			if (mine) return no$5("Quitte d'abord ton clan.");
+			if (e.gold < 1e3) return no$5(`Fonder un clan coûte ${money(CLAN_COST)}.`);
 			const n = clean(a.n, 22);
-			if (n.length < 3) return no$6("Nom trop court.");
-			if (C.some((c) => c.n.toLowerCase() === n.toLowerCase())) return no$6("Ce nom est déjà pris.");
+			if (n.length < 3) return no$5("Nom trop court.");
+			if (C.some((c) => c.n.toLowerCase() === n.toLowerCase())) return no$5("Ce nom est déjà pris.");
 			e.gold -= CLAN_COST;
 			const c = {
 				id: C.reduce((m, x) => Math.max(m, x.id), 0) + 1,
@@ -63683,9 +65779,9 @@ ACTIVITIES.push({
 		}
 		if (a?.op === "join") {
 			const c = C.find((x) => x.id === (a.id | 0));
-			if (!c) return no$6("Clan introuvable.");
-			if (mine) return no$6("Quitte d'abord ton clan.");
-			if (c.m.length >= 30) return no$6("Ce clan est complet.");
+			if (!c) return no$5("Clan introuvable.");
+			if (mine) return no$5("Quitte d'abord ton clan.");
+			if (c.m.length >= 30) return no$5("Ce clan est complet.");
 			c.m.push(e.id);
 			e.clan = c.id;
 			for (const i of c.m) if (i !== e.id) W.addRel(i, e.id, 5);
@@ -63695,7 +65791,7 @@ ACTIVITIES.push({
 				ev: `a rejoint le clan ${c.n}`
 			};
 		}
-		if (!mine) return no$6("Tu n'as pas de clan.");
+		if (!mine) return no$5("Tu n'as pas de clan.");
 		if (a?.op === "leave") {
 			mine.m = mine.m.filter((i) => i !== e.id);
 			delete e.clan;
@@ -63712,7 +65808,7 @@ ACTIVITIES.push({
 				500,
 				1e3
 			].includes(+a.amt) ? +a.amt : 0;
-			if (!v || e.gold < v) return no$6("Tu n'as pas assez.");
+			if (!v || e.gold < v) return no$5("Tu n'as pas assez.");
 			const l0 = clanLv(mine);
 			e.gold -= v;
 			mine.gold += v;
@@ -63723,7 +65819,7 @@ ACTIVITIES.push({
 				g: -v
 			};
 		}
-		return no$6("Opération inconnue.");
+		return no$5("Opération inconnue.");
 	}
 }, {
 	k: "works",
@@ -63734,13 +65830,13 @@ ACTIVITIES.push({
 	at: WORK_AT$1,
 	run: (W, e, c, a) => {
 		const isl = WORK_AT$1.indexOf(c.place.n), w = workOf(W, isl), p = WORKS[w.lv];
-		if (!p) return no$6("Tous les monuments sont construits.");
+		if (!p) return no$5("Tous les monuments sont construits.");
 		const v = [
 			100,
 			500,
 			2e3
 		].includes(+a?.amt) ? +a.amt : 0;
-		if (!v || e.gold < v) return no$6("Tu n'as pas assez.");
+		if (!v || e.gold < v) return no$5("Tu n'as pas assez.");
 		e.gold -= v;
 		w.got += v;
 		w.by[e.id] = (w.by[e.id] || 0) + v;
@@ -63767,8 +65863,8 @@ ACTIVITIES.push({
 		const day = W.S.day, q = qDay(e, day);
 		if (a?.op === "story") {
 			const s = STORY[e.story || 0];
-			if (!s) return no$6("Tu as terminé l'histoire.");
-			if (!s.ok(W, e)) return no$6("Objectif pas encore atteint.");
+			if (!s) return no$5("Tu as terminé l'histoire.");
+			if (!s.ok(W, e)) return no$5("Objectif pas encore atteint.");
 			e.story = (e.story || 0) + 1;
 			e.gold += s.g;
 			return {
@@ -63779,9 +65875,9 @@ ACTIVITIES.push({
 			};
 		}
 		const d = questsOf(e, day)[a?.i | 0];
-		if (!d) return no$6("Quête inconnue.");
-		if (q.done.includes(d.k)) return no$6("Déjà récompensée.");
-		if (questProg(e, day, d.k) < d.n) return no$6("Pas encore terminée.");
+		if (!d) return no$5("Quête inconnue.");
+		if (q.done.includes(d.k)) return no$5("Déjà récompensée.");
+		if (questProg(e, day, d.k) < d.n) return no$5("Pas encore terminée.");
 		q.done.push(d.k);
 		const bonus = q.done.length === 3 ? 200 : 0;
 		e.gold += d.g + bonus;
@@ -63807,7 +65903,7 @@ ACTIVITIES.push({
 	},
 	run: (W, e) => {
 		const k = W.S.crisis;
-		if (!k) return no$6("Tout est rentré dans l'ordre.");
+		if (!k) return no$5("Tout est rentré dans l'ordre.");
 		k.got++;
 		if (!k.by.includes(e.id)) k.by.push(e.id);
 		e.gold += 40;
@@ -63857,7 +65953,7 @@ function installQuest(W) {
 }
 /** heure par heure : chantiers, clans, catastrophes */
 function questTick(W) {
-	const S = W.S, h = Math.floor(nowH$5(W)), out = [];
+	const S = W.S, h = Math.floor(nowH$4(W)), out = [];
 	if (S.questH === void 0) {
 		S.questH = h;
 		seedClans(W);
@@ -63916,7 +66012,7 @@ function questTick(W) {
 			delete S.crisis;
 		}
 	} else if (hour >= 9 && hour <= 18 && Math.random() < .07) {
-		const d = pick(CRISES), at = pick(d.at);
+		const d = pick$1(CRISES), at = pick$1(d.at);
 		S.crisis = {
 			k: d.k,
 			at,
@@ -63927,711 +66023,6 @@ function questTick(W) {
 		};
 		out.push({
 			t: `🆘 ${d.e} ${d.n} ${PLACES.find((p) => p.n === at).a} ! Viens aider : il faut 8 coups de main en 8 h.`,
-			all: true
-		});
-	}
-	return out;
-}
-// src/sim/fun.ts
-var no$5 = (t) => ({
-	ok: false,
-	t
-});
-var nowH$4 = (W) => W.S.day * 24 + W.S.hour;
-var add$1 = (i) => {
-	const it = {
-		...i,
-		cat: i.cat
-	};
-	ITEMS.push(it);
-	ITEM[it.k] = it;
-};
-var CROPS = {
-	carotte: {
-		n: "Carotte",
-		e: "🥕",
-		seed: 20,
-		h: 6,
-		v: 45,
-		q: 2
-	},
-	fraise: {
-		n: "Fraise",
-		e: "🍓",
-		seed: 60,
-		h: 8,
-		v: 60,
-		q: 3
-	},
-	tomate: {
-		n: "Tomate",
-		e: "🍅",
-		seed: 40,
-		h: 10,
-		v: 70,
-		q: 2
-	},
-	citrouille: {
-		n: "Citrouille",
-		e: "🎃",
-		seed: 100,
-		h: 20,
-		v: 320,
-		q: 1
-	}
-};
-for (const [k, c] of Object.entries(CROPS)) add$1({
-	k,
-	n: c.n,
-	e: c.e,
-	v: c.v,
-	cat: "recolte"
-});
-var plotsOf = (e) => 3 + (e.hlv || 0);
-/** avancement d'une culture, de 0 à 1 (arrosée : 30 % plus vite) */
-var grown = (W, p) => Math.min(1, (nowH$4(W) - p.t) / (CROPS[p.k].h * (p.w ? .7 : 1)));
-var RECIPES = [
-	{
-		k: "tarte",
-		n: "Tarte aux pommes",
-		e: "🥧",
-		v: 90,
-		need: {
-			pomme: 2,
-			ble: 1
-		}
-	},
-	{
-		k: "grillade",
-		n: "Poisson grillé",
-		e: "🍢",
-		v: 110,
-		need: {
-			truite: 1,
-			bois: 1
-		}
-	},
-	{
-		k: "soupe",
-		n: "Soupe du potager",
-		e: "🍲",
-		v: 260,
-		need: {
-			carotte: 1,
-			tomate: 1
-		}
-	},
-	{
-		k: "confiture",
-		n: "Confiture de fraises",
-		e: "🍯",
-		v: 300,
-		need: {
-			fraise: 2,
-			pomme: 1
-		}
-	},
-	{
-		k: "tourte",
-		n: "Tourte à la citrouille",
-		e: "🥮",
-		v: 560,
-		need: {
-			citrouille: 1,
-			ble: 1
-		}
-	},
-	{
-		k: "festin",
-		n: "Festin de l'archipel",
-		e: "🍽️",
-		v: 1200,
-		need: {
-			soupe: 1,
-			grillade: 1,
-			tarte: 1
-		}
-	}
-];
-for (const r of RECIPES) add$1({
-	k: r.k,
-	n: r.n,
-	e: r.e,
-	v: r.v,
-	cat: "plat"
-});
-var isDish = (k) => RECIPES.some((r) => r.k === k);
-var canCook = (e, r) => Object.entries(r.need).every(([k, n]) => (e.inv?.[k] || 0) >= n);
-var fed = (W, e) => (e.fed || 0) > nowH$4(W);
-var PETS = {
-	chick: {
-		n: "Poussin",
-		e: "🐥",
-		cost: 300
-	},
-	bunny: {
-		n: "Lapin",
-		e: "🐰",
-		cost: 500
-	},
-	pig: {
-		n: "Cochon",
-		e: "🐷",
-		cost: 600
-	},
-	cat: {
-		n: "Chat",
-		e: "🐱",
-		cost: 800
-	},
-	dog: {
-		n: "Chien",
-		e: "🐶",
-		cost: 800
-	},
-	fox: {
-		n: "Renard",
-		e: "🦊",
-		cost: 1500
-	},
-	parrot: {
-		n: "Perroquet",
-		e: "🦜",
-		cost: 1500
-	},
-	penguin: {
-		n: "Manchot",
-		e: "🐧",
-		cost: 2500
-	},
-	monkey: {
-		n: "Singe",
-		e: "🐒",
-		cost: 3e3
-	}
-};
-var PET_NAMES = [
-	"Rex",
-	"Mimi",
-	"Caramel",
-	"Pixel",
-	"Biscuit",
-	"Noisette",
-	"Flocon",
-	"Plume",
-	"Gribouille",
-	"Pépin",
-	"Tornade",
-	"Câlin"
-];
-var HORSE = 2e3;
-var CART = 1500;
-var RACE_AT = [
-	"Arènes",
-	"Grand-Place",
-	"Marché",
-	"Prairie",
-	"Bazar",
-	"Chalets"
-];
-var MEDALS = [
-	{
-		t: 20,
-		n: "or",
-		e: "🥇",
-		g: 300
-	},
-	{
-		t: 30,
-		n: "argent",
-		e: "🥈",
-		g: 150
-	},
-	{
-		t: 45,
-		n: "bronze",
-		e: "🥉",
-		g: 60
-	}
-];
-var STAGES = [
-	"Arènes",
-	"Taverne",
-	"Grand-Place",
-	"Plage",
-	"Jardins",
-	"Bazar"
-];
-var BANDS = [
-	"Les Doublons Fous",
-	"Marée Haute",
-	"Les Copies Conformes",
-	"Phare Ouest",
-	"Givre & Sable",
-	"Les Sosies",
-	"Tambours de Rocnoir"
-];
-function concertOf(day, hour) {
-	if (hour < 20) return null;
-	const at = STAGES[day % STAGES.length];
-	return {
-		at,
-		band: BANDS[(day * 3 + 1) % BANDS.length],
-		place: PLACES.find((p) => p.n === at)
-	};
-}
-/** où vont les habitants un soir de concert (appelé par pickPlace) */
-function concertPull(day, hour, isl) {
-	const c = concertOf(day, hour);
-	return c && Math.random() < ((c.place.isl || 0) === isl ? .5 : .12) ? c.place : null;
-}
-setPull(concertPull);
-var TBETS = [
-	20,
-	50,
-	100
-];
-var BETS = TBETS;
-ACTIVITIES.push({
-	k: "garden",
-	l: "Potager",
-	e: "🌱",
-	cd: 0,
-	hidden: true,
-	when: (_c, e) => e.house !== void 0,
-	run: (W, e, _c, a) => {
-		e.garden ??= [];
-		if (a?.op === "plant") {
-			const c = CROPS[a.k];
-			if (!c) return no$5("Graine inconnue.");
-			if (e.garden.length >= plotsOf(e)) return no$5("Plus de place dans ton potager.");
-			if (e.gold < c.seed) return no$5(`Les graines coûtent ${money(c.seed)}.`);
-			e.gold -= c.seed;
-			e.garden.push({
-				k: a.k,
-				t: nowH$4(W)
-			});
-			return {
-				ok: true,
-				t: `🌱 ${c.n} plantée. Récolte dans ${c.h} h.`
-			};
-		}
-		if (a?.op === "water") {
-			let n = 0;
-			for (const p of e.garden) if (!p.w && grown(W, p) < 1) {
-				const g = grown(W, p);
-				p.w = true;
-				p.t = nowH$4(W) - g * CROPS[p.k].h * .7;
-				n++;
-			}
-			return n ? {
-				ok: true,
-				t: `💧 Tu arroses ${n} plant${n > 1 ? "s" : ""} : ils pousseront plus vite.`
-			} : no$5("Rien à arroser.");
-		}
-		if (a?.op === "harvest") {
-			const ripe = e.garden.filter((p) => grown(W, p) >= 1);
-			if (!ripe.length) return no$5("Rien n'est mûr.");
-			for (const p of ripe) addItem(e, p.k, CROPS[p.k].q);
-			e.garden = e.garden.filter((p) => grown(W, p) < 1);
-			return {
-				ok: true,
-				t: `🧺 Récolte : ${ripe.map((p) => CROPS[p.k].e.repeat(CROPS[p.k].q)).join(" ")}`
-			};
-		}
-		return no$5("Opération inconnue.");
-	}
-}, {
-	k: "cook",
-	l: "Cuisine",
-	e: "🍳",
-	cd: 0,
-	hidden: true,
-	when: () => true,
-	run: (W, e, _c, a) => {
-		if (a?.op === "make") {
-			const r = RECIPES.find((x) => x.k === a.k);
-			if (!r) return no$5("Recette inconnue.");
-			if (!canCook(e, r)) return no$5("Il te manque des ingrédients.");
-			for (const [k, n] of Object.entries(r.need)) addItem(e, k, -n);
-			addItem(e, r.k);
-			return {
-				ok: true,
-				t: `${r.e} Tu as préparé : ${r.n}.`
-			};
-		}
-		if (a?.op === "eat") {
-			if (!isDish(a.k) || !e.inv?.[a.k]) return no$5("Tu n'as pas ce plat.");
-			addItem(e, a.k, -1);
-			const h = Math.max(4, Math.round(ITEM[a.k].v / 40));
-			e.fed = Math.max(nowH$4(W), e.fed || 0) + h;
-			return {
-				ok: true,
-				t: `${ITEM[a.k].e} Délicieux ! En pleine forme pendant ${h} h : tes métiers rapportent 25 % de plus.`
-			};
-		}
-		if (a?.op === "sell") {
-			const it = ITEM[a.k];
-			if (!it || !["plat", "recolte"].includes(it.cat) || !e.inv?.[a.k]) return no$5("Tu n'en as pas.");
-			const n = e.inv[a.k];
-			addItem(e, a.k, -n);
-			e.gold += it.v * n;
-			return {
-				ok: true,
-				t: `${it.e} Vendu ${n > 1 ? "×" + n + " " : ""}pour ${money(it.v * n)}.`,
-				g: it.v * n
-			};
-		}
-		if (a?.op === "treat") {
-			const o = W.S.ents[a.to | 0];
-			if (!o || o.id === e.id || Math.hypot(o.x - e.x, o.z - e.z) > 8) return no$5("Approche-toi de la personne.");
-			const k = Object.keys(e.inv || {}).filter(isDish).sort((x, y) => ITEM[y].v - ITEM[x].v)[0];
-			if (!k) return no$5("Tu n'as aucun plat à offrir.");
-			addItem(e, k, -1);
-			const v = Math.min(25, 6 + Math.round(ITEM[k].v / 40));
-			W.addRel(o.id, e.id, v);
-			W.addRel(e.id, o.id, 3);
-			return {
-				ok: true,
-				t: `${ITEM[k].e} ${o.name} se régale : « Merci, c'est délicieux ! » (+${v})`,
-				ev: `a offert ${ITEM[k].n.toLowerCase()} à ${o.name}`
-			};
-		}
-		return no$5("Opération inconnue.");
-	}
-}, {
-	k: "pet",
-	l: "Refuge des animaux",
-	e: "🐾",
-	cd: 0,
-	ui: true,
-	at: [
-		"Ferme",
-		"Étable",
-		"Prairie",
-		"Bazar",
-		"Jardins"
-	],
-	run: (_W, e, _c, a) => {
-		if (a?.op === "adopt") {
-			const p = PETS[a.k];
-			if (!p) return no$5("Animal inconnu.");
-			if (e.pet) return no$5("Tu as déjà un compagnon.");
-			if (e.gold < p.cost) return no$5(`Il te faut ${money(p.cost)}.`);
-			e.gold -= p.cost;
-			e.pet = {
-				k: a.k,
-				n: pick(PET_NAMES)
-			};
-			return {
-				ok: true,
-				t: `${p.e} ${e.pet.n} t'adopte ! Il te suivra partout et te rapportera des trouvailles.`,
-				ev: `a adopté un ${p.n.toLowerCase()} nommé ${e.pet.n}`,
-				g: -p.cost
-			};
-		}
-		if (a?.op === "name") {
-			if (!e.pet) return no$5("Tu n'as pas de compagnon.");
-			const n = String(a.n || "").replace(/[^\p{L}\p{N} '-]/gu, "").trim().slice(0, 12);
-			if (!n) return no$5("Nom invalide.");
-			e.pet.n = n;
-			return {
-				ok: true,
-				t: `Ton compagnon s'appelle maintenant ${n}.`
-			};
-		}
-		if (a?.op === "free") {
-			if (!e.pet) return no$5("Tu n'as pas de compagnon.");
-			const n = e.pet.n;
-			delete e.pet;
-			return {
-				ok: true,
-				t: `${n} retourne au refuge.`
-			};
-		}
-		return no$5("Opération inconnue.");
-	}
-}, {
-	k: "stable",
-	l: "Écurie",
-	e: "🐴",
-	cd: 0,
-	ui: true,
-	at: [
-		"Étable",
-		"Ferme",
-		"Prairie"
-	],
-	run: (_W, e, _c, a) => {
-		if (a?.op === "horse") {
-			if (e.horse) return no$5("Tu as déjà un cheval.");
-			if (e.gold < 2e3) return no$5(`Un cheval coûte ${money(HORSE)}.`);
-			e.gold -= HORSE;
-			e.horse = true;
-			return {
-				ok: true,
-				t: "🐴 Tu as un cheval ! Le bouton de monture te fait galoper, plus vite qu'à vélo.",
-				ev: "a acheté un cheval",
-				g: -2e3
-			};
-		}
-		if (a?.op === "cart") {
-			if (!e.horse) return no$5("Il faut d'abord un cheval.");
-			if (e.cart) return no$5("Tu as déjà une charrette.");
-			if (e.gold < 1500) return no$5(`Une charrette coûte ${money(CART)}.`);
-			e.gold -= CART;
-			e.cart = true;
-			return {
-				ok: true,
-				t: "🛒 Charrette attelée : tu vends le contenu de ton sac 15 % plus cher.",
-				g: -1500
-			};
-		}
-		return no$5("Opération inconnue.");
-	}
-}, {
-	k: "race",
-	l: "Course contre la montre",
-	e: "🏁",
-	cd: 0,
-	ui: true,
-	at: RACE_AT,
-	run: (W, e, _c, a) => {
-		if (a?.op !== "finish") return no$5("Opération inconnue.");
-		const t = Math.round(+a.t * 10) / 10;
-		if (!isFinite(t) || t < 9 || t > 600) return no$5("Temps invalide.");
-		const S = W.S, h = Math.floor(nowH$4(W)), m = MEDALS.find((x) => t <= x.t), board = S.race ??= [];
-		const best = board.find((b) => b.id === e.id);
-		if (!best || t < best.t) {
-			if (best) best.t = t;
-			else board.push({
-				id: e.id,
-				t
-			});
-			board.sort((x, y) => x.t - y.t);
-			board.length = Math.min(board.length, 10);
-		}
-		const g = e.raceH === h ? 0 : m ? m.g : 20;
-		e.raceH = h;
-		e.gold += g;
-		const rec = board[0].id === e.id && board[0].t === t;
-		return {
-			ok: true,
-			t: `🏁 ${t.toFixed(1)} s${m ? ` : médaille ${m.e}` : ""}${g ? ` · prime de ${money(g)}` : " · prime déjà touchée cette heure-ci"}${rec ? " · RECORD de l'archipel !" : ""}`,
-			g,
-			ev: rec ? `bat le record de la course en ${t.toFixed(1)} s` : void 0
-		};
-	}
-}, {
-	k: "tavern",
-	l: "Jeux de taverne",
-	e: "🎯",
-	cd: 0,
-	ui: true,
-	at: [
-		"Taverne",
-		"Chalets",
-		"Quai",
-		"Manoir"
-	],
-	run: (W, e, _c, a) => {
-		const bet = BETS.includes(+a?.bet) ? +a.bet : 0;
-		if (!bet) return no$5("Mise inconnue.");
-		if (e.gold < bet) return no$5(`Il te faut ${money(bet)} pour jouer.`);
-		let win = 0, t = "";
-		if (a.g === "darts") {
-			e.xp ??= {};
-			const sk = Math.min(20, e.xp.darts || 0), d = [
-				0,
-				0,
-				0
-			].map(() => Math.min(60, Math.floor(Math.random() * 50 + sk * 1.2 + (Math.random() < .08 ? 30 : 0)))), s = d[0] + d[1] + d[2];
-			e.xp.darts = (e.xp.darts || 0) + 1;
-			win = s >= 110 ? bet * 3 : s >= 75 ? bet * 2 : 0;
-			t = `🎯 ${d.join(" + ")} = ${s} points.`;
-		} else if (a.g === "arm") {
-			const near = W.S.ents.filter((o) => o.id !== e.id && !isPlayer(o) && Math.hypot(o.x - e.x, o.z - e.z) < 25), o = near.length ? pick(near) : null, p = .42 + e.tr.agr * .2 - (o ? o.tr.agr * .1 : .05);
-			const ok = Math.random() < p;
-			win = ok ? bet * 2 : 0;
-			if (o) W.addRel(o.id, e.id, ok ? 2 : 1);
-			t = `💪 Bras de fer contre ${o ? o.name : "le patron"} : ${ok ? "tu plaques son poignet sur la table !" : "ton bras cède…"}`;
-		} else if (a.g === "pfc") {
-			const L = [
-				"pierre",
-				"feuille",
-				"ciseaux"
-			], E = {
-				pierre: "✊",
-				feuille: "✋",
-				ciseaux: "✌️"
-			}, me = L.includes(a.pick) ? a.pick : "pierre", o = pick(L), r = (L.indexOf(me) - L.indexOf(o) + 3) % 3;
-			win = r === 1 ? bet * 2 : r === 0 ? bet : 0;
-			t = `${E[me]} contre ${E[o]} : ${r === 1 ? "gagné" : r === 0 ? "égalité, mise rendue" : "perdu"}.`;
-		} else return no$5("Jeu inconnu.");
-		e.gold += win - bet;
-		return {
-			ok: true,
-			t: `${t} ${win > bet ? `Tu gagnes ${money(win - bet)} !` : win === bet ? "" : `Tu perds ${money(bet)}.`}`,
-			g: win - bet
-		};
-	}
-}, {
-	k: "call",
-	l: "Appeler",
-	e: "📞",
-	cd: 0,
-	hidden: true,
-	when: () => true,
-	run: (W, e, _c, a) => {
-		const o = W.S.ents[a?.to | 0];
-		if (!o || o.id === e.id) return no$5("Numéro inconnu.");
-		const rel = W.S.rel[o.id][e.id], h = Math.floor(nowH$4(W)), first = e.calls?.[o.id] !== h, mark = () => {
-			(e.calls ??= {})[o.id] = h;
-		};
-		if (a.op === "ring") {
-			if (rel < -40 && Math.random() < .7) return no$5(`${o.name} voit ton nom s'afficher… et ne décroche pas.`);
-			if (W.S.hour < 6 && Math.random() < .5) return no$5(`${o.name} dort à poings fermés. Rappelle plus tard.`);
-			return {
-				ok: true,
-				t: `Allô ? ${W.smsFrom(o.id, e.id)}`
-			};
-		}
-		if (a.op === "news") {
-			if (first) {
-				W.addRel(o.id, e.id, 2);
-				mark();
-			}
-			return {
-				ok: true,
-				t: W.smsReply(e.id, o.id, "Comment tu vas ? Quoi de neuf ?")
-			};
-		}
-		if (a.op === "sweet") {
-			if (first) {
-				W.addRel(o.id, e.id, rel > 15 ? 3 : -1);
-				mark();
-			}
-			return {
-				ok: true,
-				t: rel > 15 ? W.smsReply(e.id, o.id, "Tu me manques, je pense à toi") : "Euh… on se connaît à peine, non ?"
-			};
-		}
-		if (a.op === "meet") {
-			const d = Math.hypot(o.x - e.x, o.z - e.z);
-			if (rel < -10) return {
-				ok: true,
-				t: "Non merci, j'ai autre chose à faire."
-			};
-			if (d > 80 || o.jail) return {
-				ok: true,
-				t: "Je suis trop loin pour le moment. On se voit plus tard ?"
-			};
-			o.route = [];
-			o.tx = e.x + 1.2;
-			o.tz = e.z;
-			if (first) {
-				W.addRel(o.id, e.id, 1);
-				mark();
-			}
-			return {
-				ok: true,
-				t: `J'arrive ! Attends-moi ${placeOf(e.x, e.z).a}.`
-			};
-		}
-		return no$5("Opération inconnue.");
-	}
-}, {
-	k: "listen",
-	l: "Écouter le concert",
-	e: "🎶",
-	cd: 40,
-	when: (c, e) => {
-		const k = concertOf(c.day, c.hour);
-		return !!k && Math.hypot(k.place.x - e.x, k.place.z - e.z) < k.place.r + 6;
-	},
-	run: (W, e) => {
-		const around = W.S.ents.filter((o) => o.id !== e.id && !isPlayer(o) && Math.hypot(o.x - e.x, o.z - e.z) < 18).slice(0, 6);
-		for (const o of around) {
-			W.addRel(o.id, e.id, 2);
-			W.addRel(e.id, o.id, 1);
-		}
-		return {
-			ok: true,
-			t: `🎶 Tu danses avec la foule${around.length ? ` : ${around.length} habitant${around.length > 1 ? "s" : ""} t'apprécie${around.length > 1 ? "nt" : ""} un peu plus` : ""}.`
-		};
-	}
-}, {
-	k: "stage",
-	l: "Monter sur scène",
-	e: "🎤",
-	cd: 90,
-	when: (c, e) => {
-		const k = concertOf(c.day, c.hour);
-		return !!k && Math.hypot(k.place.x - e.x, k.place.z - e.z) < k.place.r + 6;
-	},
-	run: (W, e) => {
-		const fans = W.S.rel.filter((r, i) => i !== e.id && r[e.id] >= 30).length, crowd = W.S.ents.filter((o) => o.id !== e.id && Math.hypot(o.x - e.x, o.z - e.z) < 20).length, g = 30 + fans * 8 + crowd * 6 + Math.floor(Math.random() * 40);
-		e.gold += g;
-		return {
-			ok: true,
-			t: `🎤 Tu chantes devant ${crowd} personne${crowd > 1 ? "s" : ""} : ${money(g)} de pourboires !`,
-			ev: "est monté·e sur scène au concert",
-			g
-		};
-	}
-});
-for (const a of ACTIVITIES) ACT[a.k] = a;
-/** bien nourri : les métiers rapportent 25 % de plus */
-function installFun(W) {
-	const work = W.work.bind(W);
-	W.work = (id, job) => {
-		let g = work(id, job);
-		const e = W.S.ents[id];
-		if (g > 0 && fed(W, e)) {
-			const x = Math.round(g * .25);
-			e.gold += x;
-			g += x;
-		}
-		return g;
-	};
-}
-var FINDS = [
-	"coquillage",
-	"pomme",
-	"fleur",
-	"bois",
-	"piece",
-	"piece",
-	"perle",
-	"bague"
-];
-/** heure par heure : trouvailles des familiers, annonce du concert, potagers des habitants */
-function funTick(W) {
-	const S = W.S, h = Math.floor(nowH$4(W)), out = [];
-	if (S.funH === void 0) S.funH = h;
-	if (h <= S.funH) return out;
-	S.funH = h;
-	const hour = h % 24;
-	for (const e of S.ents) {
-		if (e.pet && Math.random() < .1) {
-			const k = pick(FINDS);
-			addItem(e, k);
-			if (isPlayer(e)) out.push({
-				t: `${PETS[e.pet.k]?.e || "🐾"} ${e.pet.n} t'a rapporté : ${ITEM[k].e} ${ITEM[k].n.toLowerCase()} !`,
-				to: e.id
-			});
-		}
-		const ripe = (e.garden || []).filter((p) => !p.told && grown(W, p) >= 1);
-		for (const p of ripe) p.told = true;
-		if (isPlayer(e) && ripe.length) out.push({
-			t: "🧺 Ton potager est prêt à être récolté !",
-			to: e.id
-		});
-	}
-	if (hour === 20) {
-		const c = concertOf(S.day, 20);
-		out.push({
-			t: `🎶 Concert ce soir ${c.place.a} : ${c.band} jouent jusqu'à minuit !`,
 			all: true
 		});
 	}
@@ -64799,7 +66190,7 @@ var HOST = [
 	"revenge",
 	"shove"
 ];
-var inside = false;
+var inside$1 = false;
 function mir(e, who, i, n = 1) {
 	const m = e.mind ??= {}, M = m.mir ??= {
 		me: [
@@ -64829,10 +66220,10 @@ function installTwin(W) {
 	};
 	W.act = (type, ai, bi, auto, opt) => {
 		const ev = act(type, ai, bi, auto, opt);
-		if (!ev || inside) return ev;
+		if (!ev || inside$1) return ev;
 		const S = W.S, a = S.ents[ai], b = S.ents[bi];
 		if (!a || !b) return ev;
-		inside = true;
+		inside$1 = true;
 		try {
 			if (isPlayer(a)) {
 				const who = auto && away(W, a) ? "dbl" : !auto ? "me" : null;
@@ -64843,7 +66234,7 @@ function installTwin(W) {
 				"joke",
 				"compliment",
 				"flirt"
-			].includes(type) && a.mind?.lex?.length && Math.random() < .5) ev.t = ev.t.replace(/\.?$/, "") + ` : « ${pick(a.mind.lex)} »`;
+			].includes(type) && a.mind?.lex?.length && Math.random() < .5) ev.t = ev.t.replace(/\.?$/, "") + ` : « ${pick$1(a.mind.lex)} »`;
 			for (const [e, o] of [[a, b], [b, a]]) if (isPlayer(e) && away(W, e) && SNAP[type] && (Math.random() < .5 || ![
 				"hug",
 				"give",
@@ -64904,7 +66295,7 @@ function installTwin(W) {
 				};
 			}
 		} finally {
-			inside = false;
+			inside$1 = false;
 		}
 		return ev;
 	};
@@ -65292,15 +66683,15 @@ function rumorTrue(W, r, out) {
 function newRumor(W) {
 	const L = npcs(W);
 	if (L.length < 3) return null;
-	const f = F(W), a = pick(L), k = pick([
+	const f = F(W), a = pick$1(L), k = pick$1([
 		"rich",
 		"love",
 		"treas",
 		"ghost",
 		"fish"
 	]);
-	const spots = PLACES.filter((p) => !["Maison"].includes(p.n)), at = k === "fish" ? pick(PLACES.filter((p) => /Port|Lac|Plage|Ponton|Crique|Quai/.test(p.n)).concat(P$1("Port"))).n : pick(spots).n;
-	const b = k === "love" ? pick(L.filter((x) => x !== a && x.partner < 0)) : void 0;
+	const spots = PLACES.filter((p) => !["Maison"].includes(p.n)), at = k === "fish" ? pick$1(PLACES.filter((p) => /Port|Lac|Plage|Ponton|Crique|Quai/.test(p.n)).concat(P$1("Port"))).n : pick$1(spots).n;
+	const b = k === "love" ? pick$1(L.filter((x) => x !== a && x.partner < 0)) : void 0;
 	if (k === "love" && (!b || a.partner >= 0)) return null;
 	return {
 		i: f.n++,
@@ -65459,7 +66850,7 @@ function folkTick(W) {
 	if (hr === 7 || f.q.filter((q) => !q.done).length < 2) {
 		const L = npcs(W), open = f.q.filter((q) => !q.done);
 		for (let k = open.length; k < 5 && L.length > 4; k++) {
-			const n = pick(L);
+			const n = pick$1(L);
 			if (f.q.some((q) => !q.done && (q.id === n.id || q.o === n.id))) continue;
 			const r = Math.random();
 			if (r < .4) f.q.push({
@@ -65467,7 +66858,7 @@ function folkTick(W) {
 				id: n.id,
 				k: "lost",
 				it: Math.floor(Math.random() * LOST.length),
-				at: pick(PLACES.filter((p) => (p.isl ?? 0) === (P$1(n.home)?.isl ?? 0))).n,
+				at: pick$1(PLACES.filter((p) => (p.isl ?? 0) === (P$1(n.home)?.isl ?? 0))).n,
 				d
 			});
 			else if (r < .75) {
@@ -65480,11 +66871,11 @@ function folkTick(W) {
 					i: f.n++,
 					id: n.id,
 					k: "deliver",
-					item: pick(C).k,
+					item: pick$1(C).k,
 					d
 				});
 			} else {
-				const o = pick(L.filter((x) => x !== n && !f.q.some((q) => !q.done && (q.id === x.id || q.o === x.id))));
+				const o = pick$1(L.filter((x) => x !== n && !f.q.some((q) => !q.done && (q.id === x.id || q.o === x.id))));
 				if (o) {
 					W.addRel(n.id, o.id, -25);
 					W.addRel(o.id, n.id, -25);
@@ -65517,13 +66908,13 @@ function folkTick(W) {
 		}
 	}
 	if (hr === 9 && f.feuds.length < 3) {
-		const L = npcs(W), a = pick(L), b = pick(L.filter((x) => x !== a && x.home === a.home)) || pick(L.filter((x) => x !== a));
+		const L = npcs(W), a = pick$1(L), b = pick$1(L.filter((x) => x !== a && x.home === a.home)) || pick$1(L.filter((x) => x !== a));
 		if (a && b) {
 			const x = {
 				i: f.n++,
 				a: a.id,
 				b: b.id,
-				why: pick(WHY),
+				why: pick$1(WHY),
 				d
 			};
 			f.feuds.push(x);
@@ -65558,7 +66949,7 @@ function folkTick(W) {
 		}
 		f.adm = f.adm.filter((x) => x.d > 0);
 		if (f.adm.length < 4 && Math.random() < .6) {
-			const L = npcs(W), a = pick(L), P2 = S.ents.filter((e) => isPlayer(e) && e.id !== a.id && !f.adm.some((x) => x.b === e.id)), b = Math.random() < .6 && P2.length ? pick(P2) : pick(L.filter((e) => e !== a));
+			const L = npcs(W), a = pick$1(L), P2 = S.ents.filter((e) => isPlayer(e) && e.id !== a.id && !f.adm.some((x) => x.b === e.id)), b = Math.random() < .6 && P2.length ? pick$1(P2) : pick$1(L.filter((e) => e !== a));
 			if (a && b && !f.adm.some((x) => x.a === a.id)) {
 				const x = {
 					i: f.n++,
@@ -65634,7 +67025,7 @@ ACTIVITIES.push({
 		T.by.push(e.id);
 		const first = T.by.length === 1, g = first ? 300 : 40;
 		e.gold += g;
-		if (first) addItem(e, pick(EXO).k);
+		if (first) addItem(e, pick$1(EXO).k);
 		return {
 			ok: true,
 			g,
@@ -66580,7 +67971,7 @@ ACTIVITIES.push({
 			if (e.parcel) return no$1("Tu as déjà un colis à livrer.");
 			const P = at(e, DEPOTS);
 			if (!P) return no$1("Les colis se prennent au Marché, au Bazar, aux Chalets, dans la Prairie, au Manoir ou sur la Grand-Place.");
-			const D = pick(PLACES.filter((p) => DEPOTS.includes(p.n) && (p.isl ?? 0) !== (P.isl ?? 0))), d = Math.hypot(D.x - P.x, D.z - P.z), pay = Math.round(40 + d * .7);
+			const D = pick$1(PLACES.filter((p) => DEPOTS.includes(p.n) && (p.isl ?? 0) !== (P.isl ?? 0))), d = Math.hypot(D.x - P.x, D.z - P.z), pay = Math.round(40 + d * .7);
 			e.parcel = {
 				to: D.n,
 				pay,
@@ -66815,7 +68206,7 @@ function tradeTick(W) {
 			"poisson",
 			"nature",
 			"tresor"
-		].includes(i.cat) && i.v >= 6), up = pick(L), dn = pick(L.filter((i) => i !== up));
+		].includes(i.cat) && i.v >= 6), up = pick$1(L), dn = pick$1(L.filter((i) => i !== up));
 		M[up.k] = 1.6;
 		M[dn.k] = .6;
 		push(W, {
@@ -66907,7 +68298,7 @@ function tradeTick(W) {
 			};
 		} else {
 			push(W, {
-				t: `🎟️ ${pick(S.ents.filter((e) => !isPlayer(e)))?.name || "Un habitant"} remporte la loterie. La cagnotte repart à ${money(Math.round(L.pool / 2) + 500)}.`,
+				t: `🎟️ ${pick$1(S.ents.filter((e) => !isPlayer(e)))?.name || "Un habitant"} remporte la loterie. La cagnotte repart à ${money(Math.round(L.pool / 2) + 500)}.`,
 				all: true
 			});
 			S.lotto = {
@@ -67219,7 +68610,7 @@ ACTIVITIES.push({
 		mail(W, e, {
 			from: b.id,
 			kind,
-			t: pick(REPLY[kind][ok ? 0 : 1]),
+			t: pick$1(REPLY[kind][ok ? 0 : 1]),
 			d: S.day
 		});
 		return {
@@ -67418,6 +68809,7 @@ var bagItems = (e) => Object.entries(e.inv || {}).filter(([k, n]) => ITEM[k] && 
 /** état local des panneaux (onglet du casino, mise choisie…) */
 var placeOf2 = (x, z) => placeOf(x, z).isl || 0;
 var ui = {
+	hm: "out",
 	fk: "req",
 	dbl: "reg",
 	wd: "rank",
@@ -67754,7 +69146,16 @@ function panelHTML(k, W, e, _c) {
     <div class="acts"><button data-fhome="${o.id}">🧭 M'y guider</button>${btn("🚪 Entrer et saluer", "social", {
 			op: "visit",
 			to: o.id
-		}, "good", !near)}<button data-pan2="prof:${o.id}">📖 Profil et livre d'or</button></div>`;
+		}, "good", !near)}<button data-pan2="prof:${o.id}">📖 Profil et livre d'or</button></div>
+    ${partyOf(W, o.id) ? `<p class="note">🎉 C'est la fête chez ${esc$1(o.name)} ! ${partyOf(W, o.id).g.length} invité${partyOf(W, o.id).g.length > 1 ? "s" : ""}.</p>` : ""}
+    <div class="acts">${btn("🔔 Sonner", "house", {
+			op: "ring",
+			to: o.id
+		}, "", !near)}<button class="good" data-inside="${o.id}" ${near ? "" : "disabled"}>🏠 Visiter l'intérieur</button>${partyOf(W, o.id) ? btn("🎉 Rejoindre la fête", "house", {
+			op: "join",
+			to: o.id
+		}, "good", !near) : ""}</div>
+    <p class="note">Prestige de la maison : ${prestige2(o) + (o.hlv || 0) * 10}.${o.ext?.length ? " " + o.ext.map((x) => PLANS[x]?.e || "").join(" ") : ""}</p>`;
 	}
 	if (k === "creator") {
 		const tab = ui.cr, L = e.look || {};
@@ -67940,7 +69341,7 @@ function panelHTML(k, W, e, _c) {
 				const R = fishRank(W).slice(0, 3);
 				return "Pêche où tu veux, la meilleure prise compte. " + (R.length ? "Classement : " + R.map((x, i) => `${i + 1}. ${nm(x.id)} (${m$(x.v)})`).join(" ") : "");
 			}
-			if (f.k === "festival") return `Ce soir : ${BANDS$1[(doy(day) - 12) % 3]}. Tes soirs : ${festOf(e, day).length}/3.`;
+			if (f.k === "festival") return `Ce soir : ${BANDS[(doy(day) - 12) % 3]}. Tes soirs : ${festOf(e, day).length}/3.`;
 			if (f.k === "hiver") return `Sapin : ${Math.min(treeOf(W), 60)}/60 décorations. Cadeau du jour : ${e.wg === day ? "ouvert" : "il t'attend sous le sapin"}.`;
 			if (f.k === "nuit") return nightOpen(day, hour) ? "Le marché de nuit est ouvert." : "Ouverture à 19 h.";
 			return "";
@@ -68412,7 +69813,107 @@ function panelHTML(k, W, e, _c) {
 			op,
 			[key]: i
 		})}' aria-label="Couleur ${i + 1}"></button>`).join("")}</div>`;
-		return `<div class="stats"><div class="stat"><b>${HOUSE_LV[lv].n}${"★".repeat(lv)}</b><small>ta maison</small></div><div class="stat"><b>${prestige(e)}</b><small>prestige</small></div><div class="stat"><b>${m$(e.gold)}</b><small>sur toi</small></div></div>
+		const htabs = `<div class="ptabs">${[
+			["out", "🏠 Façade"],
+			["int", "🛋️ Intérieur"],
+			["yard", "🌳 Jardin"],
+			["plan", "📐 Architecte"],
+			["cave", "🍷 Cave"],
+			["life", "👥 Vie"]
+		].map(([v, l]) => `<button data-ui="hm" data-v="${v}" class="${ui.hm === v ? "on" : ""}">${l}</button>`).join("")}</div>`;
+		const head = `<div class="stats"><div class="stat"><b>${HOUSE_LV[lv].n}${"★".repeat(lv)}</b><small>ta maison</small></div><div class="stat"><b>${prestige(e)}</b><small>prestige</small></div><div class="stat"><b>${m$(e.gold)}</b><small>sur toi</small></div></div>${htabs}`;
+		const enter = `<div class="acts"><button class="good" data-inside="${e.id}">🚪 Entrer chez moi</button></div>`;
+		if (ui.hm === "int") {
+			const L = innOf(e), G = gridOf(e);
+			return head + enter + `<p class="note">Ton intérieur fait ${G.w} × ${G.d} cases. Achète un meuble, puis entre pour le placer où tu veux (touche-le, puis touche une case). ${L.length}/${innMax(e)} meubles.</p>
+      <h3>💡 Éclairage</h3><div class="acts">${LITES.map((l, i) => btn(`<span class="dot" style="background:${l.c}"></span>${l.n}${l.cost && (e.lite ?? 0) !== i ? " · " + m$(l.cost) : ""}`, "house", {
+				op: "lite",
+				c: i
+			}, (e.lite ?? 0) === i ? "good" : "ghost", (e.lite ?? 0) !== i && e.gold < l.cost)).join("")}</div>
+      <h3>🛒 Meubles</h3><ul class="rows">${Object.entries(INFURN).map(([key, f]) => {
+				const n = L.filter(([k2]) => k2 === key).length;
+				return `<li><i>${f.e}</i><div><b>${f.n}</b><small>${f.w}×${f.d} cases · prestige +${f.p}${n ? ` · tu en as ${n}` : ""}</small></div>${btn(m$(f.cost), "house", {
+					op: "buy",
+					k: key
+				}, "good", e.gold < f.cost || L.length >= innMax(e))}</li>`;
+			}).join("")}</ul>`;
+		}
+		if (ui.hm === "yard") {
+			const Y = e.yard || {}, row = (t, key, list) => `<h3>${t}</h3><div class="acts">${list.map((o, i) => btn(`${o.n}${o.c && Y[key] !== i ? " · " + m$(o.c) : ""}`, "house", {
+				op: "yard",
+				k: key,
+				v: i
+			}, (Y[key] || 0) === i ? "good" : "ghost", (Y[key] || 0) !== i && e.gold < o.c)).join("")}</div>`;
+			return head + `<p class="note">Le jardin devant ta porte : tout le monde le voit en passant, et il compte dans ton prestige.</p>${row("🪵 Clôture", "f", FENCES)}${row("🧱 Allée", "p", PATHS)}${row("🌳 Arbre", "t", TREES)}
+      <h3>🌷 Massifs de fleurs</h3><div class="acts">${[
+				0,
+				1,
+				2,
+				3
+			].map((v) => btn(`${v}${v > (Y.fl || 0) ? " · " + m$((v - (Y.fl || 0)) * 120) : ""}`, "house", {
+				op: "yard",
+				k: "fl",
+				v
+			}, (Y.fl || 0) === v ? "good" : "ghost")).join("")}</div>
+      <h3>✨ Guirlande lumineuse</h3><div class="acts">${btn(Y.gl ? "✓ Allumée" : `Installer · ${m$(250)}`, "house", {
+				op: "yard",
+				k: "gl",
+				v: 1
+			}, Y.gl ? "good" : "ghost", !Y.gl && e.gold < 250)}${Y.gl ? btn("Éteindre", "house", {
+				op: "yard",
+				k: "gl",
+				v: 0
+			}, "ghost") : ""}</div>
+      <h3>🔔 Sonnette dorée</h3><div class="acts">${Y.bell ? "<p class=\"note\">Installée : on t'entend sonner de loin.</p>" : btn(`Installer · ${m$(100)}`, "house", {
+				op: "yard",
+				k: "bell",
+				v: 1
+			}, "ghost", e.gold < 100)}</div>`;
+		}
+		if (ui.hm === "plan") return head + `<p class="note">L'architecte agrandit ta maison au-delà de la villa. Chaque plan se voit de dehors et ajoute du prestige.</p><ul class="rows">${Object.entries(PLANS).map(([key, P]) => {
+			const has2 = e.ext?.includes(key);
+			return `<li><i>${P.e}</i><div><b>${P.n}</b><small>${P.d}${P.lv && lv < P.lv ? " (il faut d'abord une maison)" : ""}</small></div>${has2 ? "<span class=\"pill\">✓ construit</span>" : btn(m$(P.cost), "house", {
+				op: "plan",
+				k: key
+			}, "good", e.gold < P.cost || (P.lv || 0) > lv)}</li>`;
+		}).join("")}</ul>`;
+		if (ui.hm === "cave") {
+			if (!e.ext?.includes("cave")) return head + `<p class="note">Une cave voûtée te permet d'exposer ta collection d'objets rares : chaque trésor rangé ajoute du prestige, et tes visiteurs les voient dans ta vitrine.</p><div class="acts">${btn(`📐 Construire la cave · ${m$(PLANS.cave.cost)}`, "house", {
+				op: "plan",
+				k: "cave"
+			}, "good", e.gold < PLANS.cave.cost)}</div>`;
+			const C = Object.entries(e.cellar || {}).filter(([k2, n]) => n > 0 && ITEM[k2]);
+			return head + `<p class="note">${cellarN(e)}/40 objets · valeur ${m$(cellarValue(e))}. Pose une vitrine dans ton intérieur pour les montrer.</p>
+      <h3>🍷 Ta collection</h3>${C.length ? `<ul class="rows">${C.map(([k2, n]) => `<li><i>${ITEM[k2].e}</i><div><b>${ITEM[k2].n}</b><small>× ${n}</small></div>${btn("Reprendre", "house", {
+				op: "take",
+				k: k2
+			}, "ghost")}</li>`).join("")}</ul>` : "<p class=\"note\">Encore vide.</p>"}
+      <h3>🎒 Dans ton sac</h3>${bagItems(e).length ? `<ul class="rows">${bagItems(e).sort((a, b) => ITEM[b[0]].v - ITEM[a[0]].v).slice(0, 14).map(([k2, n]) => `<li><i>${ITEM[k2].e}</i><div><b>${ITEM[k2].n}</b><small>× ${n} · ${m$(ITEM[k2].v)}</small></div>${btn("Ranger", "house", {
+				op: "store",
+				k: k2
+			}, "good", cellarN(e) >= 40)}</li>`).join("")}</ul>` : "<p class=\"note\">Ton sac est vide.</p>"}`;
+		}
+		if (ui.hm === "life") {
+			const mates = (e.mates || []).map((i) => S.ents[i]).filter(Boolean), host = e.roomOf !== void 0 ? S.ents[e.roomOf] : null, inv = e.mateInv !== void 0 ? S.ents[e.mateInv] : null, pty = partyOf(W, e.id);
+			const cand = S.ents.filter((o) => o.id !== e.id && o.roomOf === void 0 && !o.mates?.length && (S.rel[o.id]?.[e.id] || 0) >= 40).sort((a, b) => S.rel[b.id][e.id] - S.rel[a.id][e.id]).slice(0, 6);
+			return head + `${inv ? `<div class="card"><p>📨 ${esc$1(inv.name)} te propose d'emménager chez elle ou lui.</p><div class="acts">${btn("✓ Accepter", "house", {
+				op: "mateok",
+				from: inv.id
+			}, "good")}${btn("Refuser", "house", { op: "mateno" }, "ghost")}</div></div>` : ""}
+      <h3>🎉 Fête</h3>${pty ? `<p class="note">La fête bat son plein : ${pty.g.length} invité${pty.g.length > 1 ? "s" : ""}. Entre pour danser avec eux !</p>${enter}` : `<p class="note">Tes amis reçoivent un SMS et viennent chez toi pendant 3 heures. Ça renforce vos liens.</p><div class="acts">${btn(`🎉 Lancer une fête · ${m$(200)}`, "house", { op: "party" }, "good", e.gold < 200)}</div>`}
+      <h3>👥 Colocation · ${mates.length}/${matesMax(e)}</h3>${host ? `<p class="note">Tu habites chez ${esc$1(host.name)}.</p><div class="acts">${btn("📦 Quitter la colocation", "house", { op: "leave" }, "ghost")}</div>` : ""}
+      ${mates.length ? `<ul class="rows">${mates.map((o) => `<li><i>🛏️</i><div><b>${esc$1(o.name)}</b><small>paie ${m$(10)} chaque matin</small></div>${btn("Faire déménager", "house", {
+				op: "evict",
+				to: o.id
+			}, "ghost")}</li>`).join("")}</ul>` : ""}
+      ${mates.length < matesMax(e) ? cand.length ? `<p class="note">Proposer une chambre à un proche (relation 40 ou plus) :</p><ul class="rows">${cand.map((o) => `<li><i>👤</i><div><b>${esc$1(o.name)}</b><small>${isPlayer(o) ? "joueur ou joueuse" : "habitant"}</small></div>${btn("Inviter", "house", {
+				op: "mate",
+				to: o.id
+			}, "good")}</li>`).join("")}</ul>` : `<p class="note">Personne n'est assez proche de toi pour emménager (il faut une relation de 40).</p>` : ""}
+      <h3>🐾 Ton compagnon</h3>${e.pet ? `<p class="note">${esc$1(e.pet.n)} · joie ${e.pet.j ?? 60}/100. ${e.pet.h ? "Il garde la maison et fouille le jardin." : "Il te suit partout."}</p><div class="acts">${btn(e.pet.h ? "🐾 L'emmener avec moi" : "🏡 Le laisser à la maison", "house", { op: "petHome" }, "ghost")}${btn(`🥣 Nourrir · ${m$(10)}`, "house", { op: "feed" }, "good", e.gold < 10)}</div>` : "<p class=\"note\">Pas encore de compagnon : passe au refuge (Ferme, Prairie, Bazar…).</p>"}
+      <h3>🔔 Qui a sonné</h3>${e.bell?.length ? `<ul class="rows">${e.bell.map((b) => `<li><i>🔔</i><div><b>${esc$1(b.n)}</b><small>jour ${b.d}, ${b.h} h${b.g && ITEM[b.g] ? ` · a laissé ${ITEM[b.g].e}` : ""}</small></div></li>`).join("")}</ul>` : "<p class=\"note\">Personne pour l'instant.</p>"}`;
+		}
+		return head + enter + `
     <p class="note">Le prestige de ta maison te rend plus populaire : chaque matin, des voisins t'apprécient un peu plus, et ça compte aux élections.</p>
     <div class="acts">${nx ? btn(`🔨 Agrandir en ${nx.n.toLowerCase()} · ${m$(nx.cost)}`, "home", { op: "up" }, "good", e.gold < nx.cost) : "<p class=\"note\">Ta villa est au niveau maximum.</p>"}</div>
     <h3>Couleur (paillasson, drapeau, boîte aux lettres)</h3>${sw(COLORS, e.hcol ?? -1, "home", "col", "c")}
@@ -68592,10 +70093,15 @@ function syncPets(scene, ents) {
 		}).catch(() => pending.delete(id));
 	}
 }
-function updatePets(dt, ents, cx, cz) {
+function updatePets(dt, ents, cx, cz, homeOf = () => null) {
+	const t = performance.now() / 1e3;
 	for (const [id, p] of pets) {
-		const e = ents[id];
-		if (!e) continue;
+		const e0 = ents[id];
+		if (!e0) continue;
+		const hm = e0.pet?.h ? homeOf(e0) : null, e = hm ? {
+			x: hm.x + Math.sin(t * .23 + id) * 1.8,
+			z: hm.z + .8 + Math.cos(t * .31 + id) * .9
+		} : e0;
 		const dx = e.x - p.x, dz = e.z - p.z, d = Math.hypot(dx, dz), far = Math.hypot(e.x - cx, e.z - cz) > 60;
 		p.root.visible = !far;
 		if (far) {
@@ -69600,7 +71106,7 @@ var HELP = {
 	shop: "Ta boutique vend ce que tu y déposes, même quand tu n'es pas là. Fixe tes prix et viens relever la caisse.",
 	shopbuy: "Achète ici ce que les autres ont mis en vente.",
 	hall: "La mairie organise l'élection du maire chaque semaine. Présente-toi, vote, et propose des lois si tu es élu.",
-	home: "Agrandis ta maison, pose des meubles devant et choisis sa couleur. Plus elle est belle, plus ton prestige monte.",
+	home: "Agrandis ta maison et décore-la dedans comme dehors : meubles à placer où tu veux, éclairage, jardin, plans d'architecte, cave à collection. Onglet Vie : fêtes, colocation, ton animal et qui a sonné. Plus elle est belle, plus ton prestige monte.",
 	style: "Change ton allure, ta taille, ta couleur et tes accessoires. Certains se gagnent avec des trophées.",
 	trophies: "Chaque trophée gagné débloque un titre à afficher au-dessus de ta tête.",
 	garden: "Plante des graines devant chez toi, attends qu'elles poussent, puis récolte pour vendre ou cuisiner.",
@@ -70036,8 +71542,8 @@ var pend = null;
 function wander(i) {
 	const e = W.E(i);
 	let tx, tz;
-	if (bedtime(W, islOfHome(e)) && e.house !== void 0 && Math.random() < .8) {
-		const d = doorOf(e.house);
+	if (bedtime(W, islOfHome(e)) && homeLot(W, e) !== void 0 && Math.random() < .8) {
+		const d = doorOf(homeLot(W, e));
 		tx = d.x + R(-1, 1);
 		tz = d.z + R(-1, 1);
 	} else {
@@ -70074,6 +71580,7 @@ function step(dt) {
 		vx = joy.x;
 		vz = joy.y;
 	}
+	if (inside.open) vx = vz = 0;
 	if (vx || vz) {
 		const l = Math.hypot(vx, vz), c = Math.cos(stage.yaw), sn = Math.sin(stage.yaw);
 		m.route = [];
@@ -70131,7 +71638,7 @@ function step(dt) {
 	if (!pend && npcT > 2.4) {
 		npcT = 0;
 		const nearMe = S.ents.filter((e) => !player(e) && !isHeld(e.id) && Math.hypot(e.x - m.x, e.z - m.z) < 30);
-		const ai = nearMe.length && Math.random() < .75 ? pick(nearMe).id : 1 + Math.floor(Math.random() * (S.ents.length - 1));
+		const ai = nearMe.length && Math.random() < .75 ? pick$1(nearMe).id : 1 + Math.floor(Math.random() * (S.ents.length - 1));
 		const [ty, bi] = W.choose(ai);
 		if (!player(W.E(ai)) && !player(W.E(bi)) && !isHeld(ai) && !isHeld(bi) && Math.hypot(W.E(ai).x - W.E(bi).x, W.E(ai).z - W.E(bi).z) < 16) {
 			pend = {
@@ -70202,6 +71709,8 @@ function step(dt) {
 	for (const n of twinTick(W)) if (n.to === W.meId) toastText(n.t);
 	else if (n.all) news(n.t);
 	for (const n of moveTick(W)) if (n.to === W.meId) toastText(n.t);
+	else if (n.all) news(n.t);
+	for (const n of houseTick(W)) if (n.to === W.meId) toastText(n.t);
 	else if (n.all) news(n.t);
 	for (const n of exploreTick(W)) if (n.to === W.meId) toastText(n.t);
 	else if (n.all) news(n.t);
@@ -70893,7 +72402,7 @@ function civicChanged() {
 		syncHomes(stage.scene, S.ents, (e) => e.you ? S.playerName : e.name, (e) => (e.garden || []).map((p) => {
 			const g = grown(W, p);
 			return p.k + ":" + (g >= 1 ? 2 : g > .45 ? 1 : 0);
-		}).join());
+		}).join(), (o) => !!partyOf(W, o.id));
 		syncPets(stage.scene, S.ents);
 		renderBike();
 		syncIsles(stage.scene, S, W.me().found, (id) => id === W.meId ? S.playerName : S.ents[id]?.name || "?");
@@ -71879,7 +73388,7 @@ function fwTick(dt) {
 	for (const f of S.fw) {
 		if (f.until <= t || Math.hypot(f.x - m.x, f.z - m.z) > 140) continue;
 		const s = f.big ? 9 : 3, n = f.big ? 2 : 1;
-		for (let i = 0; i < n; i++) fx.burst(pick([
+		for (let i = 0; i < n; i++) fx.burst(pick$1([
 			"🎆",
 			"🎇",
 			"✨",
@@ -71952,7 +73461,7 @@ document.body.appendChild(specBar);
 function specNext() {
 	const m = W.me(), L = S.ents.filter((o) => o.id !== m.id && o.id !== specId && chars[o.id]);
 	if (!L.length) return;
-	const P = L.filter((o) => o.pid || o.guest), o = pick(P.length && Math.random() < .6 ? P : L);
+	const P = L.filter((o) => o.pid || o.guest), o = pick$1(P.length && Math.random() < .6 ? P : L);
 	specId = o.id;
 	specT = 14;
 	$("specN").textContent = "👁️ " + o.name + (o.pid ? o.peer ? " (en ligne)" : " (son Double)" : "");
@@ -72223,7 +73732,7 @@ function concertTick(dt) {
 	noteT += dt;
 	if (noteT > 1.6) {
 		noteT = 0;
-		fx.burst(pick([
+		fx.burst(pick$1([
 			"🎵",
 			"🎶",
 			"✨"
@@ -72553,6 +74062,10 @@ $("panel").addEventListener("click", (e) => {
 		});
 		closePanel();
 		if (small()) openPane("");
+		return;
+	}
+	if (t.dataset.inside) {
+		enterHouse(+t.dataset.inside);
 		return;
 	}
 	if (t.dataset.fhome) {
@@ -73166,7 +74679,7 @@ function smsTick(dt) {
 	spontT = 70 + Math.random() * 90;
 	if ((W.me().dnd || 0) > Date.now() || Math.random() > .5) return;
 	const me = W.meId, cands = S.ents.filter((e) => !e.you && Math.abs(S.rel[e.id][me]) > 25);
-	const n = cands.length ? pick(cands) : pick(S.ents.filter((e) => !e.you));
+	const n = cands.length ? pick$1(cands) : pick$1(S.ents.filter((e) => !e.you));
 	recvSms({
 		f: n.id,
 		t: me,
@@ -74245,7 +75758,7 @@ function loop(now) {
 		renderNear();
 		renderSpot();
 		updateAnimals(dt, stage.target.x, stage.target.z);
-		updatePets(dt, S.ents, stage.target.x, stage.target.z);
+		updatePets(dt, S.ents, stage.target.x, stage.target.z, (o) => o.house !== void 0 ? doorOf(o.house) : null);
 		raceTick();
 		concertTick(dt);
 		crisisTick(dt);
@@ -74289,8 +75802,70 @@ function loop(now) {
 		}
 		traveller?.update(dt, t);
 	}
-	stage.render();
+	if (inside.open && ready) {
+		insideTick(dt, t);
+		inside.render(stage.renderer);
+	} else stage.render();
 	requestAnimationFrame(loop);
+}
+var insideId = -1;
+var insideT = 0;
+var inside = new Interior({
+	name: (o) => o.you ? S.playerName : o.name,
+	onMove: (i, x, y, r) => {
+		runAct("house", {
+			op: "mv",
+			i,
+			x,
+			y,
+			r
+		});
+	},
+	onRemove: (i) => {
+		runAct("house", {
+			op: "rm",
+			i
+		});
+	},
+	onExit: () => leaveHouse(),
+	onShop: () => {
+		ui.hm = "int";
+		openPanel("home");
+	}
+});
+function enterHouse(id) {
+	const o = S.ents[id], m = W.me();
+	if (!o || o.house === void 0) return;
+	if (id !== W.meId) {
+		const d = doorOf(o.house);
+		if (Math.hypot(d.x - m.x, d.z - m.z) > 12) {
+			toastText("Approche-toi de sa porte pour entrer.");
+			return;
+		}
+	}
+	closePanel();
+	insideId = id;
+	inside.enter(o, m, id === W.meId);
+	insideT = 0;
+	sfx.click();
+}
+function leaveHouse() {
+	inside.exit();
+	insideId = -1;
+	sfx.click();
+}
+function insideTick(dt, t) {
+	const o = S.ents[insideId];
+	if (!o) {
+		leaveHouse();
+		return;
+	}
+	insideT -= dt;
+	if (insideT < 0) {
+		insideT = .5;
+		inside.sync(o, insideOf(W, o, W.me()));
+	}
+	inside.update(dt, t, !!partyOf(W, o.id));
 }
 window.__double = {
 	closePanel: () => closePanel(),
@@ -74321,6 +75896,9 @@ window.__double = {
 	photo: () => photo,
 	get panelK() {
 		return panelK;
+	},
+	get inside() {
+		return inside;
 	}
 };
 function bootErr(err) {
