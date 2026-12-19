@@ -53952,11 +53952,11 @@ var Stage = class Stage {
 		this.sun.castShadow = true;
 		const ms = LOW ? 1024 : 2048;
 		this.sun.shadow.mapSize.set(ms, ms);
-		const sc = this.sun.shadow.camera;
-		sc.left = -42;
-		sc.right = 42;
-		sc.top = 42;
-		sc.bottom = -42;
+		const sc = this.sun.shadow.camera, SH = LOW ? 28 : 42;
+		sc.left = -SH;
+		sc.right = SH;
+		sc.top = SH;
+		sc.bottom = -SH;
 		sc.near = 1;
 		sc.far = 200;
 		this.sun.shadow.bias = -4e-4;
@@ -54035,6 +54035,7 @@ var Stage = class Stage {
 		}
 		this.bloom = new UnrealBloomPass(new Vector2(256, 256), .25, .5, .92);
 		this.composer.addPass(this.bloom);
+		if (LOW) this.bloom.enabled = false;
 		const grade = new ShaderPass(Grade);
 		this.tint = grade.uniforms.uTint;
 		this.gradeU = grade.uniforms;
@@ -54148,7 +54149,7 @@ var Stage = class Stage {
 			this.camera.far = f.far + 30;
 			this.camera.updateProjectionMatrix();
 		}
-		const texel = 84 / this.sun.shadow.mapSize.x;
+		const texel = (LOW ? 56 : 84) / this.sun.shadow.mapSize.x;
 		const tx = Math.round(this.target.x / texel) * texel, tz = Math.round(this.target.z / texel) * texel;
 		this.sun.target.position.set(tx, 0, tz);
 		this.sun.position.set(tx + this.sunDir.x * 90, this.sunDir.y * 90, tz + this.sunDir.z * 90);
@@ -54156,6 +54157,9 @@ var Stage = class Stage {
 		this.stars.position.copy(this.camera.position);
 	}
 	/** résolution adaptative : si l'image rame, on baisse un peu la résolution (et le halo en dernier recours) */
+	/** images par seconde visées (la résolution s'adapte par rapport à elles) */
+	fpsGoal = 60;
+	shadowN = 0;
 	adapt(dt) {
 		this.ft += dt;
 		this.fn++;
@@ -54165,19 +54169,20 @@ var Stage = class Stage {
 		this.fn = 0;
 		let pr = this.pr;
 		if (this.ao && !this.lowFx) {
-			if (this.ao.enabled && fps < 45) {
+			if (this.ao.enabled && fps < this.fpsGoal * .75) {
 				this.ao.enabled = false;
 				this.aoOff = 20 * 2 ** Math.min(4, this.aoFails++);
 				return;
 			}
-			if (!this.ao.enabled && fps > 58 && pr >= this.maxPR && --this.aoOff <= 0) {
+			if (!this.ao.enabled && fps > this.fpsGoal * .96 && pr >= this.maxPR && --this.aoOff <= 0) {
 				this.ao.enabled = true;
 				return;
 			}
 		}
-		if (fps < 48 && pr > .7) pr = Math.max(.7, pr - .15);
-		else if (fps > 58 && pr < this.maxPR) pr = Math.min(this.maxPR, pr + .1);
-		this.bloom.enabled = !this.lowFx && !(fps < 40 && pr <= .7);
+		if (this.fpsGoal < 20) return;
+		if (fps < this.fpsGoal * .8 && pr > .7) pr = Math.max(.7, pr - .15);
+		else if (fps > this.fpsGoal * .96 && pr < this.maxPR) pr = Math.min(this.maxPR, pr + .1);
+		this.bloom.enabled = !this.lowFx && !LOW && !(fps < this.fpsGoal * .67 && pr <= .7);
 		if (pr !== this.pr) {
 			this.pr = pr;
 			this.renderer.setPixelRatio(pr);
@@ -54194,7 +54199,7 @@ var Stage = class Stage {
 		if (this.lowFx) {
 			if (this.ao) this.ao.enabled = false;
 			this.bloom.enabled = false;
-		} else this.bloom.enabled = true;
+		} else this.bloom.enabled = !LOW;
 		this.sun.castShadow = !old;
 		if (pr !== this.pr) {
 			this.pr = pr;
@@ -54208,9 +54213,13 @@ var Stage = class Stage {
 		if (this.cullT > 0) return;
 		this.cullT = .3;
 		const tx = this.target.x, tz = this.target.z, k = this.zoom;
-		for (const c of this.cullables) c.o.visible = Math.hypot(c.x - tx, c.z - tz) - c.r < c.far * (1 + k / 40);
+		for (const c of this.cullables) c.o.visible = Math.hypot(c.x - tx, c.z - tz) - c.r < c.far * (1 + k / 40) * (LOW ? .65 : 1);
 	}
 	render() {
+		if (LOW) {
+			this.renderer.shadowMap.autoUpdate = false;
+			if (++this.shadowN % 2 === 0 || this.fpsGoal <= 12) this.renderer.shadowMap.needsUpdate = true;
+		}
 		this.composer.render();
 		this.labels.render(this.scene, this.camera);
 	}
@@ -57122,7 +57131,8 @@ var Char = class Char {
 			if (a && (this.cur === "walk" || this.cur === "sprint")) a.timeScale = MathUtils.clamp(sp / (this.cur === "walk" ? 1.9 : 5.4), .6, 1.5);
 		}
 		this.skip += dt;
-		if (this.near || this.skip > .1) {
+		if (!this.root.visible) this.skip = Math.min(this.skip, 1);
+		else if (this.near || this.skip > .1) {
 			this.mixer.update(this.skip);
 			this.skip = 0;
 		}
@@ -78556,6 +78566,7 @@ function settingsHTML(install, muted, x) {
   <h3>Retrouver mon Double ailleurs</h3><p class="note">Ce lien ouvre ta partie sur un autre téléphone ou ordinateur. C'est ta clé : ne l'envoie qu'à toi-même.</p><div class="acts"><button data-set="savelink" data-v="1">🔑 Copier mon lien secret</button></div>
   <h3>Clip vertical</h3><p class="note">Filme ce que tu vois en format TikTok, Reels ou Shorts, avec le logo. Sur téléphone, le clip s'ouvre directement dans le menu de partage.</p><div class="acts">${x.clip ? `${opt("clip", 10, "🎬 Filmer 10 s", -1)}${opt("clip", 20, "🎬 Filmer 20 s", -1)}` : "<p class=\"note\">Ton navigateur ne sait pas filmer l'écran.</p>"}</div>
   <h3>Performance</h3><div class="acts opts">${opt("meter", 0, "Sans compteur", P.meter ? 1 : 0)}${opt("meter", 1, "Compteur de performance", P.meter ? 1 : 0)}</div>
+  <div class="acts opts">${opt("fps", 30, "🔋 30 images/s (frais, conseillé sur téléphone)", P.fps ?? (x.desk ? 60 : 30))}${opt("fps", 60, "⚡ 60 images/s (plus fluide, chauffe plus)", P.fps ?? (x.desk ? 60 : 30))}</div>
   <div class="acts opts">${opt("old", 0, "Mode normal", P.old ? 1 : 0)}${opt("old", 1, "Mode vieux téléphone", P.old ? 1 : 0)}</div><p class="note">Le mode vieux téléphone baisse la netteté, coupe les ombres douces et les effets pour garder le jeu fluide.</p>
   ${x.desk ? `<h3>Touches du clavier</h3><ul class="rows">${Object.keys(KEYS0).map((k) => `<li><div><b>${KEYN[k]}</b></div><button data-set="key" data-v="${k}" class="${x.wait === k ? "good" : ""}">${x.wait === k ? "Appuie sur une touche…" : keyName(P.keys[k] || KEYS0[k])}</button></li>`).join("")}</ul><div class="acts"><button data-set="keys0" data-v="1" class="ghost">Touches par défaut</button></div><p class="note">Les flèches marchent toujours. Entrée ouvre le chat.</p>` : ""}
   <div class="acts"><button data-set="tuto" data-v="0">🎓 Revoir les premiers pas</button><a class="btnlink" href="./decouvrir.html" target="_blank" rel="noopener">✨ Découvrir DOUBLE.</a></div>`;
@@ -78813,7 +78824,7 @@ async function boot(data) {
 		return new Promise((r) => setTimeout(r, 30));
 	};
 	await step0("Sculpture du relief…");
-	buildTerrain(stage.scene, LOW ? .7 : 1);
+	buildTerrain(stage.scene, LOW ? .5 : 1);
 	await step0("Remplissage de l'océan…");
 	water = buildWater(stage.scene);
 	amb = buildAmbient(stage);
@@ -82857,6 +82868,7 @@ function setPref(k, v) {
 	else if (k === "cb") P.cb = v === "1";
 	else if (k === "meter") P.meter = v === "1";
 	else if (k === "old") P.old = v === "1";
+	else if (k === "fps") P.fps = +v;
 	else if (k === "key") {
 		keyWait = keyWait === v ? "" : v;
 		renderPanel();
@@ -83911,9 +83923,13 @@ var weather;
 var auraT = 1;
 var ecoLast = 0;
 function loop(now) {
-	if ((P.eco || ecoAuto) && now - ecoLast < 30) {
-		requestAnimationFrame(loop);
-		return;
+	{
+		const fps = small() && !!panelK && !$("panel").hidden && !document.body.classList.contains("scene") ? 12 : P.eco || ecoAuto ? 30 : P.fps ?? (LOW ? 30 : 60);
+		stage.fpsGoal = fps;
+		if (fps < 60 && now - ecoLast < 1e3 / fps - 4) {
+			requestAnimationFrame(loop);
+			return;
+		}
 	}
 	ecoLast = now;
 	const last0 = last, dt = Math.min(.05, (now - last) / 1e3);
