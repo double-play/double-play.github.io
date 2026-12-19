@@ -54218,10 +54218,6 @@ var Stage = class Stage {
 		for (const c of this.cullables) c.o.visible = Math.hypot(c.x - tx, c.z - tz) - c.r < c.far * (1 + k / 40) * (LOW ? .65 : 1);
 	}
 	render() {
-		if (LOW) {
-			this.renderer.shadowMap.autoUpdate = false;
-			if (++this.shadowN % 2 === 0 || this.fpsGoal <= 12) this.renderer.shadowMap.needsUpdate = true;
-		}
 		this.composer.render();
 		this.labels.render(this.scene, this.camera);
 	}
@@ -78826,7 +78822,7 @@ async function boot(data) {
 		return new Promise((r) => setTimeout(r, 30));
 	};
 	await step0("Sculpture du relief…");
-	buildTerrain(stage.scene, LOW ? .5 : 1);
+	buildTerrain(stage.scene, LOW ? .7 : 1);
 	await step0("Remplissage de l'océan…");
 	water = buildWater(stage.scene);
 	amb = buildAmbient(stage);
