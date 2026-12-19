@@ -542,3 +542,8 @@ body.cb .mgBar{background:#e69f00}body.cb .mgBar i{background:#0072b2}body.cb .m
 a.btnlink{display:inline-flex;align-items:center;padding:8px 12px;border-radius:12px;background:#ffe3a3;color:#222;font-weight:800;text-decoration:none}
 .card2{background:rgba(255,255,255,.08);border-radius:14px;padding:10px 12px;margin:10px 0}.card2 p{margin:0 0 8px}
 body.cb #bigHud .mgBar{background:#e69f00}
+
+/* optimisation 9 : menus rangés par familles */
+#lifeBtns .lbH{margin:10px 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;opacity:.7}#lifeBtns .lbH:first-child{margin-top:0}
+#lifeBtns .acts{flex-wrap:wrap}#lifeBtns [hidden]{display:none!important}
+#unlNext{margin-top:10px}#unlNext button{min-height:30px;padding:0 10px;font-size:12px;margin-left:4px}

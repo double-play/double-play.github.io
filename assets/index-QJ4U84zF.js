@@ -51950,10 +51950,11 @@ async function place(scene, path, x, z, o = {}) {
 	m.scale.setScalar(s);
 	m.rotation.set(o.tilt ?? 0, o.rot ?? 0, 0, "YXZ");
 	m.position.set(x, o.y ?? heightAt(x, z) - .03, z);
+	const tall = size.y * s > .9;
 	m.traverse((c) => {
 		if (c.isMesh) {
 			c.userData.pack = pack;
-			c.castShadow = o.cast !== false;
+			c.castShadow = o.cast ?? tall;
 			c.receiveShadow = true;
 			if (o.sway) c.material = swayMaterial(c.material, o.sway);
 		}
@@ -52008,7 +52009,8 @@ async function scatter(scene, path, items, o = {}) {
 				im.setColorAt(k, TC);
 			}
 		});
-		im.castShadow = o.cast !== false;
+		const hAvg = list.reduce((t, it) => t + (it.s ?? (it.h ? it.h / size.y : 1)) * size.y, 0) / list.length;
+		im.castShadow = o.cast ?? hAvg > 1.1;
 		im.receiveShadow = true;
 		im.computeBoundingSphere();
 		if (o.far) cullable(im, o.far);
@@ -54094,6 +54096,7 @@ var Stage = class {
 			if (this.ao) this.ao.enabled = false;
 			this.bloom.enabled = false;
 		} else this.bloom.enabled = true;
+		this.sun.castShadow = !old;
 		if (pr !== this.pr) {
 			this.pr = pr;
 			this.renderer.setPixelRatio(pr);
@@ -55532,7 +55535,8 @@ var mat = (c, em = 0) => {
 function part(g, c, x = 0, y = 0, z = 0, em = 0) {
 	const m = new Mesh(g, mat(c, em));
 	m.position.set(x, y, z);
-	m.castShadow = true;
+	if (!g.boundingSphere) g.computeBoundingSphere();
+	m.castShadow = g.boundingSphere.radius > .45;
 	m.receiveShadow = true;
 	return m;
 }
@@ -56227,16 +56231,16 @@ function rim(m) {
 }
 var bx = (w, h, d) => new BoxGeometry(w, h, d);
 var cy = (a, b, h, n = 14) => new CylinderGeometry(a, b, h, n);
-var sp = (r) => new SphereGeometry(r, 10, 8);
+var sp$1 = (r) => new SphereGeometry(r, 10, 8);
 /** accessoires : chapeaux (posés sur la tête) et objets portés dans le dos */
 /** coiffure posée sur la tête (cachée sous un chapeau) */
 function hairMesh(k, col) {
 	const g = new Group(), cap = () => part(new SphereGeometry(.3, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), col, 0, 1.3, -.02);
 	if (k === 1) for (let i = 0; i < 5; i++) g.add(part(bx(.08, .16 - Math.abs(i - 2) * .03, .1), col, 0, 1.51, -.2 + i * .1));
-	else if (k === 2) g.add(cap(), part(sp(.13), col, 0, 1.55, -.08));
+	else if (k === 2) g.add(cap(), part(sp$1(.13), col, 0, 1.55, -.08));
 	else if (k === 3) g.add(cap(), part(bx(.56, .5, .1), col, 0, 1.0899999999999999, -.27), part(bx(.08, .4, .3), col, -.29, 1.14, -.1), part(bx(.08, .4, .3), col, .29, 1.14, -.1));
-	else if (k === 4) g.add(part(sp(.37), col, 0, 1.3699999999999999, -.05));
-	else if (k === 5) g.add(cap(), part(sp(.12), col, -.36, 1.25, -.02), part(sp(.12), col, .36, 1.25, -.02));
+	else if (k === 4) g.add(part(sp$1(.37), col, 0, 1.3699999999999999, -.05));
+	else if (k === 5) g.add(cap(), part(sp$1(.12), col, -.36, 1.25, -.02), part(sp$1(.12), col, .36, 1.25, -.02));
 	return g;
 }
 /** détail du visage : lunettes, moustache, barbe, joues */
@@ -56251,7 +56255,7 @@ function faceMesh(k) {
 	} else if (k === 2) g.add(part(bx(.15, .09, .03), "#111111", -.11, 1.17, Z), part(bx(.15, .09, .03), "#111111", .11, 1.17, Z), part(bx(.08, .02, .02), "#111111", 0, 1.19, Z));
 	else if (k === 3) g.add(part(bx(.24, .045, .04), "#4a3222", 0, 1.04, Z));
 	else if (k === 4) g.add(part(bx(.3, .17, .07), "#4a3222", 0, .97, .255), part(bx(.24, .045, .04), "#4a3222", 0, 1.04, Z));
-	else if (k === 5) g.add(part(sp(.05), "#ff8fa3", -.18, 1.0699999999999998, .24499999999999997), part(sp(.05), "#ff8fa3", .18, 1.0699999999999998, .24499999999999997));
+	else if (k === 5) g.add(part(sp$1(.05), "#ff8fa3", -.18, 1.0699999999999998, .24499999999999997), part(sp$1(.05), "#ff8fa3", .18, 1.0699999999999998, .24499999999999997));
 	return g;
 }
 function wearMesh(k) {
@@ -56267,7 +56271,7 @@ function wearMesh(k) {
 			g.add(part(new SphereGeometry(.29, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), "#d2453b", 0, 1.33), part(bx(.34, .03, .24), "#d2453b", 0, 1.3699999999999999, .34));
 			break;
 		case "bonnet":
-			g.add(part(new ConeGeometry(.28, .38, 14), "#d2453b", 0, 1.6), part(cy(.29, .29, .09), "#ffffff", 0, 1.43), part(sp(.08), "#ffffff", 0, 1.81));
+			g.add(part(new ConeGeometry(.28, .38, 14), "#d2453b", 0, 1.6), part(cy(.29, .29, .09), "#ffffff", 0, 1.43), part(sp$1(.08), "#ffffff", 0, 1.81));
 			break;
 		case "sorcier":
 			g.add(part(cy(.42, .42, .03, 18), "#5b3fa0", 0, 1.45), part(new ConeGeometry(.25, .62, 14), "#5b3fa0", 0, 1.77), part(cy(.255, .255, .05), GOLD, 0, 1.5));
@@ -56278,7 +56282,7 @@ function wearMesh(k) {
 				const a = i / 6 * Math.PI * 2;
 				g.add(part(new ConeGeometry(.045, .13, 6), GOLD, Math.cos(a) * .2, 1.6199999999999999, Math.sin(a) * .2, .25));
 			}
-			g.add(part(sp(.045), "#e2574c", 0, 1.51, .23));
+			g.add(part(sp$1(.045), "#e2574c", 0, 1.51, .23));
 			break;
 		case "aureole": {
 			const t = part(new TorusGeometry(.21, .03, 8, 22), "#ffe27a", 0, 1.73, 0, 1.6);
@@ -56287,10 +56291,10 @@ function wearMesh(k) {
 			break;
 		}
 		case "fleur":
-			g.add(part(sp(.05), "#ffd166", .24, 1.35, .14));
+			g.add(part(sp$1(.05), "#ffd166", .24, 1.35, .14));
 			for (let i = 0; i < 5; i++) {
 				const a = i / 5 * Math.PI * 2;
-				g.add(part(sp(.05), "#ff8fab", .24 + Math.cos(a) * .07, 1.35 + Math.sin(a) * .07, .13));
+				g.add(part(sp$1(.05), "#ff8fab", .24 + Math.cos(a) * .07, 1.35 + Math.sin(a) * .07, .13));
 			}
 			break;
 		case "sac":
@@ -56310,7 +56314,7 @@ function wearMesh(k) {
 				w.rotation.x = -.35;
 				g.add(w);
 			}
-			g.add(part(sp(.05), "#f4f4f4", 0, 1.57, .26));
+			g.add(part(sp$1(.05), "#f4f4f4", 0, 1.57, .26));
 			break;
 		case "diademe": {
 			const t = part(new TorusGeometry(.22, .025, 6, 22, Math.PI), "#e8d8ff", 0, 1.49, 0, .4);
@@ -56324,11 +56328,11 @@ function wearMesh(k) {
 			const h = part(new SphereGeometry(.3, 16, 10, 0, Math.PI * 2, 0, Math.PI / 1.8), "#dfe7ef", 0, 1.35);
 			g.add(h);
 			const v = part(new SphereGeometry(.31, 16, 8, -Math.PI / 3.2, Math.PI / 1.6, Math.PI / 3, Math.PI / 5), "#22d3ee", 0, 1.33, 0, .6);
-			g.add(v, part(cy(.015, .015, .25, 5), "#a3e635", .16, 1.69), part(sp(.04), "#e879f9", .16, 1.8199999999999998, 0, .8));
+			g.add(v, part(cy(.015, .015, .25, 5), "#a3e635", .16, 1.69), part(sp$1(.04), "#e879f9", .16, 1.8199999999999998, 0, .8));
 			break;
 		}
 		case "ailes": for (const s of [-1, 1]) {
-			const w = part(sp(.26), "#ffffff", s * .3, .92, -.22, .15);
+			const w = part(sp$1(.26), "#ffffff", s * .3, .92, -.22, .15);
 			w.scale.set(1, .6, .14);
 			w.rotation.z = s * -.55;
 			g.add(w);
@@ -57563,6 +57567,29 @@ function buildExplore(scene) {
 		}
 	};
 }
+// src/render/cull.ts
+/** test de champ de vision partagé : calculé une fois par image, pour cacher ce qui est hors écran */
+var fr = new Frustum();
+var m = new Matrix4();
+var sp = new Sphere();
+function frameFrustum(cam) {
+	cam.updateMatrixWorld();
+	m.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse);
+	fr.setFromProjectionMatrix(m);
+}
+function seen$1(x, y, z, r) {
+	sp.center.set(x, y, z);
+	sp.radius = r;
+	return fr.intersectsSphere(sp);
+}
+/** ombres seulement près de la caméra (au-delà, elles coûtent un dessin de plus pour presque rien) */
+function shadowNear(o, on) {
+	if (o.userData.sh === on) return;
+	o.userData.sh = on;
+	o.traverse((c) => {
+		if (c.isMesh) c.castShadow = on;
+	});
+}
 // src/render/animals.ts
 var KINDS = {
 	cow: {
@@ -57933,7 +57960,7 @@ function nearestAnimal(x, z, r = 2.2) {
 }
 function updateAnimals(dt, cx, cz) {
 	for (const a of animals) {
-		const far = Math.hypot(a.x - cx, a.z - cz) > 70;
+		const dc = Math.hypot(a.x - cx, a.z - cz), far = dc > 70;
 		a.root.visible = !far;
 		if (far) continue;
 		if (a.lock > 0) {
@@ -57965,8 +57992,12 @@ function updateAnimals(dt, cx, cz) {
 		let df = a.facing - a.model.rotation.y;
 		df = Math.atan2(Math.sin(df), Math.cos(df));
 		a.model.rotation.y += df * Math.min(1, dt * 8);
-		a.root.position.set(a.x, heightAt(a.x, a.z), a.z);
-		a.mixer.update(dt);
+		const ay = heightAt(a.x, a.z);
+		a.root.position.set(a.x, ay, a.z);
+		const vis = dc < 10 || seen$1(a.x, ay + .5, a.z, 1.6);
+		a.model.visible = vis;
+		shadowNear(a.model, dc < 28);
+		if (vis) a.mixer.update(dt);
 	}
 }
 // src/sim/civic.ts
@@ -67593,7 +67624,7 @@ function stats(W, e) {
 	}
 	return e.wkS;
 }
-var TIERS = [
+var TIERS$1 = [
 	{
 		p: 20,
 		g: 100,
@@ -67863,7 +67894,7 @@ ACTIVITIES.push({
 	run: (W, e, c, a) => {
 		const S = W.S, op = String(a?.op || "");
 		if (op === "claim") {
-			const i = claimed(e, c.day), T = TIERS[i];
+			const i = claimed(e, c.day), T = TIERS$1[i];
 			if (!T) return no$5("Tous les paliers sont réclamés.");
 			if (seasonPts(e, c.day) < T.p) return no$5(`Il te faut ${T.p} points de saison.`);
 			e.spC = i + 1;
@@ -71359,8 +71390,8 @@ function panelHTML(k, W, e, _c) {
 		}
 		if (tab === "season") {
 			const p = seasonPts(e, day), c = claimed(e, day);
-			return tabs + `<p class="note">Saison ${yearOf(day) + 1} : ${28 - doy(day)} jours restants. Tout ce que tu fais rapporte des points. Tout est gratuit, rien ne s'achète.</p><div class="stats"><div class="stat"><b>${p}</b><small>points de saison</small></div><div class="stat"><b>${c}/${TIERS.length}</b><small>paliers réclamés</small></div></div>
-      <ul class="rows">${TIERS.map((T, i) => `<li><i>${i < c ? "✅" : p >= T.p ? "🎁" : "🔒"}</i><div><b>Palier ${i + 1} · ${T.p} points</b><small>${T.l}</small><div class="pbar"><i style="width:${Math.min(100, Math.round(p / T.p * 100))}%"></i></div></div>${i === c ? btn("Réclamer", "social", { op: "claim" }, "good", p < T.p) : ""}</li>`).join("")}</ul>`;
+			return tabs + `<p class="note">Saison ${yearOf(day) + 1} : ${28 - doy(day)} jours restants. Tout ce que tu fais rapporte des points. Tout est gratuit, rien ne s'achète.</p><div class="stats"><div class="stat"><b>${p}</b><small>points de saison</small></div><div class="stat"><b>${c}/${TIERS$1.length}</b><small>paliers réclamés</small></div></div>
+      <ul class="rows">${TIERS$1.map((T, i) => `<li><i>${i < c ? "✅" : p >= T.p ? "🎁" : "🔒"}</i><div><b>Palier ${i + 1} · ${T.p} points</b><small>${T.l}</small><div class="pbar"><i style="width:${Math.min(100, Math.round(p / T.p * 100))}%"></i></div></div>${i === c ? btn("Réclamer", "social", { op: "claim" }, "good", p < T.p) : ""}</li>`).join("")}</ul>`;
 		}
 		if (tab === "goal") {
 			const G = goalOf(W), D = GOALS[G.i], mine = e.gc?.w === G.w ? e.gc.n : 0;
@@ -72634,8 +72665,11 @@ function updatePets(dt, ents, cx, cz, homeOf = () => null) {
 			p.model.rotation.y = Math.atan2(dx, dz);
 			play(p, "walk");
 		} else play(p, "idle");
-		p.root.position.set(p.x, walkY(p.x, p.z), p.z);
-		p.mixer.update(dt);
+		const py = walkY(p.x, p.z), dc = Math.hypot(p.x - cx, p.z - cz);
+		p.root.position.set(p.x, py, p.z);
+		p.model.visible = dc < 10 || seen$1(p.x, py + .4, p.z, 1.4);
+		shadowNear(p.model, dc < 28);
+		if (p.model.visible) p.mixer.update(dt);
 		p.tag.style.visibility = Math.hypot(p.x - cx, p.z - cz) < 14 ? "" : "hidden";
 	}
 }
@@ -74046,6 +74080,13 @@ var D = {
 	"Droite": ["Right", "Derecha"],
 	"Espace": ["Space", "Espacio"]
 };
+Object.assign(D, {
+	"Les autres": ["Others", "Los demás"],
+	"Sorties et loisirs": ["Outings and fun", "Salidas y ocio"],
+	"Argent": ["Money", "Dinero"],
+	"Outils": ["Tools", "Herramientas"],
+	"Tout débloquer": ["Unlock everything", "Desbloquear todo"]
+});
 var LANGS = [
 	{
 		k: "fr",
@@ -74396,6 +74437,7 @@ P.keys = {
 	...KEYS0,
 	...P.keys || {}
 };
+if (P.unl === void 0 && P.tuto >= 6) P.unl = 99;
 var keyName = (k) => k === " " ? "Espace" : k.length === 1 ? k.toUpperCase() : k.replace("Arrow", "↑ ").replace("Enter", "Entrée");
 function saveP() {
 	try {
@@ -74596,6 +74638,145 @@ function settingsHTML(install, muted, x) {
   <div class="acts opts">${opt("old", 0, "Mode normal", P.old ? 1 : 0)}${opt("old", 1, "Mode vieux téléphone", P.old ? 1 : 0)}</div><p class="note">Le mode vieux téléphone baisse la netteté, coupe les ombres douces et les effets pour garder le jeu fluide.</p>
   ${x.desk ? `<h3>Touches du clavier</h3><ul class="rows">${Object.keys(KEYS0).map((k) => `<li><div><b>${KEYN[k]}</b></div><button data-set="key" data-v="${k}" class="${x.wait === k ? "good" : ""}">${x.wait === k ? "Appuie sur une touche…" : keyName(P.keys[k] || KEYS0[k])}</button></li>`).join("")}</ul><div class="acts"><button data-set="keys0" data-v="1" class="ghost">Touches par défaut</button></div><p class="note">Les flèches marchent toujours. Entrée ouvre le chat.</p>` : ""}
   <div class="acts"><button data-set="tuto" data-v="0">🎓 Revoir les premiers pas</button><a class="btnlink" href="./decouvrir.html" target="_blank" rel="noopener">✨ Découvrir DOUBLE.</a></div>`;
+}
+// src/ui/unlock.ts
+var TIERS = [
+	{
+		n: "L'essentiel",
+		e: "🏝️",
+		d: "Ton Double, ta maison, tes amis et tes quêtes.",
+		pans: [
+			"double",
+			"meet",
+			"home",
+			"style",
+			"quests",
+			"notifs",
+			"settings",
+			"photo"
+		],
+		acts: []
+	},
+	{
+		n: "Jeux et grands rendez-vous",
+		e: "🎲",
+		d: "Les mini-jeux, le tournoi, le quiz du soir et la chasse au trésor.",
+		pans: ["games", "big"],
+		acts: [
+			"big",
+			"tavern",
+			"race",
+			"game"
+		]
+	},
+	{
+		n: "Argent et carrière",
+		e: "💼",
+		d: "Métiers, outils, commerce, banque, casino, enchères et école.",
+		pans: ["career", "market"],
+		acts: [
+			"bank",
+			"casino",
+			"auction",
+			"school",
+			"shop",
+			"shopbuy"
+		]
+	},
+	{
+		n: "Les habitants et le voyage",
+		e: "🧭",
+		d: "Les demandes des habitants, le conteur, le carnet d'exploration et le voyage rapide.",
+		pans: [
+			"folk",
+			"explore",
+			"travel"
+		],
+		acts: [
+			"tale",
+			"memo",
+			"taxi",
+			"booth",
+			"boat",
+			"balloon",
+			"cable",
+			"dive",
+			"tunnel"
+		]
+	},
+	{
+		n: "Nature et fêtes",
+		e: "🌿",
+		d: "Marées, cueillette, profondeurs, bateaux, et le calendrier des fêtes.",
+		pans: ["nature", "feast"],
+		acts: [
+			"cave",
+			"harbor",
+			"nmarket"
+		]
+	},
+	{
+		n: "Créer et cultiver",
+		e: "🎨",
+		d: "Ton visage, tes tableaux, ta mélodie, le potager, la cuisine, les animaux et l'écurie.",
+		pans: [
+			"creator",
+			"trophies",
+			"garden",
+			"cook"
+		],
+		acts: ["stable", "pet"]
+	},
+	{
+		n: "La vie publique",
+		e: "🏛️",
+		d: "Mairie, chantier de l'île, économie, podiums et défi mondial.",
+		pans: ["eco", "world"],
+		acts: [
+			"eco",
+			"hall",
+			"works"
+		]
+	},
+	{
+		n: "Clans et îlots",
+		e: "⚔️",
+		d: "Rejoins un clan, fonde ton îlot et filme des clips verticaux.",
+		pans: ["clan", "clip"],
+		acts: ["isle"]
+	}
+];
+var PAN = /* @__PURE__ */ new Map();
+var ACTT = /* @__PURE__ */ new Map();
+TIERS.forEach((t, i) => {
+	t.pans.forEach((p) => PAN.set(p, i));
+	t.acts.forEach((a) => ACTT.set(a, i));
+});
+/** niveau de découverte : un par jour de jeu passé sur l'île */
+var tierNow = () => Math.min(TIERS.length - 1, P.unl ?? 0);
+var panOpen = (k) => (PAN.get(k) ?? 0) <= tierNow();
+var actOpen = (k) => (ACTT.get(k) ?? 0) <= tierNow();
+/** un nouveau jour de jeu : rend la famille débloquée, s'il y en a une */
+function dayTick(day) {
+	if (P.unlD === day) return null;
+	const first = P.unlD === void 0;
+	P.unlD = day;
+	if (first) {
+		P.unl ??= 0;
+		saveP();
+		return null;
+	}
+	if ((P.unl ?? 0) >= TIERS.length - 1) {
+		saveP();
+		return null;
+	}
+	P.unl = (P.unl ?? 0) + 1;
+	saveP();
+	return TIERS[P.unl];
+}
+function unlockAll() {
+	P.unl = TIERS.length - 1;
+	saveP();
 }
 // src/net.ts
 var SERVER = "wss://double-server.kelianhoupin.workers.dev/ws";
@@ -75558,9 +75739,9 @@ $("lifeBtns").addEventListener("click", (e) => {
 	if (t?.dataset.pan) {
 		unlock();
 		openPanel(t.dataset.pan);
-	} else if (t?.dataset.set === "clip") {
+	} else if (t?.dataset.set) {
 		unlock();
-		setPref("clip", t.dataset.v || "10");
+		setPref(t.dataset.set, t.dataset.v || "1");
 	}
 });
 $("gramIn").addEventListener("keydown", (e) => e.stopPropagation());
@@ -76508,7 +76689,7 @@ function renderSpot() {
 		"tree",
 		"festival",
 		"nmarket"
-	], acts = paused ? [] : available(c, m).sort((a, b) => +FEST.includes(b.k) - +FEST.includes(a.k)), tr = travellerOf(S.day), now = performance.now();
+	], acts = paused ? [] : available(c, m).filter((a) => actOpen(a.k)).sort((a, b) => +FEST.includes(b.k) - +FEST.includes(a.k)), tr = travellerOf(S.day), now = performance.now();
 	const tH = S.day * 24 + S.hour, wish = !!S.sky && S.sky.until > tH && m.wishH !== S.sky.until, fireOn = !!fireNear(W, m) && m.fireH !== Math.floor(tH);
 	const cd = Math.max(0, Math.ceil((workT - now) / 1e3)), key = [
 		wish,
@@ -77202,6 +77383,17 @@ function pcShot() {
 		});
 		ui.bg = "photo";
 	}, 250);
+}
+/** optimisation 9 : on cache ce qui n'est pas encore débloqué, et on annonce la suite */
+function renderUnlock() {
+	for (const b of document.querySelectorAll("#lifeBtns [data-unl]")) b.hidden = !panOpen(b.dataset.unl);
+	for (const h of document.querySelectorAll("#lifeBtns .lbH")) {
+		const box = h.nextElementSibling;
+		h.hidden = box.hidden = ![...box.children].some((c) => !c.hidden);
+	}
+	const nx = TIERS[tierNow() + 1];
+	$("unlNext").innerHTML = nx ? `🔒 Au prochain jour de jeu sur l'île : <b>${nx.e} ${esc(nx.n)}</b>. ${esc(nx.d)} <button class="ghost" data-set="unlall" data-v="1">Tout débloquer</button>` : "";
+	$("unlNext").hidden = !nx;
 }
 /** lancer une activité tout de suite (panneaux, prêts) */
 function runAct(k, arg) {
@@ -78689,7 +78881,12 @@ function setPref(k, v) {
 		renderPanel();
 		return;
 	} else if (k === "keys0") P.keys = { ...KEYS0 };
-	else if (k === "notif") {
+	else if (k === "unlall") {
+		unlockAll();
+		renderUnlock();
+		spotKey = "";
+		toastText("🔓 Tout est débloqué.");
+	} else if (k === "notif") {
 		enablePush(vapidPub, (sub) => net?.send("push", sub)).then((t) => {
 			toastText(t);
 			renderPanel();
@@ -78714,6 +78911,7 @@ function setPref(k, v) {
 }
 setupJoy($("joy"));
 applyPrefs();
+renderUnlock();
 try {
 	navigator.getBattery?.().then((bt) => {
 		const chk = () => {
@@ -79760,6 +79958,11 @@ function loop(now) {
 		stage.adapt(dt);
 		renderNear();
 		renderSpot();
+		frameFrustum(stage.camera);
+		for (const c of chars) if (c && c.root.visible) {
+			const q = c.root.position;
+			c.model.visible = Math.hypot(q.x - stage.target.x, q.z - stage.target.z) < 10 || seen$1(q.x, q.y + 1, q.z, 2.2);
+		}
 		updateAnimals(dt, stage.target.x, stage.target.z);
 		updatePets(dt, S.ents, stage.target.x, stage.target.z, (o) => o.house !== void 0 ? doorOf(o.house) : null);
 		raceTick();
@@ -79779,6 +79982,15 @@ function loop(now) {
 			syncSigns(stage.scene, S, (i) => LOTS[i], 6);
 			syncEco(stage.scene, S);
 			bigR.sync(S);
+			{
+				const nt = dayTick(S.day);
+				if (nt) {
+					sfx.fanfare();
+					toastText(`${nt.e} Nouveauté débloquée : ${nt.n} ! ${nt.d} (onglet Mon Double)`);
+					renderUnlock();
+					spotKey = "";
+				}
+			}
 			bigHud();
 			skyFxTick();
 			nyTick();
