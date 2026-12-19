@@ -547,3 +547,6 @@ body.cb #bigHud .mgBar{background:#e69f00}
 #lifeBtns .lbH{margin:10px 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;opacity:.7}#lifeBtns .lbH:first-child{margin-top:0}
 #lifeBtns .acts{flex-wrap:wrap}#lifeBtns [hidden]{display:none!important}
 #unlNext{margin-top:10px}#unlNext button{min-height:30px;padding:0 10px;font-size:12px;margin-left:4px}
+/* optimisation 7 : récit de l'absence */
+.story{background:linear-gradient(135deg,rgba(255,214,102,.16),rgba(124,77,255,.14));border:1px solid rgba(255,214,102,.35);border-radius:14px;padding:10px 12px;margin:10px 0}
+.story b{display:block;font-size:.9em;margin-bottom:4px}.story p{margin:0;line-height:1.45;font-size:.95em}

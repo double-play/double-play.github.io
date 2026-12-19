@@ -74172,7 +74172,11 @@ Object.assign(D, {
 	"Sorties et loisirs": ["Outings and fun", "Salidas y ocio"],
 	"Argent": ["Money", "Dinero"],
 	"Outils": ["Tools", "Herramientas"],
-	"Tout débloquer": ["Unlock everything", "Desbloquear todo"]
+	"Vidéo récap à partager (15 s)": ["Shareable recap video (15 s)", "Vídeo resumen para compartir (15 s)"],
+	"Préparation des lumières…": ["Preparing the lights…", "Preparando las luces…"],
+	"Tout débloquer": ["Unlock everything", "Desbloquear todo"],
+	"✍️ Le récit de ton Double": ["✍️ Your Double's story", "✍️ El relato de tu Doble"],
+	"Ton Double écrit le récit de ton absence…": ["Your Double is writing the story of your absence…", "Tu Doble escribe el relato de tu ausencia…"]
 });
 var LANGS = [
 	{
@@ -74481,6 +74485,196 @@ async function localNotif(t) {
 		});
 		else new Notification("DOUBLE.", { body: t });
 	} catch {}
+}
+var recapBusy = false;
+/** copie de l'image du jeu prise juste après son rendu (sinon le tampon WebGL peut être vide) */
+var recapBg = document.createElement("canvas");
+recapBg.width = 720;
+recapBg.height = 1280;
+function recapAfterRender(src) {
+	if (!recapBusy) return;
+	const x = recapBg.getContext("2d"), W = 720, H = 1280, sw = src.width, sh = src.height, r = Math.max(W / sw, H / sh), cw = W / r, ch = H / r;
+	try {
+		x.drawImage(src, (sw - cw) / 2, (sh - ch) / 2, cw, ch, 0, 0, W, H);
+	} catch {}
+}
+function wrap(x, s, w) {
+	const out = [];
+	let cur = "";
+	for (const word of s.split(/\s+/)) {
+		const t = cur ? cur + " " + word : word;
+		if (x.measureText(t).width > w && cur) {
+			out.push(cur);
+			cur = word;
+		} else cur = t;
+	}
+	if (cur) out.push(cur);
+	return out;
+}
+function card(x, X, Y, w, h, r) {
+	if (!x.roundRect) {
+		x.fillRect(X, Y, w, h);
+		return;
+	}
+	x.beginPath();
+	x.roundRect(X, Y, w, h, r);
+	x.fill();
+}
+function recapVideo(d) {
+	if (recapBusy) return;
+	if (typeof MediaRecorder === "undefined") {
+		d.toast("Ton navigateur ne sait pas fabriquer de vidéo.");
+		return;
+	}
+	const W = 720, H = 1280, out = document.createElement("canvas");
+	out.width = W;
+	out.height = H;
+	const x = out.getContext("2d");
+	if (!out.captureStream) {
+		d.toast("Ton navigateur ne sait pas fabriquer de vidéo.");
+		return;
+	}
+	const m = [
+		"video/mp4;codecs=avc1",
+		"video/mp4",
+		"video/webm;codecs=vp9",
+		"video/webm"
+	].find((t) => {
+		try {
+			return MediaRecorder.isTypeSupported(t);
+		} catch {
+			return false;
+		}
+	}) || "";
+	let rec;
+	try {
+		rec = new MediaRecorder(out.captureStream(30), m ? {
+			mimeType: m,
+			videoBitsPerSecond: 4e6
+		} : void 0);
+	} catch {
+		d.toast("Vidéo impossible sur cet appareil.");
+		return;
+	}
+	recapBusy = true;
+	const parts = [];
+	rec.ondataavailable = (e) => {
+		if (e.data.size) parts.push(e.data);
+	};
+	const LEN = 15, t0 = performance.now(), evs = d.evs.slice(0, 3);
+	rec.onstop = async () => {
+		recapBusy = false;
+		const type = rec.mimeType || m || "video/webm", blob = new Blob(parts, { type }), file = new File([blob], `double-recap-jour${d.day}.${type.includes("mp4") ? "mp4" : "webm"}`, { type });
+		try {
+			if (navigator.canShare?.({ files: [file] })) {
+				await navigator.share({
+					files: [file],
+					title: "DOUBLE.",
+					text: "Voilà ce que mon Double a fait pendant mon absence 😳 #DOUBLE"
+				});
+				return;
+			}
+		} catch {}
+		const a = document.createElement("a");
+		a.href = URL.createObjectURL(blob);
+		a.download = file.name;
+		a.click();
+		setTimeout(() => URL.revokeObjectURL(a.href), 8e3);
+		d.toast("🎬 Vidéo récap enregistrée : prête pour TikTok, Reels ou Shorts !");
+	};
+	const ease = (v) => 1 - (1 - Math.min(1, Math.max(0, v))) ** 3;
+	const draw = () => {
+		const t = (performance.now() - t0) / 1e3;
+		x.fillStyle = "#1b2a4a";
+		x.fillRect(0, 0, W, H);
+		x.drawImage(recapBg, 0, 0);
+		const g = x.createLinearGradient(0, 0, 0, H);
+		g.addColorStop(0, "rgba(20,14,40,.55)");
+		g.addColorStop(1, "rgba(20,14,40,.85)");
+		x.fillStyle = g;
+		x.fillRect(0, 0, W, H);
+		x.textAlign = "center";
+		x.fillStyle = "#fff";
+		x.font = "900 60px Nunito, sans-serif";
+		x.fillText("DOUBLE", W / 2 - 10, 110);
+		x.fillStyle = "#ff6b5b";
+		x.beginPath();
+		x.arc(W / 2 - 10 + x.measureText("DOUBLE").width / 2 + 12, 104, 8, 0, 7);
+		x.fill();
+		if (t < 3.2) {
+			const a = ease(t / .8);
+			x.globalAlpha = a;
+			x.fillStyle = "#ffd166";
+			x.font = "800 40px Nunito, sans-serif";
+			x.fillText(`${d.name} est parti·e ${d.hrs} h…`, W / 2, 520 + (1 - a) * 40);
+			x.fillStyle = "#fff";
+			x.font = "900 76px Nunito, sans-serif";
+			x.fillText("Pendant ton", W / 2, 640);
+			x.fillText("absence", W / 2, 730);
+			x.globalAlpha = 1;
+		} else if (t < 9.5) {
+			const st = d.story() || evs.join(" ");
+			x.font = "700 38px Nunito, sans-serif";
+			const lines = wrap(x, st, 600).slice(0, 14);
+			const words = Math.floor((t - 3.2) * 13);
+			let n = 0;
+			x.textAlign = "left";
+			x.fillStyle = "rgba(255,255,255,.12)";
+			card(x, 40, 230, 640, 120 + lines.length * 52, 28);
+			x.fillStyle = "#ffd166";
+			x.font = "800 30px Nunito, sans-serif";
+			x.fillText("✍️ Le récit de ton Double", 70, 290);
+			x.font = "700 38px Nunito, sans-serif";
+			x.fillStyle = "#fff";
+			lines.forEach((l, i) => {
+				const ws = l.split(" "), show = ws.slice(0, Math.max(0, words - n)).join(" ");
+				n += ws.length;
+				if (show) x.fillText(show, 70, 350 + i * 52);
+			});
+			x.textAlign = "center";
+		} else if (t < 13) {
+			x.fillStyle = "#ffd166";
+			x.font = "800 44px Nunito, sans-serif";
+			x.fillText("Les moments forts", W / 2, 300);
+			evs.forEach((e, i) => {
+				const a = ease((t - 9.5 - i * .6) / .5);
+				if (a <= 0) return;
+				x.globalAlpha = a;
+				x.fillStyle = "rgba(255,255,255,.14)";
+				const lines = (x.font = "700 34px Nunito, sans-serif", wrap(x, e, 580)).slice(0, 3), hh = 50 + lines.length * 44, y = 360 + i * 230 + (1 - a) * 60;
+				card(x, 50, y, 620, hh, 24);
+				x.fillStyle = "#fff";
+				lines.forEach((l, k) => x.fillText(l, W / 2, y + 60 + k * 44));
+				x.globalAlpha = 1;
+			});
+		} else {
+			const a = ease((t - 13) / .5);
+			x.globalAlpha = a;
+			x.fillStyle = d.gold.startsWith("−") ? "#ff8a80" : "#4fd1a5";
+			x.font = "900 90px Nunito, sans-serif";
+			x.fillText(d.gold, W / 2, 560);
+			x.fillStyle = "#fff";
+			x.font = "700 36px Nunito, sans-serif";
+			x.fillText(d.gold.startsWith("−") ? "Doublons dépensés par ton Double" : "Doublons gagnés sans rien faire", W / 2, 620);
+			x.font = "800 46px Nunito, sans-serif";
+			x.fillText("Et toi, que ferait", W / 2, 820);
+			x.fillText("ton Double ?", W / 2, 880);
+			x.globalAlpha = 1;
+		}
+		x.fillStyle = "rgba(255,255,255,.85)";
+		x.font = "700 30px Nunito, sans-serif";
+		x.fillText("double-play.github.io", W / 2, 1200);
+		x.fillStyle = "rgba(255,255,255,.3)";
+		x.fillRect(60, 1240, 600, 6);
+		x.fillStyle = "#ff6b5b";
+		x.fillRect(60, 1240, 600 * Math.min(1, t / LEN), 6);
+		if (t < LEN) requestAnimationFrame(draw);
+		else rec.stop();
+	};
+	recapAfterRender(d.canvas());
+	rec.start(500);
+	draw();
+	d.toast("🎬 Fabrication de ta vidéo récap (15 s)…");
 }
 // src/ui/comfort.ts
 /** touches par défaut (les flèches marchent toujours en plus) */
@@ -74989,8 +75183,7 @@ async function boot(data) {
 	[props] = await Promise.all([buildProps(stage.scene), loadModels()]);
 	col = new Collision(colliders);
 	setOnCollider((c) => col.add(c));
-	await step0("Les animaux arrivent…");
-	await buildAnimals(stage.scene);
+	buildAnimals(stage.scene).catch((err) => console.error("animaux", err));
 	await step0("Pousse de l'herbe…");
 	buildGrass(stage.scene, LOW ? .45 : 1);
 	clouds = buildClouds(stage.scene);
@@ -75024,6 +75217,10 @@ async function boot(data) {
 	stage.addLampLights();
 	for (const e of S.ents) chars.push(new Char(e, stage.scene));
 	refreshTags();
+	await step0("Préparation des lumières…");
+	try {
+		await Promise.race([stage.renderer.compileAsync?.(stage.scene, stage.camera), new Promise((r) => setTimeout(r, 2500))]);
+	} catch {}
 	ready = true;
 	civicChanged();
 	stage.target.set(W.me().x, 0, W.me().z);
@@ -76960,6 +77157,7 @@ $("spot").addEventListener("click", (e) => {
 			renderSpot();
 			chars[W.meId].play("interact-right");
 			sfx.click();
+			mgStart("fish");
 			fishGame((q) => {
 				working = false;
 				fishQ = q;
@@ -77031,6 +77229,10 @@ var fishPos = () => {
 	const u = (performance.now() - fishT0) / 1e3 % 2;
 	return u < 1 ? u : 2 - u;
 };
+/** optimisation 4 : le serveur note l'ouverture d'un mini-jeu (un résultat sans partie jouée est refusé) */
+function mgStart(g) {
+	if (guest()) net.send("mgs", { g });
+}
 function fishGame(cb) {
 	fishCb = cb;
 	fishT0 = performance.now();
@@ -77991,6 +78193,7 @@ $("panel").addEventListener("click", (e) => {
 	if (t.dataset.oly) {
 		const k2 = t.dataset.oly;
 		unlock();
+		mgStart(k2);
 		(k2 === "course" ? sprint() : k2 === "nage" ? swim() : toss()).then((r) => r && runAct("bigop", {
 			op: "oly",
 			k: k2,
@@ -78054,6 +78257,7 @@ $("panel").addEventListener("click", (e) => {
 	if (t.dataset.mg) {
 		const g = t.dataset.mg, bet = ui.gbet, m = W.me();
 		unlock();
+		mgStart(g);
 		if (g === "darts") darts().then((r) => r && runAct("game", {
 			g,
 			bet,
@@ -79493,6 +79697,14 @@ function startOnline(silent = false, carry = []) {
 		model: W.me().model,
 		pid: playerId()
 	});
+	n.on("story", (d) => {
+		if (typeof d?.t !== "string") return;
+		lastStory = d.t.slice(0, 900);
+		const box = document.querySelector("#aiStory p");
+		if (box) box.textContent = lastStory;
+		const b = document.querySelector("#aiStory b");
+		if (b && d.ai) b.textContent = "✍️ Le récit de ton Double";
+	});
 	n.on("full", (d) => {
 		clearTimeout(fail);
 		try {
@@ -79697,6 +79909,8 @@ function startOnline(silent = false, carry = []) {
 	};
 }
 /** de retour : ce que ton Double a fait pendant que tu n'étais pas là */
+/** récit de l'absence (écrit par l'IA du serveur, ou fabriqué si elle ne répond pas) */
+var lastStory = "";
 function showAway(a) {
 	paused = true;
 	sfx.fanfare();
@@ -79705,13 +79919,26 @@ function showAway(a) {
   <div class="stats"><div class="stat"><b>${a.hrs}</b><small>heures sur l'île</small></div>
   <div class="stat"><b style="color:${a.gold < 0 ? "#ff8a80" : "#4fd1a5"}">${a.gold < 0 ? "−" : "+"}${money(Math.abs(a.gold), true)}</b><small>Doublons</small></div>
   <div class="stat"><b>${a.evs.length}</b><small>moments marquants</small></div></div>
+  <div class="story" id="aiStory"><b>✍️ Le récit de ton Double</b><p>${lastStory ? esc(lastStory) : "<i>Ton Double écrit le récit de ton absence…</i>"}</p></div>
   <h3>Ce que ton Double a vécu</h3>
   ${a.evs.slice().reverse().map((e) => `<div class="clip ${e.d >= 8 ? "hot" : ""}"><p>${esc(e.t)}</p></div>`).join("")}
   ${recapExtra(a.evs.slice().sort((x, y) => y.d - x.d)[0])}
+  <button class="ghost" id="recapVid" style="margin-top:10px;width:100%">🎬 Vidéo récap à partager (15 s)</button>
   <button class="big" id="back2" style="margin-top:12px">Reprendre le contrôle</button></div>`;
 	over.style.display = "block";
 	over.scrollTop = 0;
 	playTrail();
+	const vb = $("recapVid");
+	if (vb) vb.onclick = () => recapVideo({
+		canvas: () => stage.renderer.domElement,
+		name: S.playerName,
+		day: S.day,
+		hrs: a.hrs,
+		gold: (a.gold < 0 ? "−" : "+") + money(Math.abs(a.gold), true),
+		evs: a.evs.slice().sort((x, y) => y.d - x.d).map((e) => e.t),
+		story: () => lastStory,
+		toast: toastText
+	});
 }
 /** l'état du serveur remplace l'état local, sans casser les liens avec les personnages */
 /** dernier état reçu du serveur, complété par les différences */
@@ -80063,6 +80290,7 @@ function loop(now) {
 		inside.render(stage.renderer);
 	} else stage.render();
 	clip.frame();
+	recapAfterRender(stage.renderer.domElement);
 	if (ready) {
 		const inf = stage.renderer.info.render;
 		if (meter.tick(dt, {
@@ -80169,7 +80397,11 @@ window.__double = {
 	get inside() {
 		return inside;
 	},
-	openPane: (k) => openPane(k)
+	openPane: (k) => openPane(k),
+	away: (a) => showAway(a),
+	setStory: (t) => {
+		lastStory = t;
+	}
 };
 function bootErr(err) {
 	console.error(err);
