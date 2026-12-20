@@ -41475,14 +41475,21 @@ var Labels = class {
 			if (o.isCSS2DObject) seen.add(o);
 		});
 		for (const o of seen) if (!this.byObj.has(o)) {
+			const el = o.element;
 			const l = {
 				o,
-				el: o.element,
+				el,
 				shown: false,
 				tf: "",
 				z: -1,
 				d: 0,
-				offT: 0
+				offT: 0,
+				dc: el.classList.contains("you") ? 2 : el.classList.contains("think") || el.classList.contains("tag") && !/isle|sign/.test(el.className) ? 1 : 0,
+				bw: 0,
+				bh: 0,
+				x: 0,
+				y: 0,
+				off: false
 			};
 			this.byObj.set(o, l);
 			this.list.push(l);
@@ -41494,6 +41501,11 @@ var Labels = class {
 			return false;
 		});
 		this.kids = scene.children.length;
+		for (const l of this.list) if (l.dc && l.shown) {
+			l.bw = l.el.offsetWidth;
+			l.bh = l.el.offsetHeight;
+			if (l.el.classList.contains("you")) l.dc = 2;
+		}
 	}
 	render(scene, cam) {
 		const now = performance.now(), dt = Math.min(.25, (now - this.lastT) / 1e3);
@@ -41538,6 +41550,10 @@ var Labels = class {
 				el.style.display = "";
 				l.shown = true;
 				l.tf = "";
+				if (l.dc) {
+					l.bw = el.offsetWidth;
+					l.bh = el.offsetHeight;
+				}
 			}
 			const cx = 100 * o.center.x, cy = 100 * o.center.y, tx = Math.round((v.x * wh + wh) * 10) / 10, ty = Math.round((-v.y * hh + hh) * 10) / 10;
 			const tf = `translate(${-cx}%, ${-cy}%) translate(${tx}px, ${ty}px)` + (o.rotation2D ? ` rotate(${-o.rotation2D}rad)` : "");
@@ -41545,6 +41561,8 @@ var Labels = class {
 				el.style.transform = tf;
 				l.tf = tf;
 			}
+			l.x = tx - l.bw * o.center.x;
+			l.y = ty - l.bh * o.center.y;
 			if (el.parentNode !== this.domElement) {
 				el.style.transformOrigin = `${cx}% ${cy}%`;
 				this.domElement.appendChild(el);
@@ -41558,6 +41576,22 @@ var Labels = class {
 			if (vis[i].z !== z) {
 				vis[i].z = z;
 				vis[i].el.style.zIndex = String(z);
+			}
+		}
+		const kept = [], pr = vis.filter((l) => l.dc && l.bw).sort((a, b) => b.dc - a.dc || a.d - b.d);
+		for (const l of pr) {
+			let hide = false;
+			if (l.dc < 2) for (const k of kept) {
+				const ox = Math.min(l.x + l.bw, k.x + k.bw) - Math.max(l.x, k.x), oy = Math.min(l.y + l.bh, k.y + k.bh) - Math.max(l.y, k.y);
+				if (ox > 4 && oy > 4 && ox * oy > .15 * Math.min(l.bw * l.bh, k.bw * k.bh)) {
+					hide = true;
+					break;
+				}
+			}
+			if (!hide) kept.push(l);
+			if (hide !== l.off) {
+				l.off = hide;
+				l.el.classList.toggle("lab-off", hide);
 			}
 		}
 	}
@@ -51589,7 +51623,11 @@ function seeThrough(m) {
         {
           vec3 d = uSee - cameraPosition, w = vSeeW - cameraPosition; float L = dot(d, d), t = dot(w, d) / L;
           if (t > 0. && t < .94 && vSeeW.y > uSee.y - .5) {
-            float r = length(w - d * t), R = uSeeR * (.55 + t * .6), k = clamp((R - r) / (R * .45), 0., 1.);
+            float r = length(w - d * t), R = uSeeR * (.55 + t * .6), band = .45;
+            #ifdef USE_INSTANCING
+              R *= .55; band = .18;
+            #endif
+            float k = clamp((R - r) / (R * band), 0., 1.);
             vec2 q = floor(mod(gl_FragCoord.xy, 4.));
             float b = (mod(q.x + q.y * 2., 4.) * 4. + mod(q.x * 2. + q.y, 4.) + .5) / 16.;
             if (k > b) discard;
@@ -61359,7 +61397,7 @@ function setupS4C(d) {
 	ban.hidden = true;
 	document.body.appendChild(ban);
 	const chip = document.createElement("div");
-	chip.id = "s4Chip";
+	chip.id = "s4cChip";
 	chip.hidden = true;
 	document.body.appendChild(chip);
 	const cine = document.createElement("div");
@@ -88563,7 +88601,17 @@ cvs.addEventListener("pointerup", (e) => {
 			hitChar = c;
 		}
 	}
-	const hit = ray.intersectObjects(grounds)[0];
+	let hit = ray.intersectObjects(grounds)[0];
+	{
+		const o = ray.ray.origin, d = ray.ray.direction, tMax = hit ? o.distanceTo(hit.point) : 400;
+		for (let t = 2; t < tMax; t += .4) {
+			const x = o.x + d.x * t, y = o.y + d.y * t, z = o.z + d.z * t, h = onDeck(x, z);
+			if (h !== null && y <= h + .35) {
+				hit = { point: new Vector3(x, h, z) };
+				break;
+			}
+		}
+	}
 	const m = W.me();
 	m.route = [];
 	if (hitChar) {
@@ -88621,10 +88669,34 @@ function wander(i) {
 function goTo(x, z) {
 	[x, z] = col.free(x, z);
 	const m = W.me();
-	m.route = routeTo(m.x, m.z, x, z);
+	m.route = pullRoute(m.x, m.z, routeTo(m.x, m.z, x, z));
 	const [tx, tz] = m.route.shift();
 	m.tx = tx;
 	m.tz = tz;
+}
+/** ligne droite praticable entre deux points (sol ou pont, sans mur) */
+function clearLine(ax, az, bx, bz) {
+	const L = Math.hypot(bx - ax, bz - az), n = Math.ceil(L / .6);
+	for (let i = 1; i < n; i++) {
+		const u = i / n, x = ax + (bx - ax) * u, z = az + (bz - az) * u;
+		if (!(heightAt(x, z) > .05 || onDeck(x, z) !== null) || col.blocked(x, z) || mistBlock(x, z)) return false;
+	}
+	return true;
+}
+/** itinéraire tendu : on saute les points de passage quand un point plus loin est atteignable tout droit
+*  (sinon le perso revenait en arrière vers le centre du lieu le plus proche, comme des « checkpoints ») */
+function pullRoute(x, z, L) {
+	const out = [];
+	let px = x, pz = z, i = 0;
+	while (i < L.length) {
+		let j = Math.min(L.length - 1, i + 60);
+		for (; j > i; j--) if (Math.hypot(L[j][0] - px, L[j][1] - pz) < 90 && clearLine(px, pz, L[j][0], L[j][1])) break;
+		out.push(L[j]);
+		px = L[j][0];
+		pz = L[j][1];
+		i = j + 1;
+	}
+	return out.length ? out : L;
 }
 /** interpellé : l'habitant s'arrête et attend (jusqu'à l'heure indiquée, en ms) */
 var held = /* @__PURE__ */ new Map();
@@ -94085,3 +94157,14 @@ function bootErr(err) {
 }
 var safeBoot = (d) => boot(d).catch(bootErr);
 hot?.ready ? hot.ready(safeBoot) : safeBoot(hot?.data);
+{
+	const pn = document.getElementById("panel");
+	if (pn) {
+		const sync = () => document.body.classList.toggle("panelOn", !pn.hidden);
+		new MutationObserver(sync).observe(pn, {
+			attributes: true,
+			attributeFilter: ["hidden"]
+		});
+		sync();
+	}
+}
